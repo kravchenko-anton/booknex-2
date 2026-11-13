@@ -60,6 +60,16 @@ export class EbookService {
 		if (book.ownerId && book.ownerId !== userId) {
 			throw serverError(HttpStatus.BAD_REQUEST, globalErrors.unknownError)
 		}
+		const { ownerId: _ownerId, isPublic: _isPublic, ...publicBook } = book
+
+		if (!book.ebook.split('?')[0].toLowerCase().endsWith('.json')) {
+			return {
+				...publicBook,
+				file: '',
+				chapters: []
+			}
+		}
+
 		const ebook = await this.storedEbook(slug)
 		const ebookString = ebook
 			.map(({ chapters, title }) =>
@@ -90,7 +100,6 @@ export class EbookService {
 		}
 
 		const file = dom.window.document.documentElement.outerHTML.toString()
-		const { ownerId: _ownerId, isPublic: _isPublic, ...publicBook } = book
 
 		return {
 			...publicBook,

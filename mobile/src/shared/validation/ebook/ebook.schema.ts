@@ -21,8 +21,9 @@ export const EBookBaseSchema = z.object({
 })
 export const EbookOutputSchema = z
 	.object({
-		file: z.string(),
-		chapters: z.array(OutputChapterSchema)
+		ebook: z.string(),
+		file: z.string().optional().default(''),
+		chapters: z.array(OutputChapterSchema).optional().default([])
 	})
 	.merge(ShortBookSchema.pick({ title: true, picture: true }))
 export const StoredEBookSchema = z

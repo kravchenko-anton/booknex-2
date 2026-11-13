@@ -1,9 +1,10 @@
 import api from '@/api'
 import { useTypedNavigation } from '@/hooks'
 import { ReadingList } from '@/screens/library/reading-list'
+import { UploadBookCard } from '@/screens/library/upload-book-card'
 import { useLibraryWithSync } from '@/screens/library/useLibraryWithSync'
 import { useUploadEpub } from '@/screens/library/useUploadEpub'
-import { BookCard, Button, Flatlist, Image, Loader, ScrollLayout, Title } from '@/ui'
+import { BookCard, Flatlist, Image, Loader, ScrollLayout, Title } from '@/ui'
 import { AnimatedPressable } from '@/ui/animated-components'
 import Header from '@/ui/header/header'
 import NothingFount from '@/ui/nothing-fount'
@@ -51,20 +52,18 @@ const Library = () => {
 
 			{library ? (
 				isEmpty ? (
-					<NothingFount
-						text={
-							'You haven’t saved any books yet.\n' +
-							'Upload an EPUB or find something in the catalog.'
-						}>
-						<Button
-							className='mt-4'
-							size='md'
-							variant='primary'
-							isLoading={isUploading}
-							onPress={pickAndUpload}>
-							Upload EPUB
-						</Button>
-					</NothingFount>
+					<View className='flex-1 justify-between'>
+						<NothingFount
+							text={
+								'You haven’t saved any books yet.\n' +
+								'Upload an EPUB or find something in the catalog.'
+							}
+						/>
+						<UploadBookCard
+							isUploading={isUploading}
+							onPress={pickAndUpload}
+						/>
+					</View>
 				) : (
 					<ScrollLayout
 						edges={['left', 'right']}
@@ -164,6 +163,10 @@ const Library = () => {
 								)}
 							/>
 						</View>
+						<UploadBookCard
+							isUploading={isUploading}
+							onPress={pickAndUpload}
+						/>
 					</ScrollLayout>
 				)
 			) : (

@@ -1,8 +1,7 @@
-import api from '@/api'
-
 import { useTypedNavigation } from '@/hooks'
 import { useCustomizationStore } from '@/screens/reader/components/reader-customization/customization-store'
 import { injectReaderJavaScript } from '@/screens/reader/functions/inject-javascript'
+import { loadEbookBySlug } from '@/screens/reader/functions/load-ebook'
 import { useFinishBook } from '@/screens/reader/functions/useFinishBook'
 import { useModalReference } from '@/screens/reader/functions/useModalReference'
 import { useReactions } from '@/screens/reader/functions/useReactions'
@@ -13,6 +12,7 @@ import {
 	injectStyle
 } from '@/screens/reader/injections/styles-injection'
 import { useQuery } from '@tanstack/react-query'
+import type { EbookOutput } from '@/shared/api-client'
 import { QueryKeys } from '@/shared/utils/query-keys'
 import type { TranslateRequest } from '@/screens/reader/components/translator/translator'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -39,8 +39,11 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		isRefetching: ebookRequestRefetching
 	} = useQuery({
 		queryKey: QueryKeys.ebook.bySlug(slug),
-		queryFn: () => api.ebook.ebookBySlug(slug),
-		select: data => data.data,
+		queryFn: () => loadEbookBySlug(slug),
+		select: (data): EbookOutput =>
+			data && typeof data === 'object' && 'file' in data
+				? data
+				: (data as unknown as { data: EbookOutput }).data,
 		enabled: !!slug,
 		networkMode: 'offlineFirst',
 		gcTime: Number.MAX_SAFE_INTEGER,

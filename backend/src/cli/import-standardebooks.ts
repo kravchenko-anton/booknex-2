@@ -3,8 +3,7 @@ import { JSDOM } from 'jsdom'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '../generated/prisma/client.js'
 import { setupGenres } from '../genre/base.genre.js'
-import { useEbookCalculation } from '../book/helpers/get-ebook.js'
-import { getEbook } from '../parser/helpers/unfold-ebook.js'
+import { extractEpubMetadata } from '../book/helpers/extract-epub-metadata.js'
 import { slugify } from '../shared/helpers/slugify.js'
 import { mapSubjectsToGenreNames } from './se-genre-map.js'
 import { uploadToStorage } from './se-storage.js'
@@ -170,44 +169,6 @@ async function fetchBookMeta(entry: SeListEntry): Promise<SeBookMeta> {
 	}
 }
 
-async function rewriteChapterImages(
-	chapters: Array<{ id: string; name: string; text: string }>,
-	images: Array<{ id: string; href: string; mimeType: string; data: string }>,
-	storagePath: string
-) {
-	const idToPath = new Map<string, string>()
-
-	for (const image of images) {
-		if (!image.id || image.id.startsWith('cover')) continue
-		const ext = (image.mimeType.split('/')[1] || 'jpeg').replace('jpeg', 'jpg')
-		const fileName = `${image.href.split('/').pop() || image.id}.${ext}`
-		const { name } = await uploadToStorage({
-			storagePath,
-			folder: 'imagesInBook',
-			file: Buffer.from(image.data, 'base64'),
-			fileName
-		})
-		idToPath.set(image.id, name)
-	}
-
-	return chapters.map(chapter => {
-		const dom = new JSDOM(chapter.text)
-		for (const img of [...dom.window.document.querySelectorAll('img')]) {
-			const id = img.getAttribute('id') || ''
-			const path = idToPath.get(id)
-			if (path) {
-				img.setAttribute('src', path)
-			} else {
-				img.remove()
-			}
-		}
-		return {
-			...chapter,
-			text: dom.window.document.body?.innerHTML || chapter.text
-		}
-	})
-}
-
 async function ensureGenres(prisma: PrismaClient) {
 	for (const genre of setupGenres) {
 		await prisma.genre.upsert({
@@ -289,16 +250,10 @@ async function importOneBook({
 		fetchBuffer(meta.coverUrl)
 	])
 
-	const unfolded = await getEbook(epubBuffer)
-	if (!unfolded.chapters?.length) {
-		throw new Error('No chapters after unfold')
+	const metadata = await extractEpubMetadata(epubBuffer)
+	if (!metadata.chaptersCount) {
+		throw new Error('EPUB contains no readable chapters')
 	}
-
-	const chaptersWithImages = await rewriteChapterImages(
-		unfolded.chapters,
-		unfolded.images || [],
-		storagePath
-	)
 
 	const { name: picture } = await uploadToStorage({
 		storagePath,
@@ -307,21 +262,11 @@ async function importOneBook({
 		fileName: `${meta.fileSlug}-cover.jpg`
 	})
 
-	const ebookPayload = [
-		{
-			id: '1',
-			title,
-			chapters: chaptersWithImages
-		}
-	]
-	const { uploadedEbook, readingTime, pagesCount, chaptersCount } =
-		useEbookCalculation(ebookPayload)
-
 	const { name: ebookName } = await uploadToStorage({
 		storagePath,
 		folder: 'ebooks',
-		file: Buffer.from(JSON.stringify(uploadedEbook)),
-		fileName: `${title}.json`
+		file: epubBuffer,
+		fileName: `${meta.fileSlug}.epub`
 	})
 
 	const author = await upsertAuthor(
@@ -354,9 +299,9 @@ async function importOneBook({
 			ebook: ebookName,
 			rating: Math.max(1, ratingForRank(rank)),
 			keyPoints: keyPointsFromDescription(meta.description),
-			readingTime,
-			pagesCount,
-			chapters: chaptersCount,
+			readingTime: metadata.readingTime,
+			pagesCount: metadata.pagesCount,
+			chapters: metadata.chaptersCount,
 			isPublic: true,
 			recommendable: true,
 			author: { connect: { id: author.id } },

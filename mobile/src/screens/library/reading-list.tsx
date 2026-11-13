@@ -1,6 +1,7 @@
 import api from '@/api'
 import type { CompareReadingBooksType } from '@/screens/library/compareReadingBooks'
 import { useFinishBook } from '@/screens/reader/functions/useFinishBook'
+import { loadEbookBySlug } from '@/screens/reader/functions/load-ebook'
 import { AnimatedIcon, Image, Title } from '@/ui'
 import { settings } from '@/ui/book-card/settings'
 import ProgressBar from '@/ui/progress-bar/progress-bar'
@@ -192,7 +193,7 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 												activeBookModalContent?.slug as string
 											),
 											queryFn: () =>
-												api.ebook.ebookBySlug(
+												loadEbookBySlug(
 													activeBookModalContent?.slug as string
 												)
 										})

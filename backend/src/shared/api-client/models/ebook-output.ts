@@ -28,6 +28,12 @@ export interface EbookOutput {
      * @type {string}
      * @memberof EbookOutput
      */
+    'ebook': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof EbookOutput
+     */
     'file': string;
     /**
      * 

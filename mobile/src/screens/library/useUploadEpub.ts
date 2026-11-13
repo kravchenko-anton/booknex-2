@@ -1,6 +1,7 @@
 import { env } from '@/env-config'
 import { useTypedNavigation } from '@/hooks'
 import { getAccessToken } from '@/screens/auth/store/auth-helper'
+import { cacheLocalEpub } from '@/screens/reader/functions/load-ebook'
 import { errorToast, successToast } from '@/utils/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import * as DocumentPicker from 'expo-document-picker'
@@ -43,7 +44,11 @@ export const useUploadEpub = () => {
 
 	const { mutateAsync, isPending } = useMutation({
 		mutationKey: MutationKeys.book.uploadEpub,
-		mutationFn: uploadEpubFile,
+		mutationFn: async (asset: DocumentPicker.DocumentPickerAsset) => {
+			const data = await uploadEpubFile(asset)
+			await cacheLocalEpub(data.slug, asset.uri)
+			return data
+		},
 		onSuccess: async data => {
 			await queryClient.invalidateQueries({ queryKey: QueryKeys.library })
 			successToast('Book added to your library')

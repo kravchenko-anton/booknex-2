@@ -15,9 +15,6 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import { CreateBookDtoEbookInner } from './create-book-dto-ebook-inner.js';
-// May contain unused imports in some cases
-// @ts-ignore
 import { UserCatalogOutputDataInnerSelectedGenresInner } from './user-catalog-output-data-inner-selected-genres-inner.js';
 
 /**
@@ -46,10 +43,28 @@ export interface UpdateBookDto {
     'description'?: string;
     /**
      * 
-     * @type {Array<CreateBookDtoEbookInner>}
+     * @type {string}
      * @memberof UpdateBookDto
      */
-    'ebook'?: Array<CreateBookDtoEbookInner>;
+    'ebook'?: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof UpdateBookDto
+     */
+    'readingTime'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof UpdateBookDto
+     */
+    'pagesCount'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof UpdateBookDto
+     */
+    'chapters'?: number;
     /**
      * 
      * @type {boolean}

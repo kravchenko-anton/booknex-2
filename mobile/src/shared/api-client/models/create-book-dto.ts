@@ -15,9 +15,6 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import { CreateBookDtoEbookInner } from './create-book-dto-ebook-inner';
-// May contain unused imports in some cases
-// @ts-ignore
 import { UserCatalogOutputDataInnerSelectedGenresInner } from './user-catalog-output-data-inner-selected-genres-inner';
 
 /**
@@ -52,10 +49,28 @@ export interface CreateBookDto {
     'description': string;
     /**
      * 
-     * @type {Array<CreateBookDtoEbookInner>}
+     * @type {string}
      * @memberof CreateBookDto
      */
-    'ebook': Array<CreateBookDtoEbookInner>;
+    'ebook': string;
+    /**
+     * 
+     * @type {number}
+     * @memberof CreateBookDto
+     */
+    'readingTime'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof CreateBookDto
+     */
+    'pagesCount'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof CreateBookDto
+     */
+    'chapters'?: number;
     /**
      * 
      * @type {number}
