@@ -1,11 +1,6 @@
 import { z } from 'zod';
 export declare const envConfigSchema: z.ZodObject<{
     JWT_SECRET: z.ZodString;
-    AWS_REGION: z.ZodString;
-    AWS_BUCKET: z.ZodString;
-    AWS_ENDPOINT: z.ZodString;
-    AWS_ACCESS_KEY_ID: z.ZodString;
-    AWS_SECRET_ACCESS_KEY: z.ZodString;
     DATABASE_URL: z.ZodString;
     GOOGLE_CLIENT_ID: z.ZodString;
     GOOGLE_CLIENT_SECRET: z.ZodString;
@@ -15,15 +10,11 @@ export declare const envConfigSchema: z.ZodObject<{
     PORT: z.ZodEffects<z.ZodString, number, string>;
     SERVER_URL: z.ZodString;
     STORAGE_URL: z.ZodString;
-    OPENAI_API_KEY: z.ZodString;
-    DEEPL_API_KEY: z.ZodString;
+    STORAGE_PATH: z.ZodString;
+    LIBRETRANSLATE_URL: z.ZodDefault<z.ZodString>;
+    LIBRETRANSLATE_API_KEY: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     JWT_SECRET: string;
-    AWS_REGION: string;
-    AWS_BUCKET: string;
-    AWS_ENDPOINT: string;
-    AWS_ACCESS_KEY_ID: string;
-    AWS_SECRET_ACCESS_KEY: string;
     DATABASE_URL: string;
     GOOGLE_CLIENT_ID: string;
     GOOGLE_CLIENT_SECRET: string;
@@ -33,15 +24,11 @@ export declare const envConfigSchema: z.ZodObject<{
     PORT: number;
     SERVER_URL: string;
     STORAGE_URL: string;
-    OPENAI_API_KEY: string;
-    DEEPL_API_KEY: string;
+    STORAGE_PATH: string;
+    LIBRETRANSLATE_URL: string;
+    LIBRETRANSLATE_API_KEY?: string | undefined;
 }, {
     JWT_SECRET: string;
-    AWS_REGION: string;
-    AWS_BUCKET: string;
-    AWS_ENDPOINT: string;
-    AWS_ACCESS_KEY_ID: string;
-    AWS_SECRET_ACCESS_KEY: string;
     DATABASE_URL: string;
     GOOGLE_CLIENT_ID: string;
     GOOGLE_CLIENT_SECRET: string;
@@ -51,7 +38,8 @@ export declare const envConfigSchema: z.ZodObject<{
     PORT: string;
     SERVER_URL: string;
     STORAGE_URL: string;
-    OPENAI_API_KEY: string;
-    DEEPL_API_KEY: string;
+    STORAGE_PATH: string;
+    LIBRETRANSLATE_URL?: string | undefined;
+    LIBRETRANSLATE_API_KEY?: string | undefined;
 }>;
 export type EnvConfig = z.infer<typeof envConfigSchema>;

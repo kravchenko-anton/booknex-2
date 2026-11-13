@@ -8,66 +8,44 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { serverError } from '../utils/helpers/server-error.js';
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import * as deepl from 'deepl-node';
-import { PrismaService } from '../utils/services/prisma.service.js';
-import OpenAI from 'openai';
+import axios from 'axios';
+const toLibreLang = (code) => code.trim().toLowerCase().split('-')[0];
 let ReadingService = class ReadingService {
-    prisma;
     configService;
-    openAi;
-    deepl;
-    constructor(prisma, configService) {
-        this.prisma = prisma;
+    constructor(configService) {
         this.configService = configService;
-        this.openAi = new OpenAI({
-            apiKey: this.configService.get('OPENAI_API_KEY')
-        });
-        this.deepl = new deepl.Translator(this.configService.get('DEEPL_API_KEY'));
     }
     async translateText(dto) {
-        return this.deepl.translateText(dto.text, null, dto.targetLang, {
-            context: dto.context
-        });
+        const base = this.configService
+            .getOrThrow('LIBRETRANSLATE_URL')
+            .replace(/\/$/, '');
+        const apiKey = this.configService.get('LIBRETRANSLATE_API_KEY');
+        try {
+            const { data } = await axios.post(`${base}/translate`, {
+                q: dto.text,
+                source: 'auto',
+                target: toLibreLang(dto.targetLang),
+                format: 'text',
+                ...(apiKey ? { api_key: apiKey } : {})
+            });
+            return {
+                text: data.translatedText,
+                detectedSourceLang: (data.detectedLanguage?.language ?? 'auto').toUpperCase()
+            };
+        }
+        catch {
+            throw serverError(HttpStatus.BAD_GATEWAY, 'Failed to translate text');
+        }
     }
-    async gptExplain(dto) {
-        return this.openAi.chat.completions
-            .create({
-            model: 'gpt-4o-mini',
-            messages: [
-                {
-                    role: 'user',
-                    content: `
-							Analyze the selected text from the book "${dto.bookTitle}".
-							Selected Text: "${dto.selectedText}"
-							Context: "${dto.context}"
-							Please provide:
-							1. Its significance within the context.
-							2. Its role in the narrative or character development.
-							3. The author's intended meaning.
-							4. Any subtextual meanings.
-							5. Its impact on the reader.
-							Summarize in 2-3 sentences.Without mentioning the title of the book or the character's name.
-							`
-                }
-            ]
-        })
-            .catch(error => {
-            console.error(error);
-            throw serverError(300, 'Failed to generate explanation');
-        })
-            .then(response => {
-            if (!response.choices[0])
-                throw serverError(300, 'Failed to generate explanation');
-            return response.choices[0].message.content;
-        });
+    async gptExplain(_dto) {
+        throw serverError(HttpStatus.NOT_IMPLEMENTED, 'Book explanations are unavailable');
     }
 };
 ReadingService = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [PrismaService,
-        ConfigService])
+    __metadata("design:paramtypes", [ConfigService])
 ], ReadingService);
 export { ReadingService };
 //# sourceMappingURL=reading.service.js.map

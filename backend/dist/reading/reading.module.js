@@ -5,7 +5,6 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
-import { PrismaService } from '../utils/services/prisma.service.js';
 import { ReadingController } from './reading.controller.js';
 import { ReadingService } from './reading.service.js';
 let ReadingModule = class ReadingModule {
@@ -13,7 +12,7 @@ let ReadingModule = class ReadingModule {
 ReadingModule = __decorate([
     Module({
         controllers: [ReadingController],
-        providers: [ReadingService, PrismaService]
+        providers: [ReadingService]
     })
 ], ReadingModule);
 export { ReadingModule };

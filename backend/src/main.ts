@@ -1,6 +1,9 @@
+import { existsSync, mkdirSync } from 'node:fs'
 import { ZodValidationPipe } from './utils/validation/zod.js'
 import { HttpAdapterHost, NestFactory } from '@nestjs/core'
+import { NestExpressApplication } from '@nestjs/platform-express'
 import * as Sentry from '@sentry/node'
+import express from 'express'
 import helmet from 'helmet'
 import { OpenApiNestFactory } from 'nest-openapi-tools'
 import { PrismaClientExceptionFilter } from './utils/common/prisma-exception.filter.js'
@@ -13,8 +16,16 @@ import {
 } from './utils/config/open-api.config.js'
 
 async function bootstrap() {
-	const app = await NestFactory.create(AppModule)
+	const app = await NestFactory.create<NestExpressApplication>(AppModule)
 	const { httpAdapter } = app.get(HttpAdapterHost)
+
+	const storagePath = process.env.STORAGE_PATH
+	if (storagePath) {
+		if (!existsSync(storagePath)) {
+			mkdirSync(storagePath, { recursive: true })
+		}
+		app.use('/files', express.static(storagePath))
+	}
 	app.useGlobalFilters(new HttpExceptionFilter())
 	app.enableCors({})
 	app.use(helmet())

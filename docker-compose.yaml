@@ -3,9 +3,16 @@ services:
     container_name: backend
     restart: always
     ports:
-      - "8080:7777"
+      - "7777:7777"
     build:
       context: ./backend
       dockerfile: Dockerfile
     env_file:
       - ./backend/.env
+    environment:
+      STORAGE_PATH: /storage
+    volumes:
+      - booknex-storage:/storage
+
+volumes:
+  booknex-storage:

@@ -8,27 +8,19 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 var StorageService_1;
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { adminErrors, globalErrors } from '../shared/errors.js';
 import { StorageFolderArray, storageFolder } from '../shared/helpers/storage-types.js';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import sharp from 'sharp';
 import { serverError } from '../utils/helpers/server-error.js';
 import { optimizeFilename } from '../utils/helpers/string.functions.js';
 let StorageService = StorageService_1 = class StorageService {
     configService;
-    s3;
     constructor(configService) {
         this.configService = configService;
-        this.s3 = new S3Client({
-            endpoint: this.configService.get('AWS_ENDPOINT'),
-            region: this.configService.get('AWS_REGION'),
-            credentials: {
-                accessKeyId: this.configService.get('AWS_ACCESS_KEY_ID'),
-                secretAccessKey: this.configService.get('AWS_SECRET_ACCESS_KEY')
-            }
-        });
     }
     async upload({ file, fileName, folder }) {
         if (!StorageFolderArray.includes(folder)) {
@@ -44,15 +36,12 @@ let StorageService = StorageService_1 = class StorageService {
                 .toFormat('jpeg', { progressive: true, quality: 50 })
                 .toBuffer();
         const optimizedFileName = `${folder}/${Date.now() - Math.floor(Math.random() * 1000)}-${optimizeFilename(fileName)}`;
-        await this.s3
-            .send(new PutObjectCommand({
-            Bucket: this.configService.get('AWS_BUCKET'),
-            Key: optimizedFileName,
-            Body: optimizedFile,
-            ACL: 'public-read',
-            ContentDisposition: 'inline'
-        }))
-            .catch(() => serverError(HttpStatus.BAD_REQUEST, globalErrors.invalidValue));
+        const storagePath = this.configService.getOrThrow('STORAGE_PATH');
+        const fullPath = join(storagePath, optimizedFileName);
+        await mkdir(dirname(fullPath), { recursive: true });
+        await writeFile(fullPath, optimizedFile).catch(() => {
+            throw serverError(HttpStatus.BAD_REQUEST, globalErrors.invalidValue);
+        });
         Logger.log(`File ${optimizedFileName} uploaded to ${folder} folder`, StorageService_1.name);
         return {
             name: optimizedFileName

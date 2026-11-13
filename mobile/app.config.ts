@@ -38,7 +38,9 @@ const config: ExpoConfig = {
 	],
 	extra: {
 		sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DNC ?? process.env.SENTRY_DNC,
-		serverUrl: process.env.EXPO_PUBLIC_SERVER_URL ?? process.env.SERVER_URL
+		serverUrl: process.env.EXPO_PUBLIC_SERVER_URL ?? process.env.SERVER_URL,
+		storageUrl:
+			process.env.EXPO_PUBLIC_STORAGE_URL ?? process.env.STORAGE_URL
 	}
 }
 

@@ -1,5 +1,4 @@
 import type { EnvConfig } from '../utils/config/env-config.js'
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { HttpStatus, Injectable, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { adminErrors, globalErrors } from '../shared/errors.js'
@@ -8,26 +7,15 @@ import {
 	storageFolder,
 	type StorageFolderType
 } from '../shared/helpers/storage-types.js'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import sharp from 'sharp'
 import { serverError } from '../utils/helpers/server-error.js'
 import { optimizeFilename } from '../utils/helpers/string.functions.js'
 
 @Injectable()
 export class StorageService {
-	private readonly s3: S3Client
-
-	constructor(private readonly configService: ConfigService<EnvConfig>) {
-		this.s3 = new S3Client({
-			endpoint: this.configService.get('AWS_ENDPOINT'),
-			region: this.configService.get('AWS_REGION'),
-			credentials: {
-				accessKeyId: this.configService.get('AWS_ACCESS_KEY_ID') as string,
-				secretAccessKey: this.configService.get(
-					'AWS_SECRET_ACCESS_KEY'
-				) as string
-			}
-		})
-	}
+	constructor(private readonly configService: ConfigService<EnvConfig>) {}
 
 	async upload({
 		file,
@@ -56,19 +44,13 @@ export class StorageService {
 		const optimizedFileName = `${folder}/${
 			Date.now() - Math.floor(Math.random() * 1000)
 		}-${optimizeFilename(fileName)}`
-		await this.s3
-			.send(
-				new PutObjectCommand({
-					Bucket: this.configService.get('AWS_BUCKET'),
-					Key: optimizedFileName,
-					Body: optimizedFile,
-					ACL: 'public-read',
-					ContentDisposition: 'inline'
-				})
-			)
-			.catch(() =>
-				serverError(HttpStatus.BAD_REQUEST, globalErrors.invalidValue)
-			)
+
+		const storagePath = this.configService.getOrThrow('STORAGE_PATH')
+		const fullPath = join(storagePath, optimizedFileName)
+		await mkdir(dirname(fullPath), { recursive: true })
+		await writeFile(fullPath, optimizedFile).catch(() => {
+			throw serverError(HttpStatus.BAD_REQUEST, globalErrors.invalidValue)
+		})
 		Logger.log(
 			`File ${optimizedFileName} uploaded to ${folder} folder`,
 			StorageService.name
