@@ -1,12 +1,13 @@
 import api from '@/api'
-import { Button, Title } from '@/ui'
+import { Title } from '@/ui'
 import { SvgButton } from '@/ui/svg-button/svg-button'
 import { useQuery } from '@tanstack/react-query'
 import { Color } from '@/shared/colors'
 import type { FunctionType } from '@/shared/types'
 import { QueryKeys } from '@/shared/utils/query-keys'
+import { ChevronRight } from '@/shared/icons/react-native'
 import type { FC } from 'react'
-import { View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 interface ManageRecommendationProperties {
 	onManagePress: FunctionType
@@ -22,30 +23,40 @@ const ManageRecommendationMenu: FC<ManageRecommendationProperties> = ({
 	})
 	if (!selectedGenres) return null
 	return (
-		<View className='bg-foreground border-bordered m-3 rounded-lg border-[1px] p-3.5'>
-			<Title size={'xl'} color={Color.white} weight='bold'>
-				Manage Recommendation
+		<Pressable
+			onPress={onManagePress}
+			className='bg-foreground border-bordered mx-2 mb-2 mt-6 rounded-2xl border-[1px] px-4 py-4'>
+			<View className='flex-row items-center justify-between'>
+				<Title size='lg' color={Color.white} weight='semiBold'>
+					Recommendations
+				</Title>
+				<View className='flex-row items-center gap-1'>
+					<Title size='sm' color={Color.gray} weight='medium'>
+						Manage
+					</Title>
+					<ChevronRight width={16} height={16} stroke={Color.gray} />
+				</View>
+			</View>
+			<Title
+				weight='regular'
+				className='mb-3 mt-1'
+				numberOfLines={2}
+				size='sm'
+				color={Color.gray}>
+				Genres that shape the books you see next
 			</Title>
-			<Title weight='light' className='mb-4' numberOfLines={2} size={'md'}>
-				To get new recommendations, you need to adjust your goals
-			</Title>
-			<View className='mb-4 flex flex-row flex-wrap'>
+			<View pointerEvents='none' className='flex-row flex-wrap gap-2'>
 				{selectedGenres.map(genre => (
 					<SvgButton
 						size='sm'
 						altEmoji={genre.emoji}
-						className='mr-2'
 						key={genre.id}
 						svgUri={genre.icon}
 						title={genre.name}
 					/>
 				))}
 			</View>
-
-			<Button size={'md'} variant='primary' onPress={onManagePress}>
-				Manage
-			</Button>
-		</View>
+		</Pressable>
 	)
 }
 

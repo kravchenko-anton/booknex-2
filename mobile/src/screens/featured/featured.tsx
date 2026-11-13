@@ -118,12 +118,12 @@ const Featured = () => {
 							/>
 						)}
 					/>
-					{featured.booksBySelectedGenres.map(list => (
+					{featured.booksBySelectedGenres.map(({ genre, books }) => (
 						<BannerList
-							key={list.length + Math.random()}
+							key={genre.id}
 							className='mb-4'
-							title='Best selling books'
-							data={list}
+							title={genre.name}
+							data={books}
 							renderItem={({ item: book }) => (
 								<BookCard
 									author={authorName(book.author)}

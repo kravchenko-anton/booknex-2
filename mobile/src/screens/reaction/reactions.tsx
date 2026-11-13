@@ -1,5 +1,6 @@
 import api from '@/api'
 import { useTypedNavigation, useTypedRoute } from '@/hooks'
+import { useTabBarInset } from '@/navigation/use-tab-bar-inset'
 import type { SearchFormDataType } from '@/screens/search/useSearchForm'
 import { Button, Flatlist, Loader, Title } from '@/ui'
 import { SvgButton } from '@/ui/svg-button/svg-button'
@@ -53,6 +54,7 @@ const Reactions = () => {
 
 	const searchTerm = watch('searchTerm')
 	const { goBack } = useTypedNavigation()
+	const tabInset = useTabBarInset()
 	if (!userReactions || isLoading) return <Loader />
 	return (
 		<View className='bg-background h-screen w-screen'>
@@ -154,6 +156,7 @@ const Reactions = () => {
 			</View>
 			<Flatlist
 				mt={2}
+				contentContainerStyle={{ paddingBottom: tabInset }}
 				ListEmptyComponent={() => (
 					<Title
 						className='mx-auto'

@@ -1,7 +1,9 @@
 import { Color } from '@/shared/colors'
-import { FlatList as DefaultFlatlist, View } from 'react-native'
+import { FlatList as DefaultFlatlist, Platform, View } from 'react-native'
 import Title from '../title/title'
 import type { FlatListProperties } from './types'
+
+const isIOS = Platform.OS === 'ios'
 
 const FlatList = <T,>({
 	title,
@@ -16,6 +18,7 @@ const FlatList = <T,>({
 	...properties
 }: FlatListProperties<T>) => {
 	if (data?.length === 0 && !properties.ListEmptyComponent) return null
+	const horizontal = Boolean(properties.horizontal)
 	return (
 		<>
 			<Title
@@ -25,7 +28,7 @@ const FlatList = <T,>({
 				weight='semiBold'
 				style={{
 					marginTop: mt,
-					paddingHorizontal: properties.horizontal ? px : 0
+					paddingHorizontal: horizontal ? px : 0
 				}}>
 				{title}
 			</Title>
@@ -34,10 +37,11 @@ const FlatList = <T,>({
 				data={data}
 				ref={Ref}
 				style={title ? style : [{ marginTop: mt }, style]}
+				directionalLockEnabled
 				overScrollMode='never'
-				bounces={false}
+				bounces={isIOS && !horizontal}
 				alwaysBounceHorizontal={false}
-				alwaysBounceVertical={false}
+				alwaysBounceVertical={isIOS && !horizontal}
 				maxToRenderPerBatch={10}
 				initialNumToRender={10}
 				showsHorizontalScrollIndicator={false}
@@ -46,15 +50,20 @@ const FlatList = <T,>({
 				ItemSeparatorComponent={() => (
 					<View
 						style={
-							properties.horizontal
+							horizontal
 								? { width: elementSpacing }
 								: { height: elementSpacing }
 						}
 					/>
 				)}
 				contentContainerStyle={{
-					paddingHorizontal: properties.horizontal ? px : 0,
-					paddingBottom: 8
+					paddingHorizontal: horizontal ? px : 0,
+					paddingBottom: 8,
+					...(typeof contentContainerStyle === 'object' &&
+					contentContainerStyle !== null &&
+					!Array.isArray(contentContainerStyle)
+						? contentContainerStyle
+						: {})
 				}}
 				{...properties}
 			/>

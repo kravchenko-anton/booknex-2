@@ -51,8 +51,8 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 
 	if (data.length === 0) return null
 	return (
-		<View className='bg-foreground border-bordered mb-0 ml-2 mt-4 rounded-[14px] rounded-r-none border-[1px] border-r-0  p-3 px-0'>
-			<View className='pl-4'>
+		<View className='bg-foreground border-bordered mb-0 ml-2 mt-4 rounded-[14px] rounded-r-none border-[1px] border-r-0 p-3 px-0'>
+			<View className='px-4'>
 				<Title
 					weight='bold'
 					color={Color.white}
@@ -69,13 +69,15 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 				horizontal
 				showsHorizontalScrollIndicator={false}
 				layout={JumpingTransition}
+				directionalLockEnabled
 				bounces={false}
 				alwaysBounceHorizontal={false}
 				ItemSeparatorComponent={() => <View style={{ width: 12 }} />}
 				data={data}
 				contentContainerStyle={{
-					paddingHorizontal: 12,
-					paddingBottom: 8
+					paddingHorizontal: 16,
+					paddingBottom: 8,
+					paddingRight: 20
 				}}
 				renderItem={({ item: book }: { item: CompareReadingBooksType }) => (
 					<Animated.View
@@ -98,8 +100,7 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 								/>
 							</View>
 
-							<View className='absolute bottom-4  w-full flex-row justify-between px-2'>
-								<View />
+							<View className='absolute bottom-3 right-2'>
 								<AnimatedIcon
 									icon={MoreHorizontal}
 									size={'sm'}
@@ -114,7 +115,11 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 						</View>
 						<ProgressBar progress={book.progress} />
 
-						<Title numberOfLines={2} size='sm' weight='medium' className='mt-1'>
+						<Title
+							numberOfLines={2}
+							size='sm'
+							weight='medium'
+							className='mt-1 px-0.5'>
 							{book.title}
 						</Title>
 					</Animated.View>

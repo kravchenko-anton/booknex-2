@@ -87,7 +87,7 @@ const Welcome: FC = () => {
 	}
 
 	return (
-		<ScrollLayout>
+		<ScrollLayout padBottomMenu={false}>
 			<View className='mb-4 mt-[20%] w-full items-center'>
 				<LoginIllustration width={200} height={200} />
 			</View>

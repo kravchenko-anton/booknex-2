@@ -52,9 +52,12 @@ export interface FeaturedOutput {
     'newReleases': Array<UserLibraryOutputFinishedBooksInner>;
     /**
      * 
-     * @type {Array<Array<UserLibraryOutputFinishedBooksInner>>}
+     * @type {Array<{ genre: UserCatalogOutputDataInnerSelectedGenresInner; books: Array<UserLibraryOutputFinishedBooksInner> }>}
      * @memberof FeaturedOutput
      */
-    'booksBySelectedGenres': Array<Array<UserLibraryOutputFinishedBooksInner>>;
+    'booksBySelectedGenres': Array<{
+        genre: UserCatalogOutputDataInnerSelectedGenresInner;
+        books: Array<UserLibraryOutputFinishedBooksInner>;
+    }>;
 }
 

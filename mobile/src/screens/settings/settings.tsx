@@ -1,4 +1,5 @@
 import { useTypedNavigation } from '@/hooks'
+import { useTabBarInset } from '@/navigation/use-tab-bar-inset'
 import { useAuthStore } from '@/screens/auth/store/auth-store'
 import { useOTAVersion } from '@/screens/settings/getAppVersion'
 import { Title } from '@/ui'
@@ -9,6 +10,7 @@ import * as List from './settings-list'
 
 const Settings = () => {
 	const { navigate } = useTypedNavigation()
+	const tabInset = useTabBarInset()
 	const user = useAuthStore(state => state.user)
 	const { appVersion } = useOTAVersion()
 	return (
@@ -17,7 +19,7 @@ const Settings = () => {
 				<Header.BackWithTitle title='Settings' />
 			</Header.Head>
 
-			<View className='flex-1'>
+			<View className='flex-1' style={{ paddingBottom: tabInset }}>
 				<View className='pt-4'>
 					<List.Item
 						title='Contact support'

@@ -12,6 +12,7 @@ export const Description = ({
 	defaultSentences = 3,
 	center = false,
 	style,
+	className,
 	...properties
 }: DescriptionProperties) => {
 	const [expanded, setExpanded] = useState(false)
@@ -27,17 +28,23 @@ export const Description = ({
 	const sentences = originalText.split(/(?<=[!.?])\s+/)
 	const text = expanded
 		? originalText
-		: sentences.slice(0, defaultSentences).join('')
+		: sentences.slice(0, defaultSentences).join(' ')
 	return (
-		<View style={style}>
+		<View style={style} className={className}>
 			<Text style={textStyle} {...properties}>
 				{text}
 			</Text>
 			{!expanded && sentences.length > defaultSentences && (
 				<Text
-					style={textStyle}
-					className='text-primary underline'
-					onPress={() => setExpanded(!expanded)}>
+					style={{
+						fontFamily: fontSettings[weight],
+						fontSize: size,
+						color: Color.primary,
+						textAlign: center ? 'center' : 'left',
+						textDecorationLine: 'underline',
+						marginTop: 4
+					}}
+					onPress={() => setExpanded(true)}>
 					more
 				</Text>
 			)}

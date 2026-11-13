@@ -1,4 +1,5 @@
 import { useTypedNavigation } from '@/hooks'
+import { useTabBarInset } from '@/navigation/use-tab-bar-inset'
 import { useSearch } from '@/screens/search/useSearch'
 import { Button, Layout, Loader } from '@/ui'
 import CatalogList from '@/ui/book-lists/catalog-list'
@@ -13,6 +14,7 @@ import { TextInput, View } from 'react-native'
 const Search = () => {
 	const { searchTerm, books, booksLoading, control, clearSearch } = useSearch()
 	const { navigate, goBack } = useTypedNavigation()
+	const tabInset = useTabBarInset()
 	return (
 		<Layout className='h-full p-0'>
 			<Controller
@@ -59,7 +61,7 @@ const Search = () => {
 			/>
 
 			{searchTerm ? (
-				<View className='flex-1'>
+				<View className='flex-1' style={{ paddingBottom: tabInset }}>
 					{booksLoading ? (
 						<Loader />
 					) : books ? (

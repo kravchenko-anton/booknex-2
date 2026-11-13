@@ -10,6 +10,7 @@ import {
 import type { EbookOutputChaptersInner } from '@/shared/api-client'
 import { type FC, type RefObject, useMemo, useRef } from 'react'
 import { Pressable } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export interface ReaderChaptersProperties {
 	sheetRef: RefObject<BottomSheetModal>
@@ -26,6 +27,7 @@ const ReaderChapters: FC<ReaderChaptersProperties> = ({
 	colorScheme,
 	activeChapter
 }) => {
+	const { bottom } = useSafeAreaInsets()
 	const sections = useMemo(
 		() =>
 			chapters.map(chapter => ({
@@ -72,7 +74,10 @@ const ReaderChapters: FC<ReaderChaptersProperties> = ({
 				sections={sections}
 				ref={bottomSheetSectionListReference}
 				showsVerticalScrollIndicator={false}
-				className='mt-2 h-full px-4'
+				className='mt-2 h-full'
+				contentContainerStyle={{
+					paddingBottom: Math.max(bottom, 16) + 8
+				}}
 				style={{
 					backgroundColor: colorScheme.colorPalette.background.darker
 				}}
@@ -80,7 +85,7 @@ const ReaderChapters: FC<ReaderChaptersProperties> = ({
 					<Title
 						weight='bold'
 						numberOfLines={2}
-						className='mt-[-1px] border-b-[1px] p-4'
+						className='mt-[-1px] border-b-[1px] px-4 py-3'
 						size={'xxl'}
 						color={colorScheme.colorPalette.text}
 						style={{
@@ -92,7 +97,7 @@ const ReaderChapters: FC<ReaderChaptersProperties> = ({
 				)}
 				renderItem={({ item: chapter }) => (
 					<Pressable
-						className='w-full flex-row items-center justify-between border-b-[1px] p-4'
+						className='w-full flex-row items-center justify-between border-b-[1px] px-4 py-3.5'
 						style={{
 							backgroundColor:
 								activeChapter?.link === chapter.link
@@ -101,7 +106,6 @@ const ReaderChapters: FC<ReaderChaptersProperties> = ({
 							borderColor: colorScheme.colorPalette.background.normal
 						}}
 						onPress={() => {
-							console.log(chapter.link)
 							changeChapter(chapter.link)
 						}}>
 						<Title
@@ -110,17 +114,19 @@ const ReaderChapters: FC<ReaderChaptersProperties> = ({
 							weight='semiBold'
 							style={{
 								color: colorScheme.colorPalette.text,
-								width: '80%'
+								flex: 1,
+								paddingRight: 12
 							}}>
 							{chapter.name}
 						</Title>
 						{chapter.link === activeChapter?.link && (
 							<Title
-								numberOfLines={2}
-								size={'lg'}
+								numberOfLines={1}
+								size={'md'}
 								weight='semiBold'
 								style={{
-									color: colorScheme.colorPalette.text
+									color: colorScheme.colorPalette.text,
+									paddingLeft: 4
 								}}>
 								{Number(activeChapter?.progress || 0).toFixed(1) + '%'}
 							</Title>

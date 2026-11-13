@@ -34,7 +34,7 @@ export class ReactionController {
 	@Get('/reaction-by-bookId/:id')
 	@ApiOkResponse({ type: ReactionByBookOutput, isArray: true })
 	reactionByBook(
-		@Param('bookSlug') id: string,
+		@Param('id') id: string,
 		@CurrentUser('id') userId: string
 	): Promise<ReactionByBookOutput[]> {
 		return this.reactionService.reactionByBook(id, userId)

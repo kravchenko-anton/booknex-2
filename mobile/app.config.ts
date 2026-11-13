@@ -46,6 +46,7 @@ const config: ExpoConfig = {
 	},
 	plugins: [
 		'expo-font',
+		'react-native-bottom-tabs',
 		'expo-secure-store',
 		[
 			'expo-splash-screen',

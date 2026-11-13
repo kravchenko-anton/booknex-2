@@ -18,9 +18,9 @@ export class GenreController {
 	}
 
 	@Auth()
-	@Get('/by-id/:slug')
+	@Get('/by-id/:id')
 	@ApiOkResponse({ type: FindOneGenreOutput })
-	async byId(@Param('slug') genreId: string): Promise<FindOneGenreOutput> {
+	async byId(@Param('id') genreId: string): Promise<FindOneGenreOutput> {
 		return this.genreService.byId(genreId)
 	}
 }

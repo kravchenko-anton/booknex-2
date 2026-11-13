@@ -108,7 +108,7 @@ const Book: FC = () => {
 				)}
 			/>
 
-			<Description size={16} className='mt-1 px-2 pb-8' weight='light'>
+			<Description size={16} className='mt-2 px-2 pb-4' weight='light'>
 				{book.description}
 			</Description>
 

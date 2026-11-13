@@ -1,6 +1,6 @@
 import api from '@/api'
 import { authRoutes } from '@/navigation/auth-routes'
-import BottomMenu from '@/navigation/bottom-menu/bottom-menu'
+import MainTabs from '@/navigation/main-tabs'
 import { fullScreenModalRoutes, modalRoutes } from '@/navigation/modal-routes'
 import type { TypeRootStackParameterListType } from '@/navigation/navigation-types'
 import { routes } from '@/navigation/user-routes'
@@ -24,6 +24,7 @@ import { Color } from '@/shared/colors'
 import { MutationKeys } from '@/shared/utils/query-keys'
 import * as SplashScreen from 'expo-splash-screen'
 import { type FC, useEffect, useState } from 'react'
+import { View } from 'react-native'
 import {
 	initialWindowMetrics,
 	SafeAreaProvider
@@ -31,14 +32,16 @@ import {
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 
 const authRequiredRoutes = new Set(routes.map(route => route.name))
-const Stack = createNativeStackNavigator<TypeRootStackParameterListType>()
 
-const noBottomMenuRoutes = new Set([
+type AppStackParams = TypeRootStackParameterListType & {
+	Main: undefined
+}
+
+const Stack = createNativeStackNavigator<AppStackParams>()
+
+const screensAboveTabs = new Set<keyof TypeRootStackParameterListType>([
 	'Reader',
-	'BookImpression',
-	'Search',
-	'CreateNote',
-	'Note'
+	'BookImpression'
 ])
 
 const Navigation: FC = () => {
@@ -56,10 +59,6 @@ const Navigation: FC = () => {
 		mutationKey: MutationKeys.user.syncHistory,
 		mutationFn: (dto: ReadingHistory[]) => api.user.syncHistory(dto)
 	})
-	const [currentRoute, setCurrentRoute] = useState<
-		keyof TypeRootStackParameterListType | undefined
-	>(user ? (latestHistory?.bookSlug ? 'Reader' : 'Featured') : 'Welcome')
-
 	const navReference =
 		useNavigationContainerRef<TypeRootStackParameterListType>()
 
@@ -86,8 +85,7 @@ const Navigation: FC = () => {
 			const route = navReference.getCurrentRoute()
 				?.name as keyof TypeRootStackParameterListType
 
-			setCurrentRoute(route)
-			checkRefreshToken(route)
+			if (route) checkRefreshToken(route)
 		})
 
 		return () => navReference.removeListener('state', listener)
@@ -99,8 +97,10 @@ const Navigation: FC = () => {
 		<SafeAreaProvider
 			initialMetrics={initialWindowMetrics}
 			style={{
+				flex: 1,
 				backgroundColor: Color.background
 			}}>
+			<View style={{ flex: 1 }}>
 				<NavigationContainer
 					ref={navReference}
 					fallback={<Loader />}
@@ -117,74 +117,87 @@ const Navigation: FC = () => {
 					<Stack.Navigator
 						id='root'
 						key={user ? 'user' : 'auth'}
+						initialRouteName={user ? 'Main' : 'Welcome'}
 						screenOptions={{
 							animation: 'fade',
 							headerShown: false
 						}}>
 						{[
-						...(user
-							? routes.map(({ options, ...route }) => (
-									<Stack.Screen
-										key={route.name}
-										options={
-											{
+							...(user
+								? [
+										<Stack.Screen
+											key='Main'
+											name='Main'
+											component={MainTabs}
+											options={{
 												contentStyle: {
 													backgroundColor: Color.background
-												},
-												...options
-											} as NativeStackNavigationOptions
-										}
-										{...route}
-									/>
-								))
-							: authRoutes.map(({ options, ...route }) => (
-									<Stack.Screen
-										key={route.name}
-										options={
-											{
-												contentStyle: {
-													backgroundColor: Color.background
-												},
-												...options
-											} as NativeStackNavigationOptions
-										}
-										{...route}
-									/>
-								))),
-						...modalRoutes.map(({ options, ...route }) => (
-							<Stack.Screen
-								key={route.name}
-								options={
-									{
-										presentation: 'transparentModal',
-										...options
-									} as NativeStackNavigationOptions
-								}
-								{...route}
-							/>
-						)),
-						...fullScreenModalRoutes.map(({ options, ...route }) => (
-							<Stack.Screen
-								key={route.name}
-								options={
-									{
-										presentation: 'fullScreenModal',
-										animation: 'flip',
-										contentStyle: {
-											backgroundColor: Color.background
-										},
-										...options
-									} as NativeStackNavigationOptions
-								}
-								{...route}
-							/>
-						))
+												}
+											}}
+										/>,
+										...routes
+											.filter(route => screensAboveTabs.has(route.name))
+											.map(({ options, ...route }) => (
+												<Stack.Screen
+													key={route.name}
+													options={
+														{
+															contentStyle: {
+																backgroundColor: Color.background
+															},
+															...options
+														} as NativeStackNavigationOptions
+													}
+													{...route}
+												/>
+											))
+									]
+								: authRoutes.map(({ options, ...route }) => (
+										<Stack.Screen
+											key={route.name}
+											options={
+												{
+													contentStyle: {
+														backgroundColor: Color.background
+													},
+													...options
+												} as NativeStackNavigationOptions
+											}
+											{...route}
+										/>
+									))),
+							...modalRoutes.map(({ options, ...route }) => (
+								<Stack.Screen
+									key={route.name}
+									options={
+										{
+											presentation: 'transparentModal',
+											...options
+										} as NativeStackNavigationOptions
+									}
+									{...route}
+								/>
+							)),
+							...fullScreenModalRoutes.map(({ options, ...route }) => (
+								<Stack.Screen
+									key={route.name}
+									options={
+										{
+											presentation: 'fullScreenModal',
+											animation: 'flip',
+											contentStyle: {
+												backgroundColor: Color.background
+											},
+											...options
+										} as NativeStackNavigationOptions
+									}
+									{...route}
+								/>
+							))
 						]}
 					</Stack.Navigator>
 				</NavigationContainer>
-				{user && currentRoute && !noBottomMenuRoutes.has(currentRoute) ? (
-					<BottomMenu nav={navReference.navigate} currentRoute={currentRoute} />
-				) : null}
+			</View>
 		</SafeAreaProvider>
 	)
 }
