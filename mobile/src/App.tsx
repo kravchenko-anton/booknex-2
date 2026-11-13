@@ -1,6 +1,8 @@
 import Navigation from '@/navigation/navigation'
 import { AppErrorBoundary } from '@/ui/error-boundary'
 import Toast from '@/ui/toast'
+import { warmReaderFonts } from '@/screens/reader/injections/font-injection'
+import { QueryKeys } from '@/shared/utils/query-keys'
 import {
 	createDevQueryCaches,
 	installDevErrorLogging,
@@ -63,6 +65,7 @@ onlineManager.setEventListener(setOnline =>
 Sentry.init({
 	dsn: env.SENTRY_DNC,
 	environment: __DEV__ ? 'development' : 'production',
+	attachStacktrace: true,
 	tracesSampleRate: 1
 })
 
@@ -123,6 +126,13 @@ const App = () => {
 		}
 	}, [])
 	useEffect(() => {
+		const timer = setTimeout(() => {
+			warmReaderFonts()
+		}, 350)
+		return () => clearTimeout(timer)
+	}, [])
+
+	useEffect(() => {
 		if (isConnected == null) return
 		const wasConnected = previousConnected.current
 		previousConnected.current = isConnected
@@ -141,7 +151,10 @@ const App = () => {
 					buster: '2026-11-13-featured-genre-rows',
 					dehydrateOptions: {
 						// Paused mutations without mutationFn defaults hang forever after rehydrate.
-						shouldDehydrateMutation: () => false
+						shouldDehydrateMutation: () => false,
+						// Reader HTML is cached on disk per slug in load-ebook.ts so MMKV stays small.
+						shouldDehydrateQuery: query =>
+							query.queryKey[0] !== QueryKeys.ebook.key[0]
 					}
 				}}
 				onSuccess={() => {

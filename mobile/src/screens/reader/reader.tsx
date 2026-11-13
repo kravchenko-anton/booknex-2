@@ -3,6 +3,7 @@ import ReaderChapters from '@/screens/reader/components/chapters-modal/reader-ch
 import { ReactionInfo } from '@/screens/reader/components/reaction-info/reaction-info'
 import ReaderCustomization from '@/screens/reader/components/reader-customization/reader-customization'
 import { ReaderLoading } from '@/screens/reader/components/reader-loading'
+import { ReaderGoalCelebration } from '@/screens/reader/components/reader-goal-celebration'
 import ReaderMenu from '@/screens/reader/components/reader-menu/reader-menu'
 import ReaderViewer from '@/screens/reader/components/reader-viewer/reader-viewer'
 import { Translator } from '@/screens/reader/components/translator/translator'
@@ -10,10 +11,14 @@ import { useReader } from '@/screens/reader/functions/useReader'
 import { Loader } from '@/ui'
 import { View } from 'react-native'
 
-const Reader = () => {
-	const { params } = useTypedRoute<'Reader'>()
-
-	const reader = useReader(params.slug, params.initialScrollPosition)
+const ReaderContent = ({
+	slug,
+	initialScrollPosition
+}: {
+	slug: string
+	initialScrollPosition: number
+}) => {
+	const reader = useReader(slug, initialScrollPosition)
 	if (!reader.ebook || reader.ebookRequestLoading)
 		return (
 			<Loader background={reader.colorScheme.colorPalette.background.normal} />
@@ -29,26 +34,34 @@ const Reader = () => {
 				backgroundColor={reader.colorScheme.colorPalette.background.normal}
 			/>
 			<ReaderViewer
+				key={slug}
+				slug={slug}
 				colorScheme={reader.colorScheme}
 				defaultProperties={reader.defaultProperties}
 				ref={reader.viewerReference}
 				readerUiVisible={reader.readerHeaderVisible}
 				onMessage={reader.onMessage}
 				onLinkPress={reader.onLinkPress}
-				onLoadEnd={() => reader.setReaderLoading(false)}
 				{...reader.ebook}
 			/>
 			<ReaderMenu
-				bookSlug={params.slug}
+				bookSlug={slug}
 				colorScheme={reader.colorScheme}
 				readingProgress={reader.readingProgress}
 				bookTitle={reader.ebook.title}
 				visible={reader.readerHeaderVisible}
-				onChapterIconPress={() => reader.openModal.chaptersList()}
-				onSelectThemeIconPress={() => reader.openModal.readingSettings()}
-				onProgressChange={value =>
+				onChapterIconPress={() => {
+					reader.markReadingActivity()
+					reader.openModal.chaptersList()
+				}}
+				onSelectThemeIconPress={() => {
+					reader.markReadingActivity()
+					reader.openModal.readingSettings()
+				}}
+				onProgressChange={value => {
+					reader.markReadingActivity()
 					reader.injectJavaScript(`scrollToProgress(${JSON.stringify(value)})`)
-				}
+				}}
 			/>
 
 			<ReaderChapters
@@ -57,6 +70,7 @@ const Reader = () => {
 				chapters={reader.ebook.chapters}
 				sheetRef={reader.modalRefs.chaptersListModalReference}
 				changeChapter={link => {
+					reader.markReadingActivity()
 					reader.injectJavaScript(`scrollToChapter(${JSON.stringify(link)})`)
 				}}
 			/>
@@ -65,7 +79,7 @@ const Reader = () => {
 				sheetRef={reader.modalRefs.readingSettingsModalReference}
 			/>
 			<ReactionInfo
-				slug={params.slug}
+				slug={slug}
 				colorScheme={reader.colorScheme}
 				sheetRef={reader.modalRefs.reactionModalReference}
 				activeReactionPressed={
@@ -79,7 +93,24 @@ const Reader = () => {
 				colorScheme={reader.colorScheme}
 				request={reader.translateRequest}
 			/>
+			<ReaderGoalCelebration
+				sessionId={reader.readingSessionId}
+				getLiveSessionMs={reader.getLiveSessionMs}
+				disabled={reader.readerLoading}
+			/>
 		</View>
+	)
+}
+
+const Reader = () => {
+	const { params } = useTypedRoute<'Reader'>()
+
+	return (
+		<ReaderContent
+			key={params.slug}
+			slug={params.slug}
+			initialScrollPosition={params.initialScrollPosition}
+		/>
 	)
 }
 

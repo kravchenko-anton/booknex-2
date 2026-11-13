@@ -17,6 +17,8 @@
 // @ts-ignore
 import { UserStatisticsProgressByCurrentWeekInner } from './user-statistics-progress-by-current-week-inner';
 
+import type { UserStatisticsFocusStats } from './user-statistics-focus-stats';
+
 /**
  * 
  * @export
@@ -47,5 +49,11 @@ export interface UserStatistics {
      * @memberof UserStatistics
      */
     'userSteak': number;
+    /**
+     * 
+     * @type {UserStatisticsFocusStats}
+     * @memberof UserStatistics
+     */
+    'focusStats'?: UserStatisticsFocusStats;
 }
 

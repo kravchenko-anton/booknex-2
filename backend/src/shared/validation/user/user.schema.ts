@@ -66,8 +66,22 @@ export const HistorySchema = z.object({
 	endProgress: z.number(),
 	progressDelta: z.number(),
 	readingTimeMs: z.number(),
+	focusTimeMs: z.number().optional(),
+	totalTimeMs: z.number().optional(),
 	scrollPosition: z.number(),
 	bookId: z.string()
+})
+
+export const FocusPeriodStatsSchema = z.object({
+	focusTimeMs: z.number(),
+	totalTimeMs: z.number(),
+	focusPercentage: z.number()
+})
+
+export const FocusStatsSummarySchema = z.object({
+	today: FocusPeriodStatsSchema,
+	week: FocusPeriodStatsSchema,
+	allTime: FocusPeriodStatsSchema
 })
 
 export const UserStatisticsSchema = z.object({
@@ -76,10 +90,13 @@ export const UserStatisticsSchema = z.object({
 			day: z.string(),
 			isCurrentDay: z.boolean(),
 			readingTimeMs: z.number(),
+			focusTimeMs: z.number().optional(),
+			totalTimeMs: z.number().optional(),
 			dayProgress: z.number()
 		})
 	),
 	pepTalk: z.string(),
 	goalMinutes: z.number(),
-	userSteak: z.number()
+	userSteak: z.number(),
+	focusStats: FocusStatsSummarySchema.optional()
 })

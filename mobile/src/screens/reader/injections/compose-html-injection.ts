@@ -66,6 +66,16 @@ export const composeReaderViewHtml = ({
 			} catch (error) {}
 		}
 
+		function scheduleFinishLoading() {
+			if (typeof requestAnimationFrame === 'function') {
+				requestAnimationFrame(function () {
+					requestAnimationFrame(postFinishLoading);
+				});
+			} else {
+				postFinishLoading();
+			}
+		}
+
 		function restoreInitialScroll(initialTop) {
 			var top = Number(initialTop) || 0;
 			if (top <= 0 || window.__readerHasUserScrolled) return;
@@ -100,7 +110,7 @@ export const composeReaderViewHtml = ({
 					}));
 				} catch (postError) {}
 			} finally {
-				postFinishLoading();
+				scheduleFinishLoading();
 			}
 		}
 

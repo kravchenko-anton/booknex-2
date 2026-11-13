@@ -168,6 +168,8 @@ model ReadingHistory {
   startDate       DateTime
   endDate         DateTime
   readingTimeMs   Int
+  focusTimeMs     Int      @default(0)
+  totalTimeMs     Int      @default(0)
   scrollPosition  Int
   startProgress   Float
   endProgress     Float

@@ -45,7 +45,7 @@ const BookImpression: FC = () => {
 			successToast('Thanks for your feedback!')
 			navigate('Library')
 		} catch (error) {
-			errorToast(error ?? 'Failed to submit feedback', {
+			errorToast(error ?? new Error('Failed to submit feedback'), {
 				scope: 'book-impression:submit',
 				action: 'Submit book feedback',
 				extra: { slug: params.slug }

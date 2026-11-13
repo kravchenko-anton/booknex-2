@@ -124,6 +124,40 @@ const dispatchNativeHaptic = async (kind: HapticKind) => {
 	}
 }
 
+const CELEBRATION_SEQUENCE: { delayMs: number; kind: HapticKind }[] = [
+	{ delayMs: 0, kind: 'success' },
+	{ delayMs: 140, kind: 'light' },
+	{ delayMs: 280, kind: 'medium' },
+	{ delayMs: 460, kind: 'light' },
+	{ delayMs: 640, kind: 'success' }
+]
+
+let celebrationTimers: ReturnType<typeof setTimeout>[] = []
+
+const clearCelebrationTimers = () => {
+	for (const timer of celebrationTimers) {
+		clearTimeout(timer)
+	}
+	celebrationTimers = []
+}
+
+const triggerCelebrationHaptics = () => {
+	if (!useHapticsStore.getState().enabled) return
+	clearCelebrationTimers()
+
+	for (const step of CELEBRATION_SEQUENCE) {
+		if (step.delayMs === 0) {
+			void dispatchNativeHaptic(step.kind).catch(() => {})
+			continue
+		}
+		const timer = setTimeout(() => {
+			if (!useHapticsStore.getState().enabled) return
+			void dispatchNativeHaptic(step.kind).catch(() => {})
+		}, step.delayMs)
+		celebrationTimers.push(timer)
+	}
+}
+
 export const triggerHaptic = (kind: HapticKind = 'light') => {
 	if (!useHapticsStore.getState().enabled) return
 
@@ -151,5 +185,6 @@ export const haptics = {
 	success: () => triggerHaptic('success'),
 	warning: () => triggerHaptic('warning'),
 	error: () => triggerHaptic('error'),
+	celebrate: triggerCelebrationHaptics,
 	isEnabled: () => useHapticsStore.getState().enabled
 }

@@ -67,6 +67,18 @@ export interface ReadingHistory {
      * @type {number}
      * @memberof ReadingHistory
      */
+    'focusTimeMs'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ReadingHistory
+     */
+    'totalTimeMs'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ReadingHistory
+     */
     'scrollPosition': number;
     /**
      * 

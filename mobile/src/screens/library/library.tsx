@@ -4,23 +4,37 @@ import { ReadingList } from '@/screens/library/reading-list'
 import { UploadBookCard } from '@/screens/library/upload-book-card'
 import { useLibraryWithSync } from '@/screens/library/useLibraryWithSync'
 import { useUploadEpub } from '@/screens/library/useUploadEpub'
+import { prefetchEbook } from '@/screens/reader/functions/load-ebook'
 import { AnimatedPress, BookCard, Flatlist, Image, Loader, ScrollLayout, Title } from '@/ui'
 import { AnimatedView } from '@/ui/animated-components'
 import Header from '@/ui/header/header'
 import NothingFount from '@/ui/nothing-fount'
 import { authorName } from '@/utils/author-name'
 import { haptics } from '@/utils/haptics'
-import { useQuery } from '@tanstack/react-query'
+import { useNetInfo } from '@react-native-community/netinfo'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Color } from '@/shared/colors'
 import { Plus } from '@/shared/icons/react-native'
 import { QueryKeys } from '@/shared/utils/query-keys'
+import { useEffect } from 'react'
 import { ActivityIndicator, RefreshControl, View } from 'react-native'
 import { FadeIn } from 'react-native-reanimated'
 
 const Library = () => {
 	const { navigate } = useTypedNavigation()
+	const queryClient = useQueryClient()
+	const { isConnected } = useNetInfo()
 	const { library, refetch, readingList } = useLibraryWithSync()
 	const { pickAndUpload, isUploading } = useUploadEpub()
+	const topReadingSlug = readingList[0]?.slug
+
+	useEffect(() => {
+		if (!topReadingSlug || isConnected === false) return
+		const timer = setTimeout(() => {
+			void prefetchEbook(queryClient, topReadingSlug)
+		}, 350)
+		return () => clearTimeout(timer)
+	}, [isConnected, queryClient, topReadingSlug])
 	const { data: userReactionsList = [], refetch: userReactionsListRefetch } =
 		useQuery({
 			queryKey: QueryKeys.reaction.list,
@@ -35,6 +49,20 @@ const Library = () => {
 		(library?.readingBooks?.length ?? 0) === 0 &&
 		(library?.savedBooks?.length ?? 0) === 0 &&
 		(library?.finishedBooks?.length ?? 0) === 0
+
+	const refreshControl = (
+		<RefreshControl
+			refreshing={false}
+			tintColor={Color.white}
+			colors={[Color.white]}
+			progressBackgroundColor={Color.transparent}
+			onRefresh={() => {
+				haptics.light()
+				refetch()
+				userReactionsListRefetch()
+			}}
+		/>
+	)
 
 	return (
 		<>
@@ -53,8 +81,15 @@ const Library = () => {
 
 			{library ? (
 				isEmpty ? (
-					<View className='flex-1 justify-between'>
+					<ScrollLayout
+						edges={['left', 'right']}
+						contentContainerStyle={{
+							flexGrow: 1,
+							justifyContent: 'center'
+						}}
+						refreshControl={refreshControl}>
 						<NothingFount
+							className='mt-0 flex-none px-4'
 							text={
 								'You haven’t saved any books yet.\n' +
 								'Upload an EPUB or find something in the catalog.'
@@ -64,22 +99,11 @@ const Library = () => {
 							isUploading={isUploading}
 							onPress={pickAndUpload}
 						/>
-					</View>
+					</ScrollLayout>
 				) : (
 					<ScrollLayout
 						edges={['left', 'right']}
-						refreshControl={
-							<RefreshControl
-								refreshing={false}
-								colors={[Color.white]}
-								progressBackgroundColor={Color.transparent}
-								onRefresh={() => {
-									haptics.light()
-									refetch()
-									userReactionsListRefetch()
-								}}
-							/>
-						}>
+						refreshControl={refreshControl}>
 						<ReadingList data={readingList} navigate={navigate} />
 						<Flatlist
 							horizontal

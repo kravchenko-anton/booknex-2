@@ -43,6 +43,18 @@ export interface UserStatisticsProgressByCurrentWeekInner {
      * @type {number}
      * @memberof UserStatisticsProgressByCurrentWeekInner
      */
+    'focusTimeMs'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof UserStatisticsProgressByCurrentWeekInner
+     */
+    'totalTimeMs'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof UserStatisticsProgressByCurrentWeekInner
+     */
     'dayProgress': number;
 }
 

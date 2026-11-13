@@ -1,7 +1,10 @@
 import api from '@/api'
 import type { CompareReadingBooksType } from '@/screens/library/compareReadingBooks'
 import { useFinishBook } from '@/screens/reader/functions/useFinishBook'
-import { loadEbookBySlug } from '@/screens/reader/functions/load-ebook'
+import {
+	hasLocalParsedEbook,
+	loadEbookBySlug
+} from '@/screens/reader/functions/load-ebook'
 import { AnimatedIcon, AnimatedPress, Image, Title } from '@/ui'
 import { settings } from '@/ui/book-card/settings'
 import ProgressBar from '@/ui/progress-bar/progress-bar'
@@ -17,7 +20,7 @@ import type { UserLibraryOutputReadingBooksInner } from '@/shared/api-client'
 import { Color } from '@/shared/colors'
 import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
 import { Check, Download, MoreHorizontal, Share, Trash } from '@/shared/icons/react-native'
-import React, { type FC, useRef, useState } from 'react'
+import React, { type FC, useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { ReduceMotion } from 'react-native-reanimated'
 import Animated, { JumpingTransition } from 'react-native-reanimated'
@@ -39,6 +42,27 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 		UserLibraryOutputReadingBooksInner,
 		'readingHistory' | 'rating'
 	> | null>(null)
+	const [activeBookCached, setActiveBookCached] = useState(false)
+
+	useEffect(() => {
+		const slug = activeBookModalContent?.slug
+		if (!slug) {
+			setActiveBookCached(false)
+			return
+		}
+		if (queryClient.getQueryData(QueryKeys.ebook.bySlug(slug)) !== undefined) {
+			setActiveBookCached(true)
+			return
+		}
+		let active = true
+		setActiveBookCached(false)
+		void hasLocalParsedEbook(slug).then(cached => {
+			if (active) setActiveBookCached(cached)
+		})
+		return () => {
+			active = false
+		}
+	}, [activeBookModalContent?.slug, queryClient])
 
 	const { onFinish, finishReadingLoading } = useFinishBook(() =>
 		sheetReference.current?.dismiss()
@@ -196,9 +220,7 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 								sheetReference.current?.dismiss()
 							}}
 						/>
-						{queryClient.getQueryData(
-							QueryKeys.ebook.bySlug(activeBookModalContent?.slug as string)
-						) === undefined && isConnected ? (
+						{!activeBookCached && isConnected ? (
 							<SelectItem
 								icon={Download}
 								title={'Download book to read offline'}
@@ -209,9 +231,12 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 									void queryClient
 										.fetchQuery({
 											queryKey: QueryKeys.ebook.bySlug(slug),
-											queryFn: () => loadEbookBySlug(slug)
+											queryFn: () => loadEbookBySlug(slug),
+											staleTime: 1000 * 60 * 30,
+											gcTime: 1000 * 60 * 15
 										})
 										.then(() => {
+											setActiveBookCached(true)
 											successToast('Book downloaded successfully')
 										})
 										.catch(error => {

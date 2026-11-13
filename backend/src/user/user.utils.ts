@@ -48,16 +48,20 @@ export const isThisWeek = (date: Date, reference: Date = new Date()) => {
 
 export const pepTalks = [
 	{
-		lessThan: 3,
+		lessThan: 1,
 		text: "You read less than my cat. And I don't have a cat."
 	},
 	{
+		lessThan: 3,
+		text: 'Not bad, not bad. Off to a great start!'
+	},
+	{
 		lessThan: 5,
-		text: 'The numbers speak for themselves. Try to read more.'
+		text: 'Now we are talking. Keep the streak alive!'
 	},
 	{
 		lessThan: 10,
-		text: 'You are on the right track, but you need to read more.'
+		text: 'You are on the right track. Keep the pages turning!'
 	},
 	{
 		lessThan: 15,

@@ -191,6 +191,16 @@ const Navigation: FC = () => {
 											.map(({ options, ...route }) => (
 												<Stack.Screen
 													key={route.name}
+													getId={
+														route.name === 'Reader'
+															? ({ params }) =>
+																	(
+																		params as
+																			| { slug?: string }
+																			| undefined
+																	)?.slug
+															: undefined
+													}
 													options={
 														{
 															contentStyle: {

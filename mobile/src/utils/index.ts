@@ -7,6 +7,6 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const historyByLatestSorting = (history: ReadingHistoryType[]) =>
-	history.sort(
+	[...history].sort(
 		(a, b) => new Date(b.endDate).getTime() - new Date(a.endDate).getTime()
 	)

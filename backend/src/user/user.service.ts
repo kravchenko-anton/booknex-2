@@ -72,10 +72,19 @@ export class UserService {
 				return []
 			}
 			const progressDelta = Number(history.progressDelta)
+			const focusTimeMs = this.toNonNegativeInt(
+				history.focusTimeMs ?? history.readingTimeMs
+			)
+			const totalTimeMs = Math.max(
+				focusTimeMs,
+				this.toNonNegativeInt(history.totalTimeMs ?? history.readingTimeMs)
+			)
 			return [
 				{
 					clientSessionId: history.clientSessionId,
-					readingTimeMs: this.toNonNegativeInt(history.readingTimeMs),
+					readingTimeMs: focusTimeMs,
+					focusTimeMs,
+					totalTimeMs,
 					endDate: endParsed.toDate(),
 					progressDelta: Number.isFinite(progressDelta) ? progressDelta : 0,
 					startProgress: this.clampProgressValue(history.startProgress),
@@ -95,6 +104,8 @@ export class UserService {
 					create: row,
 					update: {
 						readingTimeMs: row.readingTimeMs,
+						focusTimeMs: row.focusTimeMs,
+						totalTimeMs: row.totalTimeMs,
 						endDate: row.endDate,
 						endProgress: row.endProgress,
 						progressDelta: row.progressDelta,
@@ -132,6 +143,8 @@ export class UserService {
 				endDate: true,
 				progressDelta: true,
 				readingTimeMs: true,
+				focusTimeMs: true,
+				totalTimeMs: true,
 				startDate: true
 			}
 		})

@@ -1,8 +1,10 @@
 import api from '@/api'
 import type { ThemePackType } from '@/screens/reader/components/reader-customization/theme-pack'
 import { Title } from '@/ui'
-import { haptics } from '@/utils/haptics'
+import { globalErrors } from '@/shared/errors'
 import { errorCatch } from '@/shared/helpers/catch-error'
+import { reportError } from '@/utils/error-tracking'
+import { haptics } from '@/utils/haptics'
 import {
 	BottomSheetBackdrop,
 	BottomSheetModal,
@@ -64,6 +66,10 @@ export const Translator: FC<TranslatorProperties> = ({
 		if (notifiedRequestIdRef.current === request.id) return
 		if (failed) {
 			notifiedRequestIdRef.current = request.id
+			reportError(error, {
+				scope: 'reader:translate',
+				action: 'Translate selected text'
+			})
 			haptics.error()
 			return
 		}
@@ -132,7 +138,7 @@ export const Translator: FC<TranslatorProperties> = ({
 					<ActivityIndicator color={colorScheme.colorPalette.primary} />
 				) : failed ? (
 					<Title color={textColor} size='md' weight='regular' numberOfLines={4}>
-						{errorCatch(error)}
+						{__DEV__ ? errorCatch(error) : globalErrors.somethingWrong}
 					</Title>
 				) : (
 					<Text

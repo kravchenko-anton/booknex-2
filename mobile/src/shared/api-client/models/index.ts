@@ -52,4 +52,5 @@ export * from './user-library-output-reading-books-inner';
 export * from './user-library-output-reading-books-inner-author';
 export * from './user-library-output-reading-books-inner-reading-history';
 export * from './user-statistics';
+export * from './user-statistics-focus-stats';
 export * from './user-statistics-progress-by-current-week-inner';

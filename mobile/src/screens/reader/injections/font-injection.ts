@@ -64,6 +64,9 @@ const fontWeightValue: Record<FontWeight, number> = {
 }
 
 let fontFacesCssPromise: Promise<string> | null = null
+let cachedFontFacesCss: string | null = null
+
+export const getCachedReaderFontFacesCss = () => cachedFontFacesCss
 
 const fontFace = (family: string, src: string, weight: number) => `
 @font-face {
@@ -108,7 +111,9 @@ export const loadReaderFontFacesCss = async () => {
 			}
 
 			await loadFontsAsync(nativeFontMap)
-			return faces.join('\n')
+			const css = faces.join('\n')
+			cachedFontFacesCss = css
+			return css
 		})().catch(error => {
 			fontFacesCssPromise = null
 			throw error
@@ -116,4 +121,11 @@ export const loadReaderFontFacesCss = async () => {
 	}
 
 	return fontFacesCssPromise
+}
+
+export const warmReaderFonts = () => {
+	if (cachedFontFacesCss !== null || fontFacesCssPromise !== null) return
+	void loadReaderFontFacesCss().catch(() => {
+		// Pre-warming must stay silent; ReaderViewer reports errors if opening fails.
+	})
 }

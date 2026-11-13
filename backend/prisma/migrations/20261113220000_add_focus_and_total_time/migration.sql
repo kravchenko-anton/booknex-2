@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "ReadingHistory"
+ADD COLUMN "focusTimeMs" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN "totalTimeMs" INTEGER NOT NULL DEFAULT 0;

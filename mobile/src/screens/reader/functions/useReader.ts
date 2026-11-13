@@ -2,7 +2,10 @@ import { useTypedNavigation } from '@/hooks'
 import { useCustomizationStore } from '@/screens/reader/components/reader-customization/customization-store'
 import { confirmReaderLinkPress } from '@/screens/reader/functions/handle-reader-link'
 import { injectReaderJavaScript } from '@/screens/reader/functions/inject-javascript'
-import { loadEbookBySlug } from '@/screens/reader/functions/load-ebook'
+import {
+	loadEbookBySlug,
+	revalidateEbookIfChanged
+} from '@/screens/reader/functions/load-ebook'
 import { useFinishBook } from '@/screens/reader/functions/useFinishBook'
 import { useModalReference } from '@/screens/reader/functions/useModalReference'
 import { useReactions } from '@/screens/reader/functions/useReactions'
@@ -12,7 +15,7 @@ import {
 	getStyleTag,
 	injectStyle
 } from '@/screens/reader/injections/styles-injection'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { EbookOutput } from '@/shared/api-client'
 import { QueryKeys } from '@/shared/utils/query-keys'
 import type { TranslateRequest } from '@/screens/reader/components/translator/translator'
@@ -23,8 +26,14 @@ import type WebView from 'react-native-webview'
 const reactionsScript = (reactions: unknown) =>
 	`if (typeof wrapReactionsInMarkTag === 'function') { wrapReactionsInMarkTag(${JSON.stringify(reactions)}); }`
 
+const getReactionsSignature = (reactions?: { id?: string }[]) =>
+	reactions?.map(reaction => reaction.id ?? '').join(',') ?? ''
+
+const READER_LOADING_FALLBACK_MS = 4000
+
 export const useReader = (slug: string, initialScrollPosition: number) => {
 	const { setOptions } = useTypedNavigation()
+	const queryClient = useQueryClient()
 	const [readerLoading, setReaderLoading] = useState(true)
 	const [readerHeaderVisible, setReaderHeaderVisible] = useState(false)
 	const [translateRequest, setTranslateRequest] =
@@ -51,15 +60,18 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 				: (data as unknown as { data: EbookOutput }).data,
 		enabled: !!slug,
 		networkMode: 'offlineFirst',
-		gcTime: Number.MAX_SAFE_INTEGER,
-		staleTime: 0
+		gcTime: 1000 * 60 * 15,
+		staleTime: 1000 * 60 * 30
 	})
 
 	const {
 		readingProgress,
 		scrollPosition,
 		updateReadingProgress,
-		clearProgress
+		clearProgress,
+		markReadingActivity,
+		sessionId,
+		getLiveSessionMs
 	} = useReadingProgress({ slug, readerLoading, initialScrollPosition })
 
 	const { onFinish } = useFinishBook(clearProgress)
@@ -85,8 +97,6 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		bottomInset,
 		...restUiProperties
 	})
-	const styleTagRef = useRef(styleTag)
-	styleTagRef.current = styleTag
 
 	const onLinkPress = useCallback(
 		({ href, text }: { href: string; text?: string }) => {
@@ -105,20 +115,25 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		onFinishBookPress: onFinish,
 		onContentLoadEnd: () => {
 			setReaderLoading(false)
-			injectJavaScript(injectStyle(styleTagRef.current))
-			injectJavaScript(reactionsScript(reactionBookList))
 		},
-		onToggleChrome: () =>
-			setReaderHeaderVisible(visible => !visible),
+		onToggleChrome: () => {
+			markReadingActivity()
+			setReaderHeaderVisible(visible => !visible)
+		},
 		onScroll: updateReadingProgress,
-		createReaction: createReaction,
+		createReaction: data => {
+			markReadingActivity()
+			createReaction(data)
+		},
 		setActiveReactionPressed: id => {
+			markReadingActivity()
 			setActiveReactionPressedId(
 				reactionBookList.find(reaction => reaction.id === id)?.id || null
 			)
 			reactionModal.open()
 		},
 		onTranslate: ({ text, targetLang }) => {
+			markReadingActivity()
 			setTranslateRequest({ id: Date.now(), text, targetLang })
 			openModal.translate()
 		},
@@ -131,6 +146,30 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		theme: styleTag,
 		reactions: reactionBookList
 	})
+	const lastAppliedStyleRef = useRef(defaultProperties.theme)
+	const lastAppliedReactionsRef = useRef(
+		getReactionsSignature(defaultProperties.reactions)
+	)
+
+	useEffect(() => {
+		if (!slug || !ebook) return
+		let active = true
+		void revalidateEbookIfChanged(slug).then(updated => {
+			if (active && updated) {
+				queryClient.setQueryData(QueryKeys.ebook.bySlug(slug), updated)
+			}
+		})
+		return () => {
+			active = false
+		}
+	}, [ebook, queryClient, slug])
+
+	useEffect(() => {
+		if (!ebook || !readerLoading) return
+		const timer = setTimeout(() => setReaderLoading(false), READER_LOADING_FALLBACK_MS)
+		return () => clearTimeout(timer)
+	}, [ebook, readerLoading])
+
 	useEffect(() => {
 		setOptions({
 			statusBarStyle: colorScheme.statusBar,
@@ -146,11 +185,16 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 
 	useEffect(() => {
 		if (readerLoading) return
+		if (styleTag === lastAppliedStyleRef.current) return
+		lastAppliedStyleRef.current = styleTag
 		injectJavaScript(injectStyle(styleTag))
 	}, [injectJavaScript, readerLoading, styleTag])
 
 	useEffect(() => {
 		if (readerLoading) return
+		const nextSignature = getReactionsSignature(reactionBookList)
+		if (nextSignature === lastAppliedReactionsRef.current) return
+		lastAppliedReactionsRef.current = nextSignature
 		injectJavaScript(reactionsScript(reactionBookList))
 	}, [injectJavaScript, reactionBookList, readerLoading])
 
@@ -174,6 +218,9 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		defaultProperties,
 		styleTag,
 		translateRequest,
-		onLinkPress
+		onLinkPress,
+		markReadingActivity,
+		readingSessionId: sessionId,
+		getLiveSessionMs
 	}
 }

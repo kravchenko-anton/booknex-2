@@ -1,22 +1,37 @@
 import { useTypedNavigation } from '@/hooks'
 import { GoalSelectModal } from '@/screens/profile/goal-select'
 import { useStatisticsWithSync } from '@/screens/profile/useStatisticsWithSync'
-import { Button, Loader, ScrollLayout, Title } from '@/ui'
+import { AnimatedPress, Button, Loader, ScrollLayout, Title } from '@/ui'
 import * as Header from '@/ui/header/header'
+import { FireworksCelebration } from '@/ui/fireworks/fireworks-celebration'
 import { CircularProgressBar } from '@/ui/progress-bar/circular-progress-bar'
 import { cn } from '@/utils'
+import {
+	getDailyGoalCelebrationKey,
+	useDailyGoalCelebrationStore
+} from '@/utils/daily-goal-celebration'
 import { haptics } from '@/utils/haptics'
 import type { BottomSheetModal } from '@gorhom/bottom-sheet'
+import { useIsFocused } from '@react-navigation/native'
 import { Color } from '@/shared/colors'
 import { fromMsToMinutes } from '@/shared/utils/numberConvertor'
-import { Settings as SettingsIcon } from '@/shared/icons/react-native'
-import { useRef } from 'react'
+import { Settings as SettingsIcon, Star } from '@/shared/icons/react-native'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { RefreshControl, View } from 'react-native'
+import Animated, {
+	ReduceMotion,
+	useAnimatedStyle,
+	useSharedValue,
+	withSequence,
+	withSpring,
+	withTiming
+} from 'react-native-reanimated'
 
-const formatGoalMinutes = (ms: number) => {
+const formatGoalMinutes = (ms: number, goalMinutes: number) => {
+	if (ms <= 0) return '0'
 	const minutes = fromMsToMinutes(ms)
-	if (minutes <= 0) return '0'
-	if (minutes < 1) return minutes.toFixed(1)
+	if (minutes < 1) return Math.max(0.1, minutes).toFixed(1)
+	if (minutes < goalMinutes) return String(Math.floor(minutes))
 	return String(Math.round(minutes))
 }
 
@@ -24,10 +39,65 @@ const Profile = () => {
 	const sheetReference = useRef<BottomSheetModal>(null)
 	const { statistic, refetch } = useStatisticsWithSync()
 	const { navigate } = useTypedNavigation()
+	const isFocused = useIsFocused()
+	const lastProfileKey = useDailyGoalCelebrationStore(
+		state => state.lastProfileKey
+	)
+	const markProfileCelebrated = useDailyGoalCelebrationStore(
+		state => state.markProfileCelebrated
+	)
+	const [celebrationState, setCelebrationState] = useState({
+		visible: false,
+		triggerKey: 0
+	})
+	const ringPopScale = useSharedValue(1)
+
 	const todayProgress = statistic?.progressByCurrentWeek?.find(
 		item => item.isCurrentDay
 	)
 	const goalMinutes = statistic?.goalMinutes || 10
+	const isTodayCompleted = (todayProgress?.dayProgress || 0) >= 100
+	const celebrationKey = getDailyGoalCelebrationKey(goalMinutes)
+
+	const launchCelebration = useCallback(() => {
+		haptics.celebrate()
+		ringPopScale.value = withSequence(
+			withTiming(1.05, { duration: 110, reduceMotion: ReduceMotion.Never }),
+			withSpring(1, {
+				mass: 0.7,
+				stiffness: 260,
+				damping: 14,
+				reduceMotion: ReduceMotion.Never
+			})
+		)
+		setCelebrationState(previous => ({
+			visible: true,
+			triggerKey: previous.triggerKey + 1
+		}))
+	}, [ringPopScale])
+
+	useEffect(() => {
+		if (!isFocused || !statistic || !isTodayCompleted) return
+		if (lastProfileKey === celebrationKey) return
+		markProfileCelebrated(celebrationKey)
+		launchCelebration()
+	}, [
+		celebrationKey,
+		isFocused,
+		isTodayCompleted,
+		lastProfileKey,
+		launchCelebration,
+		markProfileCelebrated,
+		statistic
+	])
+
+	const ringAnimatedStyle = useAnimatedStyle(() => ({
+		transform: [{ scale: ringPopScale.value }]
+	}))
+
+	const streakCount = statistic?.userSteak ?? 0
+	const streakLabel =
+		streakCount === 1 ? '1 day' : `${streakCount} days`
 
 	return (
 		<>
@@ -72,7 +142,7 @@ const Profile = () => {
 								Read at least {goalMinutes} minutes a day to keep your progress
 							</Title>
 						</View>
-						<View className='mx-auto -mb-8'>
+						<Animated.View style={[ringAnimatedStyle, { alignSelf: 'center', marginBottom: -32 }]}>
 							<CircularProgressBar
 								size={200}
 								width={7}
@@ -92,7 +162,10 @@ const Profile = () => {
 											color={Color.white}
 											size='xxxl'
 											className='mb-0.5'>
-											{formatGoalMinutes(todayProgress?.readingTimeMs || 0)}
+											{formatGoalMinutes(
+												todayProgress?.readingTimeMs || 0,
+												goalMinutes
+											)}
 										</Title>
 										<Title center weight='bold' color={Color.gray} size='sm'>
 											of {goalMinutes} minutes goal
@@ -100,7 +173,27 @@ const Profile = () => {
 									</View>
 								)}
 							</CircularProgressBar>
-						</View>
+						</Animated.View>
+
+						{isTodayCompleted ? (
+							<AnimatedPress
+								haptic={false}
+								pressScale={0.96}
+								pressTranslateY={1}
+								onPress={launchCelebration}
+								className='mx-auto mb-4 mt-1 flex-row items-center gap-1.5 rounded-full border px-3 py-1'
+								style={{
+									backgroundColor: 'rgba(76, 175, 80, 0.14)',
+									borderColor: 'rgba(76, 175, 80, 0.45)'
+								}}>
+								<Star width={13} height={13} stroke='#FFD166' fill='#FFD166' />
+								<Title 
+								className='ml-2'
+								weight='bold' size='ssm' color={Color.success}>
+									Goal completed today
+								</Title>
+							</AnimatedPress>
+						) : null}
 
 						<View className='flex-row items-center justify-between gap-2'>
 							{statistic.progressByCurrentWeek?.map(item => {
@@ -161,11 +254,11 @@ const Profile = () => {
 						</View>
 						<Title
 							weight='bold'
-							color={Color.gray}
+							color={isTodayCompleted && streakCount > 0 ? Color.success : Color.gray}
 							numberOfLines={2}
 							size='sm'
 							className='mx-auto mt-2'>
-							Streak: {statistic.userSteak} days
+							Streak: {streakLabel}
 						</Title>
 						<View className='mb-4 pt-4'>
 							<Title
@@ -192,6 +285,16 @@ const Profile = () => {
 			) : (
 				<Loader />
 			)}
+			<FireworksCelebration
+				visible={celebrationState.visible}
+				triggerKey={celebrationState.triggerKey}
+				title='Daily goal completed!'
+				subtitle={`${goalMinutes} min today · Streak: ${streakLabel}`}
+				showBanner
+				onFinish={() =>
+					setCelebrationState(previous => ({ ...previous, visible: false }))
+				}
+			/>
 		</>
 	)
 }

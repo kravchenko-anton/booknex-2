@@ -1,5 +1,8 @@
 import type { ThemePackType } from '@/screens/reader/components/reader-customization/theme-pack'
-import { loadReaderFontFacesCss } from '@/screens/reader/injections/font-injection'
+import {
+	getCachedReaderFontFacesCss,
+	loadReaderFontFacesCss
+} from '@/screens/reader/injections/font-injection'
 import { composeReaderViewHtml } from '@/screens/reader/injections/compose-html-injection'
 import { withInjectReturn } from '@/screens/reader/functions/inject-javascript'
 import { chromeToggleScript } from '@/screens/reader/scripts/chrome-toggle'
@@ -12,6 +15,7 @@ import { View } from 'react-native'
 import WebView, { type WebViewMessageEvent } from 'react-native-webview'
 
 export interface ReaderViewerProperties {
+	slug: string
 	readerUiVisible: boolean
 	file: string
 	picture: string
@@ -30,6 +34,7 @@ export interface ReaderViewerProperties {
 const ReaderViewer = forwardRef(
 	(properties: ReaderViewerProperties, reference: any) => {
 		const {
+			slug,
 			defaultProperties,
 			colorScheme,
 			title,
@@ -39,9 +44,12 @@ const ReaderViewer = forwardRef(
 			picture,
 			file
 		} = properties
-		const [fontFacesCss, setFontFacesCss] = useState<string | null>(null)
+		const [fontFacesCss, setFontFacesCss] = useState<string | null>(() =>
+			getCachedReaderFontFacesCss()
+		)
 
 		useEffect(() => {
+			if (fontFacesCss !== null) return
 			let active = true
 			loadReaderFontFacesCss()
 				.then(css => {
@@ -58,7 +66,7 @@ const ReaderViewer = forwardRef(
 			return () => {
 				active = false
 			}
-		}, [])
+		}, [fontFacesCss])
 
 		const html = useMemo(() => {
 			if (!defaultProperties || fontFacesCss === null) return ''
@@ -91,6 +99,7 @@ const ReaderViewer = forwardRef(
 					backgroundColor: colorScheme.colorPalette.background.normal
 				}}>
 				<WebView
+					key={slug}
 					scrollEnabled
 					nestedScrollEnabled
 					javaScriptEnabled
