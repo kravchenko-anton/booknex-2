@@ -1,7 +1,6 @@
 import { ReaderFont } from '@/screens/reader/components/reader-customization/customization-store'
 import type { ThemePackType } from '@/screens/reader/components/reader-customization/theme-pack'
 import { AnimatedPress, Title } from '@/ui'
-import { cn } from '@/utils'
 import { Color } from '@/shared/colors'
 import { useEffect, useRef, type FC } from 'react'
 import { FlatList } from 'react-native-gesture-handler'
@@ -21,7 +20,6 @@ export const FontStyleSettings: FC<FontStyleSettingsProperties> = ({
 }) => {
 	const reference = useRef<FlatList>(null)
 	useEffect(() => {
-		// scroll to active font
 		const activeFontIndex = ReaderFont.findIndex(
 			font => font.fontFamily === activeFont.fontFamily
 		)
@@ -31,7 +29,7 @@ export const FontStyleSettings: FC<FontStyleSettingsProperties> = ({
 				animated: true
 			})
 		}
-	}, [reference])
+	}, [activeFont.fontFamily])
 	return (
 		<FlatList
 			horizontal
@@ -50,13 +48,10 @@ export const FontStyleSettings: FC<FontStyleSettingsProperties> = ({
 						backgroundColor: colorScheme.colorPalette.background.lighter,
 						borderColor:
 							activeFont.fontFamily === item.value
-								? colorScheme.colorPalette.secondary
+								? colorScheme.colorPalette.primary
 								: Color.transparent
 					}}
-					className={cn(
-						' mb-2 mr-2 rounded border-[1px] border-transparent p-1 px-4',
-						item.value === activeFont.fontFamily && 'border-primary '
-					)}
+					className='mb-2 mr-2 rounded border-[1px] px-6 py-1'
 					onPress={() =>
 						changeFontFamily({
 							fontFamily: item.value,
@@ -66,9 +61,7 @@ export const FontStyleSettings: FC<FontStyleSettingsProperties> = ({
 					<Title
 						weight='semiBold'
 						size={'lg'}
-						style={{
-							color: colorScheme.colorPalette.text
-						}}>
+						style={{ color: colorScheme.colorPalette.text }}>
 						{item.label}
 					</Title>
 				</AnimatedPress>

@@ -15,10 +15,12 @@ export const useModalReference = (
 	const chaptersListModalReference = useRef<BottomSheetModal>(null)
 	const readingSettingsModalReference = useRef<BottomSheetModal>(null)
 	const reactionModalReference = useRef<BottomSheetModal>(null)
+	const translatorModalReference = useRef<BottomSheetModal>(null)
 	const unsubscribe = addListener('beforeRemove', () => {
 		setReaderUiVisible(false)
 		readingSettingsModalReference.current?.close()
 		chaptersListModalReference.current?.close()
+		translatorModalReference.current?.close()
 		return () => unsubscribe()
 	})
 
@@ -26,7 +28,8 @@ export const useModalReference = (
 		modalRefs: {
 			chaptersListModalReference,
 			readingSettingsModalReference,
-			reactionModalReference
+			reactionModalReference,
+			translatorModalReference
 		},
 		reactionModal: {
 			open: () => {
@@ -42,6 +45,10 @@ export const useModalReference = (
 			},
 			readingSettings: () => {
 				readingSettingsModalReference.current?.present()
+				onOpenModal()
+			},
+			translate: () => {
+				translatorModalReference.current?.present()
 				onOpenModal()
 			}
 		}

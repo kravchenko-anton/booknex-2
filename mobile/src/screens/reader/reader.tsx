@@ -8,21 +8,22 @@ import ReaderViewer from '@/screens/reader/components/reader-viewer/reader-viewe
 import { Translator } from '@/screens/reader/components/translator/translator'
 import { useReader } from '@/screens/reader/functions/useReader'
 import { Loader } from '@/ui'
+import { View } from 'react-native'
 
 const Reader = () => {
 	const { params } = useTypedRoute<'Reader'>()
 
 	const reader = useReader(params.slug, params.initialScrollPosition)
-	if (
-		!reader.ebook ||
-		reader.ebookRequestLoading ||
-		reader.ebookRequestRefetching
-	)
+	if (!reader.ebook || reader.ebookRequestLoading)
 		return (
 			<Loader background={reader.colorScheme.colorPalette.background.normal} />
 		)
 	return (
-		<>
+		<View
+			style={{
+				flex: 1,
+				backgroundColor: reader.colorScheme.colorPalette.background.normal
+			}}>
 			<ReaderLoading
 				loading={reader.readerLoading}
 				backgroundColor={reader.colorScheme.colorPalette.background.normal}
@@ -32,10 +33,8 @@ const Reader = () => {
 				defaultProperties={reader.defaultProperties}
 				ref={reader.viewerReference}
 				readerUiVisible={reader.readerHeaderVisible}
-				handleDoublePress={() =>
-					reader.setReaderHeaderVisible(!reader.readerHeaderVisible)
-				}
 				onMessage={reader.onMessage}
+				onLoadEnd={() => reader.setReaderLoading(false)}
 				{...reader.ebook}
 			/>
 			<ReaderMenu
@@ -43,17 +42,11 @@ const Reader = () => {
 				colorScheme={reader.colorScheme}
 				readingProgress={reader.readingProgress}
 				bookTitle={reader.ebook.title}
-				visible={
-					reader.readerHeaderVisible && !reader.readerLoading
-						? !reader.ebookRequestLoading
-						: false
-				}
+				visible={reader.readerHeaderVisible}
 				onChapterIconPress={() => reader.openModal.chaptersList()}
 				onSelectThemeIconPress={() => reader.openModal.readingSettings()}
 				onProgressChange={value =>
-					reader.viewerReference.current?.injectJavaScript(`
-					 scrollToProgress("${value}")
-				`)
+					reader.injectJavaScript(`scrollToProgress(${JSON.stringify(value)})`)
 				}
 			/>
 
@@ -63,9 +56,7 @@ const Reader = () => {
 				chapters={reader.ebook.chapters}
 				sheetRef={reader.modalRefs.chaptersListModalReference}
 				changeChapter={link => {
-					reader.viewerReference.current?.injectJavaScript(
-						`scrollToChapter("${link}")`
-					)
+					reader.injectJavaScript(`scrollToChapter(${JSON.stringify(link)})`)
 				}}
 			/>
 
@@ -82,8 +73,12 @@ const Reader = () => {
 					) || null
 				}
 			/>
-			<Translator sheetRef={null} />
-		</>
+			<Translator
+				sheetRef={reader.modalRefs.translatorModalReference}
+				colorScheme={reader.colorScheme}
+				request={reader.translateRequest}
+			/>
+		</View>
 	)
 }
 

@@ -1,7 +1,7 @@
 import { shareText } from '@/utils/share-text'
 import { errorToast } from '@/utils/toast'
 import type { CreateReaction } from '@/shared/api-client'
-import { Linking, NativeModules, Platform } from 'react-native'
+import { NativeModules, Platform } from 'react-native'
 import type { WebViewMessageEvent } from 'react-native-webview'
 import type { reactionsTitles } from '@/shared/reactions'
 
@@ -32,7 +32,8 @@ export enum ReaderMessageType {
 	MarkClick = 'mark-click',
 	Share = 'share',
 	Translate = 'translate',
-	Reaction = 'reaction'
+	Reaction = 'reaction',
+	ToggleChrome = 'toggle-chrome'
 }
 export interface WebviewMessageType {
 	type: ReaderMessageType
@@ -65,32 +66,42 @@ export interface ReaderMessageProperties {
 	slug: string
 	onFinishBookPress: (slug: string) => void
 	onContentLoadEnd: () => void
+	onToggleChrome: () => void
 	createReaction: (data: CreateReaction) => void
 	setActiveReactionPressed: (id: string) => void
+	onTranslate: (payload: { text: string; targetLang: string }) => void
 }
 
 export const useReaderMessage = ({
 	onFinishBookPress,
 	onContentLoadEnd,
+	onToggleChrome,
 	slug,
 	onScroll,
 	setActiveReactionPressed,
-	createReaction
+	createReaction,
+	onTranslate
 }: ReaderMessageProperties) => {
 	const onMessage = async (event: WebViewMessageEvent) => {
 		const parsedEvent = JSON.parse(event.nativeEvent.data) as WebviewMessageType
 		const { type, payload } = parsedEvent
 		if (type === ReaderMessageType.FinishLoading) {
-			console.log('Finish loading')
 			onContentLoadEnd()
+			return
 		}
+		if (type === ReaderMessageType.ToggleChrome) {
+			onToggleChrome()
+			return
+		}
+		if (!payload) return
 		if (type === ReaderMessageType.Share) {
 			await shareText(payload.text)
 		}
-		if (type === ReaderMessageType.Translate) {
-			const link = `https://translate.google.com/?sl=auto&tl=${deviceLanguage}&text=${payload.text}`
-			console.log(link)
-			await Linking.openURL(link)
+		if (type === ReaderMessageType.Translate && payload.text?.trim()) {
+			onTranslate({
+				text: payload.text,
+				targetLang: deviceLanguage
+			})
 		}
 		if (type === ReaderMessageType.Reaction) {
 			console.log('🚂', {
@@ -116,7 +127,7 @@ export const useReaderMessage = ({
 		}
 		if (type === ReaderMessageType.SelectionLimitFail)
 			errorToast('Selected text is too long')
-		if (type === ReaderMessageType.Scroll)
+		if (type === ReaderMessageType.Scroll && payload.chapter)
 			onScroll({
 				scrollTop: payload.scrollTop,
 				progress: payload.progress,

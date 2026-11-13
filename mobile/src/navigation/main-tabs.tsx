@@ -11,6 +11,11 @@ import { Color } from '@/shared/colors'
 import { createNativeBottomTabNavigator } from '@bottom-tabs/react-navigation'
 import type { NavigatorScreenParams } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
+import {
+	tabHomeByRoot,
+	type TabHomeName,
+	type TabRootName
+} from '@/navigation/tab-homes'
 import type { ComponentType } from 'react'
 import { Image, Platform, type ImageSourcePropType } from 'react-native'
 import type { SFSymbol } from 'sf-symbols-typescript'
@@ -23,9 +28,7 @@ type SharedParamList = {
 	Reactions: { slug: string }
 }
 
-type TabRootName = 'Featured' | 'Search' | 'Library' | 'Profile'
-
-type TabStackParamList = SharedParamList & Record<TabRootName, undefined>
+type TabStackParamList = SharedParamList & Record<TabHomeName, undefined>
 
 export type TabParamList = {
 	[Route in TabRootName]: NavigatorScreenParams<TabStackParamList> | undefined
@@ -46,13 +49,14 @@ const rootScreens: Record<TabRootName, ComponentType> = {
 
 const createTabStack = (rootName: TabRootName) => {
 	const Stack = createNativeStackNavigator<TabStackParamList>()
+	const homeName = tabHomeByRoot[rootName]
 
 	const TabStack = () => (
 		<Stack.Navigator
 			id={rootName}
-			initialRouteName={rootName}
+			initialRouteName={homeName}
 			screenOptions={stackOptions}>
-			<Stack.Screen name={rootName} component={rootScreens[rootName]} />
+			<Stack.Screen name={homeName} component={rootScreens[rootName]} />
 			<Stack.Screen
 				name='Book'
 				component={Book}
@@ -126,7 +130,7 @@ const MainTabs = () => (
 				tabPress: () => {
 					const state = navigation.getState()
 					if (state.routes[state.index]?.key !== route.key) return
-					navigation.navigate('Featured', { screen: 'Featured' })
+					navigation.navigate('Featured', { screen: 'FeaturedHome' })
 				}
 			})}
 		/>
@@ -145,7 +149,7 @@ const MainTabs = () => (
 				tabPress: () => {
 					const state = navigation.getState()
 					if (state.routes[state.index]?.key !== route.key) return
-					navigation.navigate('Search', { screen: 'Search' })
+					navigation.navigate('Search', { screen: 'SearchHome' })
 				}
 			})}
 		/>
@@ -164,7 +168,7 @@ const MainTabs = () => (
 				tabPress: () => {
 					const state = navigation.getState()
 					if (state.routes[state.index]?.key !== route.key) return
-					navigation.navigate('Profile', { screen: 'Profile' })
+					navigation.navigate('Profile', { screen: 'ProfileHome' })
 				}
 			})}
 		/>
@@ -184,7 +188,7 @@ const MainTabs = () => (
 				tabPress: () => {
 					const state = navigation.getState()
 					if (state.routes[state.index]?.key !== route.key) return
-					navigation.navigate('Library', { screen: 'Library' })
+					navigation.navigate('Library', { screen: 'LibraryHome' })
 				}
 			})}
 		/>
@@ -192,3 +196,4 @@ const MainTabs = () => (
 )
 
 export default MainTabs
+

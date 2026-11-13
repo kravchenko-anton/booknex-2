@@ -15,9 +15,9 @@ export const PageMarginSettings: FC<PageMarginSettingsProperties> = ({
 	padding,
 	colorScheme
 }) => (
-	<View className='ml-4 flex-row items-center'>
+	<View className='flex-row items-center gap-3'>
 		<PageMarginIcon
-			className='p-1  pb-0.5'
+			className='p-1 pb-0.5'
 			backgroundColor={
 				padding === 4
 					? colorScheme.colorPalette.primary
@@ -26,7 +26,7 @@ export const PageMarginSettings: FC<PageMarginSettingsProperties> = ({
 			onPress={() => changePadding(4)}
 		/>
 		<PageMarginIcon
-			className='mx-3 p-1.5  pb-0.5'
+			className='p-1.5 pb-0.5'
 			backgroundColor={
 				padding === 14
 					? colorScheme.colorPalette.primary

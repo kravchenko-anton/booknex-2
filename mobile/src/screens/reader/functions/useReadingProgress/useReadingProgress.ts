@@ -169,10 +169,27 @@ export const useReadingProgress = ({
 			'chapter' | 'progress' | 'scrollTop'
 		>
 	) => {
+		const safeProgress = Number.isFinite(payload.progress)
+			? Math.min(100, Math.max(0, payload.progress))
+			: 0
+		const nextPayload = { ...payload, progress: safeProgress }
+
+		setReadingProgress({
+			progress: safeProgress,
+			chapter: {
+				title: payload.chapter.chapterTitle,
+				link: payload.chapter.chapterLink,
+				progress: Number.isFinite(payload.chapter.chapterProgress)
+					? Math.min(100, Math.max(0, payload.chapter.chapterProgress))
+					: 0
+			}
+		})
+		setScrollPosition(payload.scrollTop)
+
 		if (!hasBaselineRef.current) {
 			hasBaselineRef.current = true
-			startProgressRef.current = payload.progress
-			lastProgressValueRef.current = payload.progress
+			startProgressRef.current = safeProgress
+			lastProgressValueRef.current = safeProgress
 			lastProgressChangeAtRef.current = getTimeDate().getTime()
 			return
 		}
@@ -180,10 +197,10 @@ export const useReadingProgress = ({
 		const now = getTimeDate().getTime()
 		const progressChanged =
 			lastProgressValueRef.current == null ||
-			lastProgressValueRef.current !== payload.progress
+			lastProgressValueRef.current !== safeProgress
 
 		if (progressChanged) {
-			lastProgressValueRef.current = payload.progress
+			lastProgressValueRef.current = safeProgress
 			lastProgressChangeAtRef.current = now
 			if (isPausedRef.current) resumeTimer()
 		} else if (
@@ -196,24 +213,17 @@ export const useReadingProgress = ({
 		let activeMs = getActiveMs()
 
 		if (activeMs >= SESSION_MAX_MS) {
-			persistProgress(payload, Math.min(activeMs, SESSION_MAX_MS), sessionKeyRef.current)
-			beginNewSession(payload.progress)
+			persistProgress(
+				nextPayload,
+				Math.min(activeMs, SESSION_MAX_MS),
+				sessionKeyRef.current
+			)
+			beginNewSession(safeProgress)
 			activeMs = 0
 		}
 
-		setReadingProgress({
-			progress: payload.progress,
-			chapter: {
-				title: payload.chapter.chapterTitle,
-				link: payload.chapter.chapterLink,
-				progress: payload.chapter.chapterProgress
-			}
-		})
-
-		setScrollPosition(payload.scrollTop)
-
 		if (activeMs > 0 || progressChanged) {
-			persistProgress(payload, getActiveMs(), sessionKeyRef.current)
+			persistProgress(nextPayload, getActiveMs(), sessionKeyRef.current)
 		}
 	}
 

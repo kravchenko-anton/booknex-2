@@ -8,6 +8,7 @@ import { BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet'
 import { Color } from '@/shared/colors'
 import type { FC, RefObject } from 'react'
 import { Pressable, View } from 'react-native'
+import { ReduceMotion } from 'react-native-reanimated'
 
 interface ReaderCustomizationProperties {
 	sheetRef: RefObject<BottomSheetModal>
@@ -28,13 +29,16 @@ const ReaderCustomization: FC<ReaderCustomizationProperties> = ({
 		changeFontFamily,
 		changeFontSize
 	} = useCustomizationStore(state => state)
+
 	return (
 		<BottomSheetModal
+			overrideReduceMotion={ReduceMotion.Never}
+			enableDynamicSizing={false}
 			enableContentPanningGesture
 			enableHandlePanningGesture
 			enablePanDownToClose
 			enableOverDrag
-			snapPoints={[290, 290]}
+			snapPoints={[300, 300]}
 			ref={sheetRef}
 			style={{
 				borderColor: Color.bordered,
@@ -70,11 +74,20 @@ const ReaderCustomization: FC<ReaderCustomizationProperties> = ({
 						/>
 					</View>
 
-					<View className='mt-6 flex-row items-center justify-center'>
+					<View className='mt-5 flex-row items-center justify-center px-3'>
 						<LineHeightSettings
 							colorScheme={colorScheme}
 							changeLineHeight={changeLineHeight}
 							lineHeight={lineHeight}
+						/>
+
+						<View
+							style={{
+								width: 1,
+								height: 28,
+								marginHorizontal: 16,
+								backgroundColor: colorScheme.colorPalette.background.normal
+							}}
 						/>
 
 						<PageMarginSettings

@@ -1,6 +1,6 @@
 import type { TypeRootStackParameterListType } from '@/navigation/navigation-types'
+import { tabHomeByRoot } from '@/navigation/tab-homes'
 import {
-	CommonActions,
 	type NavigationProp,
 	useNavigation
 } from '@react-navigation/native'
@@ -20,19 +20,21 @@ export const useTypedNavigation = () => {
 	const navigate = useCallback(
 		(name: keyof TypeRootStackParameterListType, params?: object) => {
 			const routeNames = navigation.getState()?.routeNames ?? []
+			const go = navigation.navigate as (
+				screen: string,
+				next?: object,
+				options?: object
+			) => void
+
 			if (tabRoots.has(name) && !routeNames.includes(name)) {
-				navigation.dispatch(
-					CommonActions.navigate({
-						name: 'Main',
-						params: {
-							screen: name,
-							params: { screen: name }
-						}
-					})
-				)
+				const homeScreen =
+					tabHomeByRoot[name as keyof typeof tabHomeByRoot]
+				go('Main', {
+					screen: name,
+					params: { screen: homeScreen }
+				})
 				return
 			}
-			const go = navigation.navigate as (screen: string, next?: object) => void
 			go(name, params)
 		},
 		[navigation]

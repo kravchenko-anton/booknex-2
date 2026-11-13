@@ -3,10 +3,13 @@ import { windowWidth } from '@/utils/dimensions'
 import { Color } from '@/shared/colors'
 
 export const injectStyle = (style: string) => `
-	var style = document.createElement('style');
-	style.type = 'text/css';
-	style.innerHTML = \`${style}\`;
- document.head.appendChild(style);
+	var existing = document.getElementById('reader-theme-style');
+	if (existing) existing.remove();
+	var styleTag = document.createElement('style');
+	styleTag.id = 'reader-theme-style';
+	styleTag.textContent = ${JSON.stringify(style)};
+	(document.body || document.head).appendChild(styleTag);
+	true;
 		`
 export const getStyleTag = ({
 	fontSize,
@@ -16,67 +19,77 @@ export const getStyleTag = ({
 	colorScheme: { colorPalette }
 }: CustomizationStoreType) =>
 	`
+	html, body {
+		margin: 0 !important;
+		padding: 0 !important;
+		background: ${colorPalette.background.normal} !important;
+		color: ${colorPalette.text} !important;
+		overflow-x: hidden !important;
+		overscroll-behavior: none !important;
+		-webkit-tap-highlight-color: transparent !important;
+	}
+
+	#reader-content {
+		box-sizing: border-box !important;
+		padding: ${padding}px !important;
+		font-family: '${fontFamily}', sans-serif !important;
+		font-size: ${fontSize}px !important;
+		font-weight: 400 !important;
+		line-height: ${lineHeight} !important;
+		word-wrap: break-word !important;
+		max-width: 100% !important;
+		color: ${colorPalette.text} !important;
+		user-select: text !important;
+	}
+
+	#reader-content, #reader-content * {
+		font-family: '${fontFamily}', sans-serif !important;
+	}
+
 	span {
 		color: ${colorPalette.text} !important;
-		font-family: ${fontFamily} !important;
 	}
 		p {
 		color: ${colorPalette.text} !important;
-		font-family: ${fontFamily}-Regular !important;
 	}
-	body {
-		background: ${colorPalette.background.normal} !important;
-		font-family: ${fontFamily}-Regular !important;
-		font-size: ${fontSize}px;
-		scroll-behavior: smooth !important;
-		line-height: ${lineHeight};
-		word-wrap: break-word !important;
-		max-width: 100% !important;
-		height: 100% !important;
-		user-select: element !important;
-		padding: ${padding}px;
-		behave: smooth !important;
-		overflow-x: hidden !important;
-		overscroll-behavior: none !important;
-
-		color: ${colorPalette.text};
-	}
-
 	li {
 		color: ${colorPalette.text} !important;
-		font-family: ${fontFamily}-Regular !important;
 	}
 	a {
 		color: ${colorPalette.text} !important;
-		font-family: ${fontFamily} !important;
+	}
+	#reader-content h1,
+	#reader-content h2,
+	#reader-content h3,
+	#reader-content h4,
+	#reader-content h5,
+	#reader-content h6,
+	#reader-content b,
+	#reader-content strong {
+		font-family: '${fontFamily}', sans-serif !important;
+		font-weight: 700 !important;
 	}
 	h1 {
 		font-size: ${fontSize * 1.6}px !important;
-		font-family: ${fontFamily}-Bold !important;
 		color: ${colorPalette.primary} !important;
 	}
 	h2 {
-		font-family: ${fontFamily}-Bold !important;
 		color: ${colorPalette.primary} !important;
 		font-size: ${fontSize * 1.5}px !important;
 	}
 	h3 {
-		font-family: ${fontFamily}-Bold !important;
 		color: ${colorPalette.primary} !important;
 		font-size: ${fontSize * 1.4}px !important;
 	}
 	h4 {
-		font-family: ${fontFamily}-Bold !important;
 		color: ${colorPalette.primary} !important;
 		font-size: ${fontSize * 1.3}px !important;
 	}
 	h5 {
-		font-family: ${fontFamily}-Bold !important;
 		font-size: ${fontSize * 1.2}px !important;
 		color: ${colorPalette.primary} !important;
 	}
 	h6 {
-		font-family: ${fontFamily}-Bold !important;
 		font-size: ${fontSize * 1.1}px !important;
 		color: ${colorPalette.secondary} !important;
 	}
@@ -98,8 +111,6 @@ export const getStyleTag = ({
 	}
 	b {
 		color: ${colorPalette.secondary} !important;
-		font-family: ${fontFamily}-Bold !important;
-		
 	}
 	strong {
 		color: ${colorPalette.text} !important;
@@ -141,11 +152,11 @@ export const getStyleTag = ({
 
 	
 				#select-menu {
-				display: block !important;
         color: ${colorPalette.text} !important;
         padding: 0 !important;
         background: ${Color.transparent} !important;
         width: ${windowWidth * 0.95}px !important;
+				z-index: 9999 !important;
     }
 
 
@@ -153,23 +164,25 @@ export const getStyleTag = ({
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
-				width:80% !important;
-        height: 50px !important;
+				width: 92% !important;
+        min-height: 52px !important;
         background: ${colorPalette.background.lighter} !important;
         border-radius: 100px !important;
-    margin-left: auto !important;
-        
+    		margin-left: auto !important;
+				padding: 0 10px !important;
+				box-sizing: border-box !important;
 			}
 		
 		.select-menu-reaction .select-menu-reaction-item {
-        padding: 7.5px 7.5px;
-        &:first-child {
-            padding-left: 15px;
-        }
-
-        &:last-child {
-            padding-right: 10px;
-				}
+				appearance: none;
+				border: 0;
+				background: transparent;
+				color: ${colorPalette.text} !important;
+				font-size: 26px !important;
+				line-height: 1 !important;
+        padding: 8px 6px !important;
+				margin: 0;
+				cursor: pointer;
     }
 
     .select-default-menu {

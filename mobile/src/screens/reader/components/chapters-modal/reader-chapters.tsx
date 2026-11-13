@@ -10,6 +10,7 @@ import {
 import type { EbookOutputChaptersInner } from '@/shared/api-client'
 import { type FC, type RefObject, useMemo, useRef } from 'react'
 import { Pressable } from 'react-native'
+import { ReduceMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export interface ReaderChaptersProperties {
@@ -42,6 +43,8 @@ const ReaderChapters: FC<ReaderChaptersProperties> = ({
 
 	return (
 		<BottomSheetModal
+			overrideReduceMotion={ReduceMotion.Never}
+			enableDynamicSizing={false}
 			enableContentPanningGesture
 			enableHandlePanningGesture
 			enablePanDownToClose

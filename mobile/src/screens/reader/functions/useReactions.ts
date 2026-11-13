@@ -1,7 +1,6 @@
 import { trackMetric } from '@/utils/metrics'
 import api from '@/api'
 import { errorToast } from '@/utils/toast'
-import * as Sentry from '@sentry/react-native'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { CreateReaction } from '@/shared/api-client'
 import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
@@ -23,11 +22,12 @@ export const useReactions = (bookSlug: string) => {
 	})
 
 	const createReaction = (data: CreateReaction) => {
-		if (createReactionLoading) return errorToast('Please wait a moment')
-		createReactionMutation(data).then(async () => {
-			await queryClient.invalidateQueries({
-				queryKey: QueryKeys.reaction.bySlug(bookSlug)
-			})
+		if (createReactionLoading) {
+			errorToast('Please wait a moment')
+			return
+		}
+		createReactionMutation(data).catch(error => {
+			errorToast(error)
 		})
 		trackMetric('create-reaction')
 	}

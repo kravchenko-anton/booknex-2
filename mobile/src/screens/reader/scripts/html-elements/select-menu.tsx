@@ -1,9 +1,14 @@
 import { reactions } from '@/shared/reactions'
 
 export const selectMenuHtml = `
-<div id="select-menu" style="display: none; pointer-events: none; visibility: hidden; opacity: 0; position: absolute; left: 10px; top: 10px;  transition: all 0.3s ease-in-out;">
+<div id="select-menu" style="display: none; pointer-events: none; visibility: hidden; opacity: 0; position: absolute; left: 10px; top: 10px; transition: all 0.3s ease-in-out;">
 <div class="select-menu-reaction" id="select-menu-reaction">
-	${reactions.map(reaction => `<img src="${reaction.gif}" alt="${reaction.alt}" title="${reaction.title}" width="28" height="28" class="select-menu-reaction-item">`).join('')}
+	${reactions
+		.map(
+			reaction =>
+				`<button type="button" class="select-menu-reaction-item" title="${reaction.title}" aria-label="${reaction.alt}" data-reaction="${reaction.title}">${reaction.altEmoji}</button>`
+		)
+		.join('')}
 </div>
 <div class="select-default-menu">
 <div class="select-default-menu-item" 	id="text-menu-translate">

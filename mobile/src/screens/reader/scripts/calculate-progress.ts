@@ -1,5 +1,16 @@
 export const calculateProgress = `
-	 let currentScrollPosition = document.body.scrollTop;
+	 const currentScrollPosition = window.scrollY || window.pageYOffset || 0;
+	 const scrollableHeight = Math.max(
+	 	document.documentElement.scrollHeight,
+	 	document.body.scrollHeight
+	 ) - window.innerHeight;
+	 let progress = 0;
+	 if (scrollableHeight > 0) {
+	 	progress = (currentScrollPosition / scrollableHeight) * 100;
+	 }
+	 if (!Number.isFinite(progress)) progress = 0;
+	 progress = Math.min(100, Math.max(0, progress));
+
 	 let chapters = document.querySelectorAll('section');
 	 chapters = Array.from(chapters).filter(chapter => chapter.id);
 			 let currentChapterProgress = 0;
@@ -9,23 +20,27 @@ export const calculateProgress = `
 			  chapters.forEach((chapter, index) => {
          const chapterStart = chapter.offsetTop - 1;
          const chapterEnd = chapterStart + chapter.clientHeight;
-         const chapterProgress = (currentScrollPosition - chapterStart) / (chapterEnd - chapterStart) * 100;
+         const chapterSpan = chapterEnd - chapterStart;
+         let chapterProgress = 0;
+         if (chapterSpan > 0) {
+         	chapterProgress = ((currentScrollPosition - chapterStart) / chapterSpan) * 100;
+         }
          const chapterTitle = chapter.getAttribute('data-title');
          if (chapterProgress >= 0 && chapterProgress <= 100) {
-          currentChapterProgress = chapterProgress;
+          currentChapterProgress = Math.min(100, Math.max(0, chapterProgress));
           currentChapterTitle = chapterTitle;
           currentChapter = index;
           currentChapterLink = chapter.id;
          }
         });
-	
+
    window.ReactNativeWebView.postMessage(JSON.stringify({
      type: "scroll",
      payload: {
        scrollTop: currentScrollPosition,
-       progress: (currentScrollPosition / (document.body.scrollHeight - document.body.clientHeight) * 100),
+       progress: progress,
        chapter: {
-        chapterLink: chapters[currentChapter].id,
+        chapterLink: chapters[currentChapter] ? chapters[currentChapter].id : currentChapterLink,
         chapterProgress: currentChapterProgress,
         chapterTitle: currentChapterTitle
        }
@@ -35,12 +50,11 @@ export const calculateProgress = `
 export const scrollCalculateProgress = `
 let timerId;
 
-  
 window.addEventListener('scroll', function() {
  clearTimeout(timerId);
 
  timerId = setTimeout(() => {
   ${calculateProgress}
- }, 700);
-});
+ }, 120);
+}, { passive: true });
 `

@@ -2,6 +2,7 @@ import api from '@/api'
 
 import { useTypedNavigation } from '@/hooks'
 import { useCustomizationStore } from '@/screens/reader/components/reader-customization/customization-store'
+import { injectReaderJavaScript } from '@/screens/reader/functions/inject-javascript'
 import { useFinishBook } from '@/screens/reader/functions/useFinishBook'
 import { useModalReference } from '@/screens/reader/functions/useModalReference'
 import { useReactions } from '@/screens/reader/functions/useReactions'
@@ -13,13 +14,16 @@ import {
 } from '@/screens/reader/injections/styles-injection'
 import { useQuery } from '@tanstack/react-query'
 import { QueryKeys } from '@/shared/utils/query-keys'
-import { useEffect, useRef, useState } from 'react'
+import type { TranslateRequest } from '@/screens/reader/components/translator/translator'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type WebView from 'react-native-webview'
 
 export const useReader = (slug: string, initialScrollPosition: number) => {
 	const { setOptions } = useTypedNavigation()
 	const [readerLoading, setReaderLoading] = useState(true)
 	const [readerHeaderVisible, setReaderHeaderVisible] = useState(false)
+	const [translateRequest, setTranslateRequest] =
+		useState<TranslateRequest | null>(null)
 	const viewerReference = useRef<WebView>(null)
 	const [activeReactionPressedId, setActiveReactionPressedId] = useState<
 		string | null
@@ -55,14 +59,33 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		setReaderHeaderVisible,
 		{
 			onOpenModal: () =>
-				viewerReference.current?.injectJavaScript(`removeAllTextSelection()`)
+				injectReaderJavaScript(
+					viewerReference.current,
+					`removeAllTextSelection()`
+				)
 		}
 	)
+
+	const injectJavaScript = useCallback((script: string) => {
+		injectReaderJavaScript(viewerReference.current, script)
+	}, [])
+
+	const styleTag = getStyleTag({ colorScheme, ...restUiProperties })
+	const styleTagRef = useRef(styleTag)
+	styleTagRef.current = styleTag
 
 	const { onMessage } = useReaderMessage({
 		slug,
 		onFinishBookPress: onFinish,
-		onContentLoadEnd: () => setReaderLoading(false),
+		onContentLoadEnd: () => {
+			setReaderLoading(false)
+			injectJavaScript(injectStyle(styleTagRef.current))
+			injectJavaScript(
+				`wrapReactionsInMarkTag(${JSON.stringify(reactionBookList)})`
+			)
+		},
+		onToggleChrome: () =>
+			setReaderHeaderVisible(visible => !visible),
 		onScroll: updateReadingProgress,
 		createReaction: createReaction,
 		setActiveReactionPressed: id => {
@@ -70,10 +93,13 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 				reactionBookList.find(reaction => reaction.id === id)?.id || null
 			)
 			reactionModal.open()
+		},
+		onTranslate: ({ text, targetLang }) => {
+			setTranslateRequest({ id: Date.now(), text, targetLang })
+			openModal.translate()
 		}
 	})
 
-	const styleTag = getStyleTag({ colorScheme, ...restUiProperties })
 	// eslint-disable-next-line
 	const [defaultProperties] = useState({
 		scrollPosition,
@@ -87,20 +113,23 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 			navigationBarHidden: true,
 			statusBarTranslucent: true,
 			statusBarHidden: !readerHeaderVisible,
-			statusBarColor: colorScheme.colorPalette.background.darker
+			statusBarColor: readerHeaderVisible
+				? colorScheme.colorPalette.background.darker
+				: colorScheme.colorPalette.background.normal
 		})
 	}, [colorScheme, setOptions, readerHeaderVisible])
 
 	useEffect(() => {
-		viewerReference.current?.injectJavaScript(`${injectStyle(styleTag)}`)
-	}, [styleTag])
+		if (readerLoading) return
+		injectJavaScript(injectStyle(styleTag))
+	}, [injectJavaScript, readerLoading, styleTag])
 
 	useEffect(() => {
-		viewerReference.current?.injectJavaScript(`
-    	wrapReactionsInMarkTag(${JSON.stringify(reactionBookList)});
-    `)
-	}, [reactionBookList, createReaction])
-	console.log(reactionBookList)
+		if (readerLoading) return
+		injectJavaScript(
+			`wrapReactionsInMarkTag(${JSON.stringify(reactionBookList)})`
+		)
+	}, [injectJavaScript, reactionBookList, readerLoading])
 
 	return {
 		ebook,
@@ -109,6 +138,8 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		colorScheme,
 		viewerReference,
 		setReaderHeaderVisible,
+		setReaderLoading,
+		injectJavaScript,
 		modalRefs,
 		activeReactionPressedId,
 		ebookRequestLoading,
@@ -118,6 +149,7 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		onMessage,
 		reactionBookList,
 		defaultProperties,
-		styleTag
+		styleTag,
+		translateRequest
 	}
 }

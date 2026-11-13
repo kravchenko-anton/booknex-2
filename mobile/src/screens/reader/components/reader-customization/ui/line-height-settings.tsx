@@ -14,7 +14,7 @@ export const LineHeightSettings: FC<LineHeightSettingsProperties> = ({
 	colorScheme,
 	lineHeight
 }) => (
-	<View className='mr-4 flex-row items-center'>
+	<View className='flex-row items-center gap-3'>
 		<LineHeightIcon
 			lineCount={3}
 			backgroundColor={
@@ -26,7 +26,6 @@ export const LineHeightSettings: FC<LineHeightSettingsProperties> = ({
 		/>
 		<LineHeightIcon
 			lineCount={4}
-			className='mx-3'
 			backgroundColor={
 				lineHeight === 1.5
 					? colorScheme.colorPalette.primary

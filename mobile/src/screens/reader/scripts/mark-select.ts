@@ -1,5 +1,6 @@
 export const markSelectScript = `
 	function wrapReactionsInMarkTag(reactions) {
+		if (!window.Mark) return;
 		const instance = new Mark(document.querySelector('body'));
 		instance.unmark();
 		reactions.forEach(({ xpath, startOffset, id, endOffset, text }) => {

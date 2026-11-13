@@ -1,16 +1,5 @@
 import { calculateProgress } from './calculate-progress'
-// 	const events = [
-//     'click', 'dblclick', 'mousedown', 'mouseup', 'mousemove', 'mouseover', 'mouseout', 'mouseenter', 'mouseleave',
-//     'contextmenu', 'wheel', 'select', 'input', 'keydown', 'keyup', 'keypress', 'touchstart', 'touchend', 'touchmove',
-//     'resize', 'scroll', 'zoom', 'focus', 'blur', 'select', 'change', 'submit', 'reset', 'play', 'pause', 'loadedmetadata',
-//     'loadstart', 'progress', 'error', 'abort', 'load', 'beforeunload', 'unload', 'offline', 'online', 'toggle'
-// ];
-//
-// events.forEach(eventType => {
-//     document.addEventListener(eventType, (event) => {
-//     window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'selectionEnd', payload: { eventType } }));
-//     });
-// });
+
 export const utilsScripts = `
 function getCharactersCountUntilNode(node, parent) {
   var walker = document.createTreeWalker(
@@ -37,7 +26,8 @@ function getCharactersCountUntilNode(node, parent) {
 
 		const slugify = (textContent) => textContent.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
 	function scrollToChapter(link) {
-	document.getElementById(link)?.scrollIntoView({ behavior: 'smooth' })
+	document.getElementById(link)?.scrollIntoView({ behavior: 'auto' })
+	${calculateProgress}
 }
 
 function removeAllTextSelection() {
@@ -46,11 +36,16 @@ function removeAllTextSelection() {
 
 
 	function scrollToProgress(progress) {
-		const scrollHeight = document.documentElement.scrollHeight;
-		const scrollTop = scrollHeight * progress;
+		const ratio = Number(progress);
+		const safeRatio = Number.isFinite(ratio) ? Math.min(1, Math.max(0, ratio)) : 0;
+		const scrollHeight = Math.max(
+			document.documentElement.scrollHeight,
+			document.body.scrollHeight
+		);
+		const scrollTop = Math.max(0, (scrollHeight - window.innerHeight) * safeRatio);
 		window.scrollTo({
 			top: scrollTop
-		})
+		});
 		${calculateProgress}
 	}
 	  const getXPath = (element) => {
@@ -65,10 +60,15 @@ function removeAllTextSelection() {
             if (sibling.nodeType === 1 && sibling.tagName === element.tagName) ix++;
         }
     }
-	
 
-   window.onerror = function(message, sourcefile, lineno, colno, error) {
-      alert("Message: " + message + " - Source: " + sourcefile + " Line: " + lineno + ":" + colno);
+
+   window.onerror = function(message, sourcefile, lineno, colno) {
+      try {
+        window.ReactNativeWebView.postMessage(JSON.stringify({
+          type: 'error',
+          payload: String(message) + ' @ ' + String(sourcefile) + ':' + String(lineno) + ':' + String(colno)
+        }));
+      } catch (error) {}
       return true;
     };
 `

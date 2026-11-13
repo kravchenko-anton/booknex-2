@@ -14,6 +14,7 @@ import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
 import { Share, Trash } from '@/shared/icons/react-native'
 import React, { type FC, type RefObject } from 'react'
 import { View } from 'react-native'
+import { ReduceMotion } from 'react-native-reanimated'
 import { FlatList } from 'react-native-gesture-handler'
 import { reactions } from '@/shared/reactions'
 
@@ -69,6 +70,8 @@ export const ReactionInfo: FC<ReactionModalProperties> = ({
 
 	return (
 		<BottomSheetModal
+			overrideReduceMotion={ReduceMotion.Never}
+			enableDynamicSizing={false}
 			enableContentPanningGesture
 			enableHandlePanningGesture
 			enablePanDownToClose
