@@ -11,8 +11,22 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { useEffect } from 'react'
 import { StatusBar } from 'expo-status-bar'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import Constants from 'expo-constants'
 import { createMMKV } from 'react-native-mmkv'
 import { env } from '@/env-config'
+
+const createMemoryStorage = () => {
+	const map = new Map<string, string>()
+	return {
+		set: (key: string, value: string | number | boolean) => {
+			map.set(key, String(value))
+		},
+		getString: (key: string) => map.get(key),
+		remove: (key: string) => {
+			map.delete(key)
+		}
+	}
+}
 
 const queryClient = new QueryClient({
 	defaultOptions: {
@@ -31,9 +45,14 @@ onlineManager.setEventListener(setOnline =>
 	})
 )
 
-export const storage = createMMKV({
-	id: 'app'
-})
+// Expo Go has no MMKV native module — use in-memory storage until the
+// development build is installed.
+export const storage =
+	Constants.appOwnership === 'expo'
+		? createMemoryStorage()
+		: createMMKV({
+				id: 'app'
+			})
 
 Sentry.init({
 	dsn: env.SENTRY_DNC,

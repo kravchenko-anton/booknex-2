@@ -5,10 +5,24 @@ import { Linking, NativeModules, Platform } from 'react-native'
 import type { WebViewMessageEvent } from 'react-native-webview'
 import type { reactionsTitles } from '@/shared/reactions'
 
-const deviceLanguage =
-	Platform.OS === 'ios'
-		? NativeModules.SettingsManager.settings.AppleLocale // iOS
-		: NativeModules.I18nManager.localeIdentifier // Android
+const languageCode = (locale?: string) =>
+	locale?.replace('_', '-').split('-')[0] || 'en'
+
+// SettingsManager.settings is gone on the New Architecture, so AppleLocale throws.
+const deviceLanguage = (() => {
+	const intlLocale = Intl.DateTimeFormat().resolvedOptions().locale
+	if (intlLocale) return languageCode(intlLocale)
+
+	const settings = NativeModules.SettingsManager?.settings as
+		| { AppleLocale?: string; AppleLanguages?: string[] }
+		| undefined
+	const iosLocale = settings?.AppleLocale ?? settings?.AppleLanguages?.[0]
+	const androidLocale = NativeModules.I18nManager?.localeIdentifier as
+		| string
+		| undefined
+
+	return languageCode(Platform.OS === 'ios' ? iosLocale : androidLocale)
+})()
 
 export enum ReaderMessageType {
 	Scroll = 'scroll',

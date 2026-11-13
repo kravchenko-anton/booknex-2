@@ -1,5 +1,25 @@
 import type { ExpoConfig } from 'expo/config'
 
+const googleWebClientId =
+	process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ??
+	process.env.GOOGLE_WEB_CLIENT_ID
+const googleIosClientId =
+	process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ??
+	process.env.GOOGLE_IOS_CLIENT_ID
+const googleIosUrlScheme =
+	process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME ??
+	process.env.GOOGLE_IOS_URL_SCHEME ??
+	'com.googleusercontent.apps.316908522618-2fkhaufdp5a3igkckpv9nfmd106iplis'
+
+const googleSignInPlugin: ExpoConfig['plugins'] = googleIosUrlScheme
+	? [
+			[
+				'@react-native-google-signin/google-signin',
+				{ iosUrlScheme: googleIosUrlScheme }
+			]
+		]
+	: ['@react-native-google-signin/google-signin']
+
 const config: ExpoConfig = {
 	name: 'Booknex',
 	slug: 'booknex',
@@ -33,7 +53,7 @@ const config: ExpoConfig = {
 				image: './assets/icon.png'
 			}
 		],
-		'@react-native-google-signin/google-signin',
+		...(googleSignInPlugin ?? []),
 		'expo-dev-client'
 	],
 	extra: {
@@ -43,7 +63,9 @@ const config: ExpoConfig = {
 		sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DNC ?? process.env.SENTRY_DNC,
 		serverUrl: process.env.EXPO_PUBLIC_SERVER_URL ?? process.env.SERVER_URL,
 		storageUrl:
-			process.env.EXPO_PUBLIC_STORAGE_URL ?? process.env.STORAGE_URL
+			process.env.EXPO_PUBLIC_STORAGE_URL ?? process.env.STORAGE_URL,
+		googleWebClientId,
+		googleIosClientId
 	}
 }
 

@@ -2,17 +2,30 @@ import { useAuthStore } from '@/screens/auth/store/auth-store'
 import { useAuthorize } from '@/screens/auth/useAuthorize'
 import { Button, ScrollLayout, Title } from '@/ui'
 import { errorToast } from '@/utils/toast'
-import {
-	GoogleSignin,
-	isSuccessResponse
-} from '@react-native-google-signin/google-signin'
 import { Color } from '@/shared/colors'
 import { appName } from '@/shared/utils'
 import { Book, Google, Mail } from '@/shared/icons/react-native'
 import { Login as LoginIllustration } from '@/shared/illustrations/react-native'
+import { env } from '@/env-config'
+import Constants from 'expo-constants'
 import { useLayoutEffect, type FC } from 'react'
-import { Linking, View } from 'react-native'
+import { Linking, NativeModules, Platform, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
+
+const isGoogleNativeAvailable = () => {
+	// Expo Go never includes this native module.
+	if (Constants.appOwnership === 'expo') return false
+	try {
+		const { TurboModuleRegistry } = require('react-native') as typeof import('react-native')
+		// `.get` (not getEnforcing) returns null when the module is missing.
+		return (
+			!!TurboModuleRegistry.get('RNGoogleSignin') ||
+			!!NativeModules.RNGoogleSignin
+		)
+	} catch {
+		return !!NativeModules.RNGoogleSignin
+	}
+}
 
 const Welcome: FC = () => {
 	const { googleLogin } = useAuthStore(
@@ -27,35 +40,57 @@ const Welcome: FC = () => {
 	} = useAuthorize()
 
 	useLayoutEffect(() => {
-		GoogleSignin.configure({
-			webClientId:
-				//TODO: обернуть в env
-				'390949311214-hqfqvic7p47pt3elpne00es58k99nonh.apps.googleusercontent.com'
-		})
+		if (!isGoogleNativeAvailable()) return
+
+		void import('@react-native-google-signin/google-signin').then(
+			({ GoogleSignin }) => {
+				GoogleSignin.configure({
+					webClientId: env.GOOGLE_WEB_CLIENT_ID,
+					...(env.GOOGLE_IOS_CLIENT_ID
+						? { iosClientId: env.GOOGLE_IOS_CLIENT_ID }
+						: {}),
+					offlineAccess: false
+				})
+			}
+		)
 	}, [])
 
 	const signIn = async () => {
+		if (!isGoogleNativeAvailable()) {
+			return errorToast(
+				'Google Sign-In needs the Booknex development build — Expo Go cannot load it'
+			)
+		}
+
 		try {
-			await GoogleSignin.hasPlayServices()
+			const { GoogleSignin, isSuccessResponse } = await import(
+				'@react-native-google-signin/google-signin'
+			)
+
+			if (Platform.OS === 'android') {
+				await GoogleSignin.hasPlayServices({
+					showPlayServicesUpdateDialog: true
+				})
+			}
+
 			const result = await GoogleSignin.signIn()
-			if (!isSuccessResponse(result) || !result.data.idToken)
+			if (!isSuccessResponse(result) || !result.data.idToken) {
 				return errorToast('Something went wrong')
+			}
+
 			googleLogin({
 				socialId: result.data.idToken
 			})
-		} catch {
+		} catch (error) {
+			console.error(error)
 			errorToast('Something went wrong')
 		}
 	}
 
 	return (
 		<ScrollLayout>
-			<View className='mb-4 mt-[20%]'>
-				<LoginIllustration
-					width={200}
-					height={200}
-					className='mx-auto w-full p-0'
-				/>
+			<View className='mb-4 mt-[20%] w-full items-center'>
+				<LoginIllustration width={200} height={200} />
 			</View>
 			<View className='mx-4'>
 				<Title

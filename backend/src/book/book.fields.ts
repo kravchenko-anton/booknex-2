@@ -3,7 +3,7 @@ import { Prisma } from '../generated/prisma/client.js'
 import { validator } from '../utils/validation/validator.js'
 import { slugify } from '../shared/helpers/slugify.js'
 
-export const infoBySlug = {
+export const infoBySlug = validator<Prisma.BookSelect>()({
 	title: true,
 	isPublic: true,
 	id: true,
@@ -12,16 +12,14 @@ export const infoBySlug = {
 	author: {
 		select: {
 			id: true,
-			name: true,
-			avatar: true
+			name: true
 		}
 	},
 	description: true,
-	mainGenre: false,
 	readingTime: true,
 	rating: true,
 	genres: { select: ReturnGenreObject }
-}
+})
 export const infoBySlugAdminFields: (bookId: string) => Prisma.BookSelect = (
 	bookId: string
 ) =>
