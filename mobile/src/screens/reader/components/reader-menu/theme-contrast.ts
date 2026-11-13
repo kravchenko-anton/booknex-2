@@ -104,9 +104,7 @@ export const getReaderThemeTokens = (
 		isDark,
 		pageBg,
 		surfaceBg,
-		surfaceElevated: isDark
-			? withHexAlpha(surfaceBg, 0.96)
-			: withHexAlpha(surfaceBg, 0.97),
+		surfaceElevated: surfaceBg,
 		surfaceBorder: withHexAlpha(palette.text, isDark ? 0.14 : 0.1),
 		textPrimary: palette.text,
 		textMuted: withHexAlpha(palette.text, isDark ? 0.68 : 0.62),

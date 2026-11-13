@@ -20,7 +20,7 @@ const sections: LegalSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				text: `These Terms of Service ("Terms") form a binding agreement between you and independent developer Anton Kravchenko ("Booknex", "Developer", "we", "us") governing your access to and use of the ${appName} mobile application (com.booknex.app) and website (https://booknex.up.railway.app).`
+				text: `These Terms of Service ("Terms") form a binding agreement between you and independent developer Anton Kravchenko ("Booknex", "Developer", "we", "us") governing your access to and use of the ${appName} mobile application (com.booknex.app) and website (https://booknext.anton-kravchenko.com).`
 			},
 			{
 				type: 'paragraph',
@@ -258,7 +258,7 @@ const sections: LegalSection[] = [
 			},
 			{
 				type: 'paragraph',
-				text: 'We may update these Terms periodically and publish the revised version at https://booknex.up.railway.app/terms-of-service with a new Effective Date. Continued use of Booknex after revised Terms take effect constitutes acceptance of the updated Terms.'
+				text: 'We may update these Terms periodically and publish the revised version at https://booknext.anton-kravchenko.com/terms-of-service with a new Effective Date. Continued use of Booknex after revised Terms take effect constitutes acceptance of the updated Terms.'
 			},
 			{
 				type: 'paragraph',

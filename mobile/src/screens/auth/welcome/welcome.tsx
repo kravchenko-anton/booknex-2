@@ -367,7 +367,7 @@ const Welcome: FC = () => {
 						weight='bold'
 						onPress={() =>
 							openLegalUrl(
-								'https://booknex.up.railway.app/terms-of-service',
+								'https://booknext.anton-kravchenko.com/terms-of-service',
 								'Terms of Service'
 							)
 						}>
@@ -378,7 +378,7 @@ const Welcome: FC = () => {
 						weight='bold'
 						onPress={() =>
 							openLegalUrl(
-								'https://booknex.up.railway.app/privacy-policy',
+								'https://booknext.anton-kravchenko.com/privacy-policy',
 								'Privacy Policy'
 							)
 						}>

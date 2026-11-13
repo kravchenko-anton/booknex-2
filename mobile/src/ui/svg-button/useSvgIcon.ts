@@ -12,6 +12,13 @@ export const useSvgIcon = (svgUri: string, emoji: string) => {
 	} | null>(null)
 	useLayoutEffect(() => {
 		const getSvgFromStorage = async () => {
+			if (!svgUri?.trim() || !svgUri.includes('.')) {
+				setSvgContent({
+					type: 'emoji',
+					content: emoji
+				})
+				return
+			}
 			const svg = storage.getString(storedSvgPath + svgUri)
 			if (svg) {
 				setSvgContent({

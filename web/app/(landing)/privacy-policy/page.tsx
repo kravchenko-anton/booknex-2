@@ -20,7 +20,7 @@ const sections: LegalSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				text: `${appName} is a minimalist reading and focus application operated by independent developer Anton Kravchenko ("Booknex", "we", "us"). This Privacy Policy explains what personal data we collect and process when you use the ${appName} mobile application (iOS and Android bundle ID com.booknex.app) and website (https://booknex.up.railway.app).`
+				text: `${appName} is a minimalist reading and focus application operated by independent developer Anton Kravchenko ("Booknex", "we", "us"). This Privacy Policy explains what personal data we collect and process when you use the ${appName} mobile application (iOS and Android bundle ID com.booknex.app) and website (https://booknext.anton-kravchenko.com).`
 			},
 			{
 				type: 'paragraph',
@@ -258,7 +258,7 @@ const sections: LegalSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				text: 'We may update this Privacy Policy as we add new app capabilities, update third-party SDKs, or respond to legal and App Store requirements. When we make updates, we revise the Effective and Updated dates above and publish the updated document at https://booknex.up.railway.app/privacy-policy.'
+				text: 'We may update this Privacy Policy as we add new app capabilities, update third-party SDKs, or respond to legal and App Store requirements. When we make updates, we revise the Effective and Updated dates above and publish the updated document at https://booknext.anton-kravchenko.com/privacy-policy.'
 			},
 			{
 				type: 'paragraph',

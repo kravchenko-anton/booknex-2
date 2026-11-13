@@ -82,7 +82,7 @@ const Settings = () => {
 				<Header.BackWithTitle title='Settings' />
 			</Header.Head>
 
-			<ScrollLayout>
+			<ScrollLayout edges={['right', 'left']}>
 				<View className='pt-4'>
 					<List.ToggleItem
 						title='Haptic feedback'
@@ -109,7 +109,7 @@ const Settings = () => {
 						title='Privacy policy'
 						onPress={() =>
 							openExternalUrl(
-								'https://booknex.up.railway.app/privacy-policy',
+								'https://booknext.anton-kravchenko.com/privacy-policy',
 								'Open Privacy policy'
 							)
 						}
@@ -118,7 +118,7 @@ const Settings = () => {
 						title='Terms of service'
 						onPress={() =>
 							openExternalUrl(
-								'https://booknex.up.railway.app/terms-of-service',
+								'https://booknext.anton-kravchenko.com/terms-of-service',
 								'Open Terms of service'
 							)
 						}
@@ -147,7 +147,7 @@ const Settings = () => {
 					/>
 					<List.Item
 						title='Delete account'
-						description='Permanently delete your account and all reading data'
+						description='Permanently delete your account with all data'
 						onPress={() => navigate('DeleteAccount')}
 					/>
 				</View>
