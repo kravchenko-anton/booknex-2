@@ -5,16 +5,16 @@ export declare class ReactionController {
     constructor(reactionService: ReactionService);
     create(userId: string, dto: CreateReaction): Promise<{
         type: string;
-        text: string;
-        id: string;
         description: string | null;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
-        bookId: string;
+        text: string;
         xpath: string;
         startOffset: number;
         endOffset: number;
         userId: string;
+        bookId: string;
     }>;
     reactionList(userId: string): Promise<({
         picture: string;
@@ -26,28 +26,28 @@ export declare class ReactionController {
     reactionByBook(id: string, userId: string): Promise<ReactionByBookOutput[]>;
     update(userId: string, dto: UpdateReaction): Promise<{
         type: string;
-        text: string;
-        id: string;
         description: string | null;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
-        bookId: string;
+        text: string;
         xpath: string;
         startOffset: number;
         endOffset: number;
         userId: string;
+        bookId: string;
     }>;
     remove(id: string, userId: string): Promise<{
         type: string;
-        text: string;
-        id: string;
         description: string | null;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
-        bookId: string;
+        text: string;
         xpath: string;
         startOffset: number;
         endOffset: number;
         userId: string;
+        bookId: string;
     }>;
 }

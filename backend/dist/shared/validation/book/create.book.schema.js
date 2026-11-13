@@ -1,12 +1,14 @@
 import { z } from 'zod';
-import { EbookSchema } from '../ebook/ebook.schema.js';
 import { ShortGenreSchema } from '../genre/short-genre.schema.js';
 export const CreateBookSchema = z.object({
     title: z.string(),
     slug: z.string(),
     authorId: z.string(),
     description: z.string().max(1000).min(10),
-    ebook: z.array(EbookSchema).min(1),
+    ebook: z.string().min(1),
+    readingTime: z.number().int().nonnegative().optional(),
+    pagesCount: z.number().int().nonnegative().optional(),
+    chapters: z.number().int().nonnegative().optional(),
     rating: z.number().min(1).positive(),
     picture: z.string(),
     keyPoints: z.string(),

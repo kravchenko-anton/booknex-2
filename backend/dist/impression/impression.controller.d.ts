@@ -5,11 +5,11 @@ export declare class ImpressionController {
     constructor(impressionService: ImpressionService);
     create(userId: string, slug: string, dto: ImpressionDto): Promise<{
         id: string;
-        rating: number;
         createdAt: Date;
         updatedAt: Date;
-        bookId: string;
         userId: string;
+        bookId: string;
+        rating: number;
         tags: string[];
         comment: string | null;
     }>;

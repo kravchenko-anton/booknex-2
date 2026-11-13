@@ -148,7 +148,13 @@ export const getEbook = async (buffer) => new Promise(resolve => {
             }));
             resolve({
                 images: finalAnswer.images.filter(img => img.id !== 'cover'),
-                chapters: finalAnswer.chapters
+                chapters: finalAnswer.chapters,
+                metadata: {
+                    title: epub.metadata?.title,
+                    creator: epub.metadata?.creator,
+                    description: epub.metadata?.description,
+                    cover: epub.metadata?.cover
+                }
             });
         })
             .catch(() => serverError(HttpStatus.BAD_REQUEST, globalErrors.somethingWrong));

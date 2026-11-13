@@ -26,6 +26,7 @@ export type ReadingHistoryMinAggregateOutputType = {
     id: string | null;
     createdAt: Date | null;
     updatedAt: Date | null;
+    clientSessionId: string | null;
     startDate: Date | null;
     endDate: Date | null;
     readingTimeMs: number | null;
@@ -40,6 +41,7 @@ export type ReadingHistoryMaxAggregateOutputType = {
     id: string | null;
     createdAt: Date | null;
     updatedAt: Date | null;
+    clientSessionId: string | null;
     startDate: Date | null;
     endDate: Date | null;
     readingTimeMs: number | null;
@@ -54,6 +56,7 @@ export type ReadingHistoryCountAggregateOutputType = {
     id: number;
     createdAt: number;
     updatedAt: number;
+    clientSessionId: number;
     startDate: number;
     endDate: number;
     readingTimeMs: number;
@@ -83,6 +86,7 @@ export type ReadingHistoryMinAggregateInputType = {
     id?: true;
     createdAt?: true;
     updatedAt?: true;
+    clientSessionId?: true;
     startDate?: true;
     endDate?: true;
     readingTimeMs?: true;
@@ -97,6 +101,7 @@ export type ReadingHistoryMaxAggregateInputType = {
     id?: true;
     createdAt?: true;
     updatedAt?: true;
+    clientSessionId?: true;
     startDate?: true;
     endDate?: true;
     readingTimeMs?: true;
@@ -111,6 +116,7 @@ export type ReadingHistoryCountAggregateInputType = {
     id?: true;
     createdAt?: true;
     updatedAt?: true;
+    clientSessionId?: true;
     startDate?: true;
     endDate?: true;
     readingTimeMs?: true;
@@ -154,6 +160,7 @@ export type ReadingHistoryGroupByOutputType = {
     id: string;
     createdAt: Date;
     updatedAt: Date;
+    clientSessionId: string | null;
     startDate: Date;
     endDate: Date;
     readingTimeMs: number;
@@ -179,6 +186,7 @@ export type ReadingHistoryWhereInput = {
     id?: Prisma.StringFilter<"ReadingHistory"> | string;
     createdAt?: Prisma.DateTimeFilter<"ReadingHistory"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"ReadingHistory"> | Date | string;
+    clientSessionId?: Prisma.StringNullableFilter<"ReadingHistory"> | string | null;
     startDate?: Prisma.DateTimeFilter<"ReadingHistory"> | Date | string;
     endDate?: Prisma.DateTimeFilter<"ReadingHistory"> | Date | string;
     readingTimeMs?: Prisma.IntFilter<"ReadingHistory"> | number;
@@ -195,6 +203,7 @@ export type ReadingHistoryOrderByWithRelationInput = {
     id?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
+    clientSessionId?: Prisma.SortOrderInput | Prisma.SortOrder;
     startDate?: Prisma.SortOrder;
     endDate?: Prisma.SortOrder;
     readingTimeMs?: Prisma.SortOrder;
@@ -209,6 +218,7 @@ export type ReadingHistoryOrderByWithRelationInput = {
 };
 export type ReadingHistoryWhereUniqueInput = Prisma.AtLeast<{
     id?: string;
+    clientSessionId?: string;
     AND?: Prisma.ReadingHistoryWhereInput | Prisma.ReadingHistoryWhereInput[];
     OR?: Prisma.ReadingHistoryWhereInput[];
     NOT?: Prisma.ReadingHistoryWhereInput | Prisma.ReadingHistoryWhereInput[];
@@ -225,11 +235,12 @@ export type ReadingHistoryWhereUniqueInput = Prisma.AtLeast<{
     userId?: Prisma.StringFilter<"ReadingHistory"> | string;
     book?: Prisma.XOR<Prisma.BookScalarRelationFilter, Prisma.BookWhereInput>;
     user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>;
-}, "id">;
+}, "id" | "clientSessionId">;
 export type ReadingHistoryOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
+    clientSessionId?: Prisma.SortOrderInput | Prisma.SortOrder;
     startDate?: Prisma.SortOrder;
     endDate?: Prisma.SortOrder;
     readingTimeMs?: Prisma.SortOrder;
@@ -252,6 +263,7 @@ export type ReadingHistoryScalarWhereWithAggregatesInput = {
     id?: Prisma.StringWithAggregatesFilter<"ReadingHistory"> | string;
     createdAt?: Prisma.DateTimeWithAggregatesFilter<"ReadingHistory"> | Date | string;
     updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ReadingHistory"> | Date | string;
+    clientSessionId?: Prisma.StringNullableWithAggregatesFilter<"ReadingHistory"> | string | null;
     startDate?: Prisma.DateTimeWithAggregatesFilter<"ReadingHistory"> | Date | string;
     endDate?: Prisma.DateTimeWithAggregatesFilter<"ReadingHistory"> | Date | string;
     readingTimeMs?: Prisma.IntWithAggregatesFilter<"ReadingHistory"> | number;
@@ -266,6 +278,7 @@ export type ReadingHistoryCreateInput = {
     id?: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    clientSessionId?: string | null;
     startDate: Date | string;
     endDate: Date | string;
     readingTimeMs: number;
@@ -280,6 +293,7 @@ export type ReadingHistoryUncheckedCreateInput = {
     id?: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    clientSessionId?: string | null;
     startDate: Date | string;
     endDate: Date | string;
     readingTimeMs: number;
@@ -294,6 +308,7 @@ export type ReadingHistoryUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     readingTimeMs?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -308,6 +323,7 @@ export type ReadingHistoryUncheckedUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     readingTimeMs?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -322,6 +338,7 @@ export type ReadingHistoryCreateManyInput = {
     id?: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    clientSessionId?: string | null;
     startDate: Date | string;
     endDate: Date | string;
     readingTimeMs: number;
@@ -336,6 +353,7 @@ export type ReadingHistoryUpdateManyMutationInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     readingTimeMs?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -348,6 +366,7 @@ export type ReadingHistoryUncheckedUpdateManyInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     readingTimeMs?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -370,6 +389,7 @@ export type ReadingHistoryCountOrderByAggregateInput = {
     id?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
+    clientSessionId?: Prisma.SortOrder;
     startDate?: Prisma.SortOrder;
     endDate?: Prisma.SortOrder;
     readingTimeMs?: Prisma.SortOrder;
@@ -391,6 +411,7 @@ export type ReadingHistoryMaxOrderByAggregateInput = {
     id?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
+    clientSessionId?: Prisma.SortOrder;
     startDate?: Prisma.SortOrder;
     endDate?: Prisma.SortOrder;
     readingTimeMs?: Prisma.SortOrder;
@@ -405,6 +426,7 @@ export type ReadingHistoryMinOrderByAggregateInput = {
     id?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
+    clientSessionId?: Prisma.SortOrder;
     startDate?: Prisma.SortOrder;
     endDate?: Prisma.SortOrder;
     readingTimeMs?: Prisma.SortOrder;
@@ -502,6 +524,7 @@ export type ReadingHistoryCreateWithoutBookInput = {
     id?: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    clientSessionId?: string | null;
     startDate: Date | string;
     endDate: Date | string;
     readingTimeMs: number;
@@ -515,6 +538,7 @@ export type ReadingHistoryUncheckedCreateWithoutBookInput = {
     id?: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    clientSessionId?: string | null;
     startDate: Date | string;
     endDate: Date | string;
     readingTimeMs: number;
@@ -552,6 +576,7 @@ export type ReadingHistoryScalarWhereInput = {
     id?: Prisma.StringFilter<"ReadingHistory"> | string;
     createdAt?: Prisma.DateTimeFilter<"ReadingHistory"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"ReadingHistory"> | Date | string;
+    clientSessionId?: Prisma.StringNullableFilter<"ReadingHistory"> | string | null;
     startDate?: Prisma.DateTimeFilter<"ReadingHistory"> | Date | string;
     endDate?: Prisma.DateTimeFilter<"ReadingHistory"> | Date | string;
     readingTimeMs?: Prisma.IntFilter<"ReadingHistory"> | number;
@@ -566,6 +591,7 @@ export type ReadingHistoryCreateWithoutUserInput = {
     id?: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    clientSessionId?: string | null;
     startDate: Date | string;
     endDate: Date | string;
     readingTimeMs: number;
@@ -579,6 +605,7 @@ export type ReadingHistoryUncheckedCreateWithoutUserInput = {
     id?: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    clientSessionId?: string | null;
     startDate: Date | string;
     endDate: Date | string;
     readingTimeMs: number;
@@ -613,6 +640,7 @@ export type ReadingHistoryCreateManyBookInput = {
     id?: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    clientSessionId?: string | null;
     startDate: Date | string;
     endDate: Date | string;
     readingTimeMs: number;
@@ -626,6 +654,7 @@ export type ReadingHistoryUpdateWithoutBookInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     readingTimeMs?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -639,6 +668,7 @@ export type ReadingHistoryUncheckedUpdateWithoutBookInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     readingTimeMs?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -652,6 +682,7 @@ export type ReadingHistoryUncheckedUpdateManyWithoutBookInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     readingTimeMs?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -665,6 +696,7 @@ export type ReadingHistoryCreateManyUserInput = {
     id?: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    clientSessionId?: string | null;
     startDate: Date | string;
     endDate: Date | string;
     readingTimeMs: number;
@@ -678,6 +710,7 @@ export type ReadingHistoryUpdateWithoutUserInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     readingTimeMs?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -691,6 +724,7 @@ export type ReadingHistoryUncheckedUpdateWithoutUserInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     readingTimeMs?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -704,6 +738,7 @@ export type ReadingHistoryUncheckedUpdateManyWithoutUserInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    clientSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     readingTimeMs?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -717,6 +752,7 @@ export type ReadingHistorySelect<ExtArgs extends runtime.Types.Extensions.Intern
     id?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
+    clientSessionId?: boolean;
     startDate?: boolean;
     endDate?: boolean;
     readingTimeMs?: boolean;
@@ -733,6 +769,7 @@ export type ReadingHistorySelectCreateManyAndReturn<ExtArgs extends runtime.Type
     id?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
+    clientSessionId?: boolean;
     startDate?: boolean;
     endDate?: boolean;
     readingTimeMs?: boolean;
@@ -749,6 +786,7 @@ export type ReadingHistorySelectUpdateManyAndReturn<ExtArgs extends runtime.Type
     id?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
+    clientSessionId?: boolean;
     startDate?: boolean;
     endDate?: boolean;
     readingTimeMs?: boolean;
@@ -765,6 +803,7 @@ export type ReadingHistorySelectScalar = {
     id?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
+    clientSessionId?: boolean;
     startDate?: boolean;
     endDate?: boolean;
     readingTimeMs?: boolean;
@@ -775,7 +814,7 @@ export type ReadingHistorySelectScalar = {
     bookId?: boolean;
     userId?: boolean;
 };
-export type ReadingHistoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "startDate" | "endDate" | "readingTimeMs" | "scrollPosition" | "startProgress" | "endProgress" | "progressDelta" | "bookId" | "userId", ExtArgs["result"]["readingHistory"]>;
+export type ReadingHistoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "clientSessionId" | "startDate" | "endDate" | "readingTimeMs" | "scrollPosition" | "startProgress" | "endProgress" | "progressDelta" | "bookId" | "userId", ExtArgs["result"]["readingHistory"]>;
 export type ReadingHistoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     book?: boolean | Prisma.BookDefaultArgs<ExtArgs>;
     user?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
@@ -798,6 +837,7 @@ export type $ReadingHistoryPayload<ExtArgs extends runtime.Types.Extensions.Inte
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        clientSessionId: string | null;
         startDate: Date;
         endDate: Date;
         readingTimeMs: number;
@@ -869,6 +909,7 @@ export interface ReadingHistoryFieldRefs {
     readonly id: Prisma.FieldRef<"ReadingHistory", 'String'>;
     readonly createdAt: Prisma.FieldRef<"ReadingHistory", 'DateTime'>;
     readonly updatedAt: Prisma.FieldRef<"ReadingHistory", 'DateTime'>;
+    readonly clientSessionId: Prisma.FieldRef<"ReadingHistory", 'String'>;
     readonly startDate: Prisma.FieldRef<"ReadingHistory", 'DateTime'>;
     readonly endDate: Prisma.FieldRef<"ReadingHistory", 'DateTime'>;
     readonly readingTimeMs: Prisma.FieldRef<"ReadingHistory", 'Int'>;

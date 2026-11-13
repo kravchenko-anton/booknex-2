@@ -1,8 +1,8 @@
 declare const User_base: new () => {
-    id: string;
-    picture: string;
-    createdAt: Date;
     email: string;
+    id: string;
+    createdAt: Date;
+    picture: string;
     fullName: string;
     location: string;
     socialId?: string | null | undefined;
@@ -10,24 +10,25 @@ declare const User_base: new () => {
 export declare class User extends User_base {
 }
 declare const ReadingHistory_base: new () => {
+    bookId: string;
+    clientSessionId: string;
+    startDate: Date;
     endDate: Date;
-    progressDelta: number;
     readingTimeMs: number;
     scrollPosition: number;
-    startDate: Date;
     startProgress: number;
     endProgress: number;
-    bookId: string;
+    progressDelta: number;
 };
 export declare class ReadingHistory extends ReadingHistory_base {
 }
 declare const UserStatistics_base: new () => {
     goalMinutes: number;
     progressByCurrentWeek: {
-        dayProgress: number;
-        readingTimeMs: number;
         day: string;
+        readingTimeMs: number;
         isCurrentDay: boolean;
+        dayProgress: number;
     }[];
     pepTalk: string;
     userSteak: number;
@@ -36,27 +37,27 @@ export declare class UserStatistics extends UserStatistics_base {
 }
 declare const UserCatalogOutput_base: new () => {
     data: {
+        email: string;
         id: string;
-        statistics: {
-            endDate: Date;
-            progressDelta: number;
-            readingTimeMs: number;
-        }[];
-        picture: string;
         createdAt: Date;
+        picture: string;
+        fullName: string;
+        location: string;
+        selectedGenres: {
+            name: string;
+            id: string;
+            icon: string;
+            emoji: string;
+        }[];
         _count: {
             savedBooks: number;
             finishedBooks: number;
             readingBooks: number;
         };
-        email: string;
-        fullName: string;
-        location: string;
-        selectedGenres: {
-            id: string;
-            name: string;
-            icon: string;
-            emoji: string;
+        statistics: {
+            endDate: Date;
+            readingTimeMs: number;
+            progressDelta: number;
         }[];
         socialId?: string | null | undefined;
     }[];
@@ -68,40 +69,40 @@ export declare class UserCatalogOutput extends UserCatalogOutput_base {
 declare const UserLibraryOutput_base: new () => {
     savedBooks: {
         id: string;
-        slug: string;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }[];
     finishedBooks: {
         id: string;
-        slug: string;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }[];
     readingBooks: {
         id: string;
-        slug: string;
-        readingHistory: {
-            progress: number;
-            scrollPosition: number;
-        } | null;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
+        readingHistory: {
+            scrollPosition: number;
+            progress: number;
+        } | null;
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }[];
 };
 export declare class UserLibraryOutput extends UserLibraryOutput_base {

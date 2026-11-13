@@ -13,6 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 import { Controller, Get, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Auth } from '../../auth/decorators/auth.decorator.js';
+import { CurrentUser } from '../../auth/decorators/user.decorator.js';
 import { EbookOutput, StoredEBook } from './ebook.dto.js';
 import { EbookService } from './ebook.service.js';
 let EbookController = class EbookController {
@@ -20,8 +21,8 @@ let EbookController = class EbookController {
     constructor(ebookService) {
         this.ebookService = ebookService;
     }
-    async ebookBySlug(bookSlug) {
-        return this.ebookService.ebookBySlug(bookSlug);
+    async ebookBySlug(bookSlug, userId) {
+        return this.ebookService.ebookBySlug(bookSlug, userId);
     }
     async storedEbookBySlug(bookSlug) {
         return this.ebookService.storedEbook(bookSlug);
@@ -32,8 +33,9 @@ __decorate([
     Get('/ebook/by-slug/:slug'),
     ApiOkResponse({ type: EbookOutput }),
     __param(0, Param('slug')),
+    __param(1, CurrentUser('id')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], EbookController.prototype, "ebookBySlug", null);
 __decorate([

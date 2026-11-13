@@ -2,6 +2,9 @@ import { returnBookObject } from '../book/return.book.object.js';
 import { ReturnGenreObject } from '../genre/return.genre.object.js';
 import { returnUserObject } from './return.user.object.js';
 import { validator } from '../utils/validation/validator.js';
+const libraryBookVisibility = (userId) => ({
+    OR: [{ isPublic: true }, { ownerId: userId }]
+});
 export const userLibraryFields = (userId) => ({
     where: { id: userId },
     select: validator()({
@@ -21,21 +24,15 @@ export const userLibraryFields = (userId) => ({
                     take: 1
                 }
             },
-            where: {
-                isPublic: true
-            }
+            where: libraryBookVisibility(userId)
         },
         finishedBooks: {
             select: returnBookObject,
-            where: {
-                isPublic: true
-            }
+            where: libraryBookVisibility(userId)
         },
         savedBooks: {
             select: returnBookObject,
-            where: {
-                isPublic: true
-            }
+            where: libraryBookVisibility(userId)
         }
     })
 });

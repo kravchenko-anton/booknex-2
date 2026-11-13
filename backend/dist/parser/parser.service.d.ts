@@ -6,50 +6,50 @@ export declare class ParserService {
     constructor(prisma: PrismaService);
     catalog(searchTerm: string, page: number): Promise<{
         data: {
-            id: string;
             description: string;
-            title: string;
+            id: string;
             picture: string;
-            author: string;
             rating: number;
+            title: string;
             genres: {
-                id: string;
                 name: string;
-                icon: string;
-                emoji: string;
+                id: string;
                 createdAt: Date;
                 updatedAt: Date;
+                icon: string;
+                emoji: string;
             }[];
+            author: string;
         }[];
         canLoadMore: boolean;
         totalPages: number;
     }>;
     remove(id: string): Promise<{
-        id: string;
         description: string;
-        title: string;
-        picture: string;
-        author: string;
-        rating: number;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
+        picture: string;
+        rating: number;
+        title: string;
+        author: string;
     }>;
     unfold(file: UploadedFile): Promise<import("./parser.dto.js").UnfoldOutput>;
     bySlug(slug: string): Promise<{
-        id: string;
         description: string;
-        title: string;
+        id: string;
         picture: string;
-        author: string;
         rating: number;
+        title: string;
         genres: {
-            id: string;
             name: string;
-            icon: string;
-            emoji: string;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
+            icon: string;
+            emoji: string;
         }[];
+        author: string;
     }>;
     parse(dto: ParserDto): Promise<void>;
 }

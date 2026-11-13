@@ -4,8 +4,8 @@ export declare class RecommendationService {
     private prisma;
     constructor(prisma: PrismaService);
     userSelectedGenresById(userId: string): Promise<{
-        id: string;
         name: string;
+        id: string;
         icon: string;
         emoji: string;
     }[]>;

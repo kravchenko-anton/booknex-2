@@ -8,18 +8,18 @@ export declare const UserSchema: z.ZodObject<{
     fullName: z.ZodString;
     location: z.ZodString;
 }, "strip", z.ZodTypeAny, {
-    id: string;
-    picture: string;
-    createdAt: Date;
     email: string;
+    id: string;
+    createdAt: Date;
+    picture: string;
     fullName: string;
     location: string;
     socialId?: string | null | undefined;
 }, {
-    id: string;
-    picture: string;
-    createdAt: Date;
     email: string;
+    id: string;
+    createdAt: Date;
+    picture: string;
     fullName: string;
     location: string;
     socialId?: string | null | undefined;
@@ -31,13 +31,13 @@ export declare const CatalogUserOutputSchema: z.ZodObject<{
         icon: z.ZodString;
         emoji: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        id: string;
         name: string;
+        id: string;
         icon: string;
         emoji: string;
     }, {
-        id: string;
         name: string;
+        id: string;
         icon: string;
         emoji: string;
     }>, "many">;
@@ -47,12 +47,12 @@ export declare const CatalogUserOutputSchema: z.ZodObject<{
         readingTimeMs: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
         endDate: Date;
-        progressDelta: number;
         readingTimeMs: number;
+        progressDelta: number;
     }, {
         endDate: Date;
-        progressDelta: number;
         readingTimeMs: number;
+        progressDelta: number;
     }>, "many">;
     _count: z.ZodObject<{
         savedBooks: z.ZodNumber;
@@ -76,51 +76,51 @@ export declare const CatalogUserOutputSchema: z.ZodObject<{
     fullName: z.ZodString;
     location: z.ZodString;
 }, "strip", z.ZodTypeAny, {
+    email: string;
     id: string;
-    statistics: {
-        endDate: Date;
-        progressDelta: number;
-        readingTimeMs: number;
-    }[];
-    picture: string;
     createdAt: Date;
+    picture: string;
+    fullName: string;
+    location: string;
+    selectedGenres: {
+        name: string;
+        id: string;
+        icon: string;
+        emoji: string;
+    }[];
     _count: {
         savedBooks: number;
         finishedBooks: number;
         readingBooks: number;
     };
-    email: string;
-    fullName: string;
-    location: string;
-    selectedGenres: {
-        id: string;
-        name: string;
-        icon: string;
-        emoji: string;
+    statistics: {
+        endDate: Date;
+        readingTimeMs: number;
+        progressDelta: number;
     }[];
     socialId?: string | null | undefined;
 }, {
+    email: string;
     id: string;
-    statistics: {
-        endDate: Date;
-        progressDelta: number;
-        readingTimeMs: number;
-    }[];
-    picture: string;
     createdAt: Date;
+    picture: string;
+    fullName: string;
+    location: string;
+    selectedGenres: {
+        name: string;
+        id: string;
+        icon: string;
+        emoji: string;
+    }[];
     _count: {
         savedBooks: number;
         finishedBooks: number;
         readingBooks: number;
     };
-    email: string;
-    fullName: string;
-    location: string;
-    selectedGenres: {
-        id: string;
-        name: string;
-        icon: string;
-        emoji: string;
+    statistics: {
+        endDate: Date;
+        readingTimeMs: number;
+        progressDelta: number;
     }[];
     socialId?: string | null | undefined;
 }>;
@@ -132,13 +132,13 @@ export declare const UserCatalogOutputSchema: z.ZodObject<{
             icon: z.ZodString;
             emoji: z.ZodString;
         }, "strip", z.ZodTypeAny, {
-            id: string;
             name: string;
+            id: string;
             icon: string;
             emoji: string;
         }, {
-            id: string;
             name: string;
+            id: string;
             icon: string;
             emoji: string;
         }>, "many">;
@@ -148,12 +148,12 @@ export declare const UserCatalogOutputSchema: z.ZodObject<{
             readingTimeMs: z.ZodNumber;
         }, "strip", z.ZodTypeAny, {
             endDate: Date;
-            progressDelta: number;
             readingTimeMs: number;
+            progressDelta: number;
         }, {
             endDate: Date;
-            progressDelta: number;
             readingTimeMs: number;
+            progressDelta: number;
         }>, "many">;
         _count: z.ZodObject<{
             savedBooks: z.ZodNumber;
@@ -177,51 +177,51 @@ export declare const UserCatalogOutputSchema: z.ZodObject<{
         fullName: z.ZodString;
         location: z.ZodString;
     }, "strip", z.ZodTypeAny, {
+        email: string;
         id: string;
-        statistics: {
-            endDate: Date;
-            progressDelta: number;
-            readingTimeMs: number;
-        }[];
-        picture: string;
         createdAt: Date;
+        picture: string;
+        fullName: string;
+        location: string;
+        selectedGenres: {
+            name: string;
+            id: string;
+            icon: string;
+            emoji: string;
+        }[];
         _count: {
             savedBooks: number;
             finishedBooks: number;
             readingBooks: number;
         };
-        email: string;
-        fullName: string;
-        location: string;
-        selectedGenres: {
-            id: string;
-            name: string;
-            icon: string;
-            emoji: string;
+        statistics: {
+            endDate: Date;
+            readingTimeMs: number;
+            progressDelta: number;
         }[];
         socialId?: string | null | undefined;
     }, {
+        email: string;
         id: string;
-        statistics: {
-            endDate: Date;
-            progressDelta: number;
-            readingTimeMs: number;
-        }[];
-        picture: string;
         createdAt: Date;
+        picture: string;
+        fullName: string;
+        location: string;
+        selectedGenres: {
+            name: string;
+            id: string;
+            icon: string;
+            emoji: string;
+        }[];
         _count: {
             savedBooks: number;
             finishedBooks: number;
             readingBooks: number;
         };
-        email: string;
-        fullName: string;
-        location: string;
-        selectedGenres: {
-            id: string;
-            name: string;
-            icon: string;
-            emoji: string;
+        statistics: {
+            endDate: Date;
+            readingTimeMs: number;
+            progressDelta: number;
         }[];
         socialId?: string | null | undefined;
     }>, "many">;
@@ -230,27 +230,27 @@ export declare const UserCatalogOutputSchema: z.ZodObject<{
     totalPages: z.ZodNumber;
 }, "strip", z.ZodTypeAny, {
     data: {
+        email: string;
         id: string;
-        statistics: {
-            endDate: Date;
-            progressDelta: number;
-            readingTimeMs: number;
-        }[];
-        picture: string;
         createdAt: Date;
+        picture: string;
+        fullName: string;
+        location: string;
+        selectedGenres: {
+            name: string;
+            id: string;
+            icon: string;
+            emoji: string;
+        }[];
         _count: {
             savedBooks: number;
             finishedBooks: number;
             readingBooks: number;
         };
-        email: string;
-        fullName: string;
-        location: string;
-        selectedGenres: {
-            id: string;
-            name: string;
-            icon: string;
-            emoji: string;
+        statistics: {
+            endDate: Date;
+            readingTimeMs: number;
+            progressDelta: number;
         }[];
         socialId?: string | null | undefined;
     }[];
@@ -258,27 +258,27 @@ export declare const UserCatalogOutputSchema: z.ZodObject<{
     totalPages: number;
 }, {
     data: {
+        email: string;
         id: string;
-        statistics: {
-            endDate: Date;
-            progressDelta: number;
-            readingTimeMs: number;
-        }[];
-        picture: string;
         createdAt: Date;
+        picture: string;
+        fullName: string;
+        location: string;
+        selectedGenres: {
+            name: string;
+            id: string;
+            icon: string;
+            emoji: string;
+        }[];
         _count: {
             savedBooks: number;
             finishedBooks: number;
             readingBooks: number;
         };
-        email: string;
-        fullName: string;
-        location: string;
-        selectedGenres: {
-            id: string;
-            name: string;
-            icon: string;
-            emoji: string;
+        statistics: {
+            endDate: Date;
+            readingTimeMs: number;
+            progressDelta: number;
         }[];
         socialId?: string | null | undefined;
     }[];
@@ -295,11 +295,11 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
             id: z.ZodString;
             name: z.ZodString;
         }, "strip", z.ZodTypeAny, {
-            id: string;
             name: string;
+            id: string;
         }, {
-            id: string;
             name: string;
+            id: string;
         }>;
         rating: z.ZodNumber;
     } & {
@@ -307,40 +307,40 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
             progress: z.ZodNumber;
             scrollPosition: z.ZodNumber;
         }, "strip", z.ZodTypeAny, {
-            progress: number;
             scrollPosition: number;
+            progress: number;
         }, {
-            progress: number;
             scrollPosition: number;
+            progress: number;
         }>>;
     }, "strip", z.ZodTypeAny, {
         id: string;
-        slug: string;
-        readingHistory: {
-            progress: number;
-            scrollPosition: number;
-        } | null;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
+        readingHistory: {
+            scrollPosition: number;
+            progress: number;
+        } | null;
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }, {
         id: string;
-        slug: string;
-        readingHistory: {
-            progress: number;
-            scrollPosition: number;
-        } | null;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
+        readingHistory: {
+            scrollPosition: number;
+            progress: number;
+        } | null;
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }>, "many">;
     finishedBooks: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -351,33 +351,33 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
             id: z.ZodString;
             name: z.ZodString;
         }, "strip", z.ZodTypeAny, {
-            id: string;
             name: string;
+            id: string;
         }, {
-            id: string;
             name: string;
+            id: string;
         }>;
         rating: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
         id: string;
-        slug: string;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }, {
         id: string;
-        slug: string;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }>, "many">;
     savedBooks: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -388,112 +388,113 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
             id: z.ZodString;
             name: z.ZodString;
         }, "strip", z.ZodTypeAny, {
-            id: string;
             name: string;
+            id: string;
         }, {
-            id: string;
             name: string;
+            id: string;
         }>;
         rating: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
         id: string;
-        slug: string;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }, {
         id: string;
-        slug: string;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }>, "many">;
 }, "strip", z.ZodTypeAny, {
     savedBooks: {
         id: string;
-        slug: string;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }[];
     finishedBooks: {
         id: string;
-        slug: string;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }[];
     readingBooks: {
         id: string;
-        slug: string;
-        readingHistory: {
-            progress: number;
-            scrollPosition: number;
-        } | null;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
+        readingHistory: {
+            scrollPosition: number;
+            progress: number;
+        } | null;
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }[];
 }, {
     savedBooks: {
         id: string;
-        slug: string;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }[];
     finishedBooks: {
         id: string;
-        slug: string;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }[];
     readingBooks: {
         id: string;
-        slug: string;
-        readingHistory: {
-            progress: number;
-            scrollPosition: number;
-        } | null;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
+        readingHistory: {
+            scrollPosition: number;
+            progress: number;
+        } | null;
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }[];
 }>;
 export declare const HistorySchema: z.ZodObject<{
+    clientSessionId: z.ZodString;
     startDate: z.ZodDate;
     endDate: z.ZodDate;
     startProgress: z.ZodNumber;
@@ -503,23 +504,25 @@ export declare const HistorySchema: z.ZodObject<{
     scrollPosition: z.ZodNumber;
     bookId: z.ZodString;
 }, "strip", z.ZodTypeAny, {
+    bookId: string;
+    clientSessionId: string;
+    startDate: Date;
     endDate: Date;
-    progressDelta: number;
     readingTimeMs: number;
     scrollPosition: number;
-    startDate: Date;
     startProgress: number;
     endProgress: number;
-    bookId: string;
+    progressDelta: number;
 }, {
+    bookId: string;
+    clientSessionId: string;
+    startDate: Date;
     endDate: Date;
-    progressDelta: number;
     readingTimeMs: number;
     scrollPosition: number;
-    startDate: Date;
     startProgress: number;
     endProgress: number;
-    bookId: string;
+    progressDelta: number;
 }>;
 export declare const UserStatisticsSchema: z.ZodObject<{
     progressByCurrentWeek: z.ZodArray<z.ZodObject<{
@@ -528,15 +531,15 @@ export declare const UserStatisticsSchema: z.ZodObject<{
         readingTimeMs: z.ZodNumber;
         dayProgress: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
-        dayProgress: number;
-        readingTimeMs: number;
         day: string;
+        readingTimeMs: number;
         isCurrentDay: boolean;
+        dayProgress: number;
     }, {
-        dayProgress: number;
-        readingTimeMs: number;
         day: string;
+        readingTimeMs: number;
         isCurrentDay: boolean;
+        dayProgress: number;
     }>, "many">;
     pepTalk: z.ZodString;
     goalMinutes: z.ZodNumber;
@@ -544,20 +547,20 @@ export declare const UserStatisticsSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     goalMinutes: number;
     progressByCurrentWeek: {
-        dayProgress: number;
-        readingTimeMs: number;
         day: string;
+        readingTimeMs: number;
         isCurrentDay: boolean;
+        dayProgress: number;
     }[];
     pepTalk: string;
     userSteak: number;
 }, {
     goalMinutes: number;
     progressByCurrentWeek: {
-        dayProgress: number;
-        readingTimeMs: number;
         day: string;
+        readingTimeMs: number;
         isCurrentDay: boolean;
+        dayProgress: number;
     }[];
     pepTalk: string;
     userSteak: number;

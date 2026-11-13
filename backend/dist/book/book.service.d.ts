@@ -1,118 +1,83 @@
 import { StorageService } from '../storage/storage.service.js';
+import type { UploadedFile } from '../types/uploaded-file.js';
 import { PrismaService } from '../utils/services/prisma.service.js';
 import type { Book, CreateBookDto, UpdateBookDto } from './book.dto.js';
 export declare class BookService {
     private readonly prisma;
     private storageService;
     constructor(prisma: PrismaService, storageService: StorageService);
-    infoBySlug(slug: string): Promise<{
+    infoBySlug(slug: string, userId?: string | null): Promise<{
         fromSameAuthor: {
             id: string;
-            slug: string;
-            title: string;
             picture: string;
+            rating: number;
+            title: string;
+            slug: string;
             author: {
-                id: string;
                 description: string;
                 name: string;
-                picture: string;
+                id: string;
                 createdAt: Date;
                 updatedAt: Date;
+                picture: string;
             };
-            rating: number;
         }[];
-        id: string;
-        slug: string;
         description: string;
-        title: string;
+        id: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
         rating: number;
+        title: string;
+        slug: string;
         readingTime: number;
         chapters: number;
         isPublic: boolean;
         genres: {
-            id: string;
             name: string;
+            id: string;
             icon: string;
             emoji: string;
         }[];
+        author: {
+            name: string;
+            id: string;
+        };
     }>;
+    uploadEpub(userId: string, file: UploadedFile): Promise<{
+        title: string;
+        slug: string;
+    }>;
+    private normalizeTitle;
+    private uniqueSlug;
+    private createFallbackCoverBuffer;
     infoBySlugAdmin(id: string): Promise<{
         statistics: import("../utils/services/statisticReduce.service.js").StatisticReduceOutputType;
-        id: string;
-        slug: string;
         description: string;
-        title: string;
-        picture: string;
-        author: {
-            id: string;
-            description: string;
-            name: string;
-            picture: string;
-            createdAt: Date;
-            updatedAt: Date;
-        };
-        rating: number;
-        readingTime: number;
-        chapters: number;
-        isPublic: boolean;
-        genres: {
-            id: string;
-            name: string;
-            icon: string;
-            emoji: string;
-            createdAt: Date;
-            updatedAt: Date;
-        }[];
+        id: string;
         createdAt: Date;
         updatedAt: Date;
-        recommendable: boolean;
-        ebook: string;
-        finishedBy: {
-            password: string | null;
+        picture: string;
+        reactions: {
+            type: string;
+            description: string | null;
             id: string;
-            goalMinutes: number;
-            picture: string;
             createdAt: Date;
             updatedAt: Date;
-            email: string;
-            socialId: string | null;
-            fullName: string;
-            location: string;
-            authType: import("../generated/prisma/enums.js").AuthType;
-            role: import("../generated/prisma/enums.js").Role;
+            text: string;
+            xpath: string;
+            startOffset: number;
+            endOffset: number;
+            userId: string;
+            bookId: string;
         }[];
-        readingBy: {
-            password: string | null;
+        impressions: {
             id: string;
-            goalMinutes: number;
-            picture: string;
             createdAt: Date;
             updatedAt: Date;
-            email: string;
-            socialId: string | null;
-            fullName: string;
-            location: string;
-            authType: import("../generated/prisma/enums.js").AuthType;
-            role: import("../generated/prisma/enums.js").Role;
-        }[];
-        savedBy: {
-            password: string | null;
-            id: string;
-            goalMinutes: number;
-            picture: string;
-            createdAt: Date;
-            updatedAt: Date;
-            email: string;
-            socialId: string | null;
-            fullName: string;
-            location: string;
-            authType: import("../generated/prisma/enums.js").AuthType;
-            role: import("../generated/prisma/enums.js").Role;
+            userId: string;
+            bookId: string;
+            rating: number;
+            tags: string[];
+            comment: string | null;
         }[];
         _count: {
             mainGenre: number;
@@ -126,89 +91,148 @@ export declare class BookService {
             bookSeries: number;
             Collections: number;
             author: number;
+            owner: number;
         };
+        rating: number;
+        title: string;
+        slug: string;
+        recommendable: boolean;
+        ebook: string;
+        readingTime: number;
+        chapters: number;
         pagesCount: number;
+        isPublic: boolean;
         mainGenreId: string;
         keyPoints: string;
         authorId: string;
+        ownerId: string | null;
         bookSeriesId: string | null;
         mainGenre: {
-            id: string;
             name: string;
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
             icon: string;
             emoji: string;
-            createdAt: Date;
-            updatedAt: Date;
         };
-        reactions: {
-            type: string;
-            text: string;
+        genres: {
+            name: string;
             id: string;
-            description: string | null;
             createdAt: Date;
             updatedAt: Date;
-            bookId: string;
-            xpath: string;
-            startOffset: number;
-            endOffset: number;
-            userId: string;
+            icon: string;
+            emoji: string;
         }[];
-        impressions: {
+        finishedBy: {
+            email: string;
+            role: import("../generated/prisma/enums.js").Role;
+            socialId: string | null;
             id: string;
-            rating: number;
             createdAt: Date;
             updatedAt: Date;
-            bookId: string;
-            userId: string;
-            tags: string[];
-            comment: string | null;
+            goalMinutes: number;
+            password: string | null;
+            authType: import("../generated/prisma/enums.js").AuthType;
+            picture: string;
+            fullName: string;
+            location: string;
+        }[];
+        savedBy: {
+            email: string;
+            role: import("../generated/prisma/enums.js").Role;
+            socialId: string | null;
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            goalMinutes: number;
+            password: string | null;
+            authType: import("../generated/prisma/enums.js").AuthType;
+            picture: string;
+            fullName: string;
+            location: string;
+        }[];
+        readingBy: {
+            email: string;
+            role: import("../generated/prisma/enums.js").Role;
+            socialId: string | null;
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            goalMinutes: number;
+            password: string | null;
+            authType: import("../generated/prisma/enums.js").AuthType;
+            picture: string;
+            fullName: string;
+            location: string;
         }[];
         bookSeries: {
-            id: string;
             description: string;
-            title: string;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
+            title: string;
         } | null;
         Collections: {
-            id: string;
             description: string;
-            title: string;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
+            title: string;
             banner: string;
         }[];
+        author: {
+            description: string;
+            name: string;
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            picture: string;
+        };
+        owner: {
+            email: string;
+            role: import("../generated/prisma/enums.js").Role;
+            socialId: string | null;
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            goalMinutes: number;
+            password: string | null;
+            authType: import("../generated/prisma/enums.js").AuthType;
+            picture: string;
+            fullName: string;
+            location: string;
+        } | null;
     }>;
     catalog(searchTerm: string, page: number): Promise<{
         data: {
-            id: string;
-            slug: string;
             description: string;
-            title: string;
+            id: string;
             picture: string;
-            author: {
-                id: string;
-                description: string;
-                name: string;
-                picture: string;
-                createdAt: Date;
-                updatedAt: Date;
-            };
             rating: number;
+            title: string;
+            slug: string;
             readingTime: number;
             chapters: number;
             isPublic: boolean;
-            genres: {
-                id: string;
+            mainGenre: {
                 name: string;
+                id: string;
+                icon: string;
+                emoji: string;
+            };
+            genres: {
+                name: string;
+                id: string;
                 icon: string;
                 emoji: string;
             }[];
-            mainGenre: {
-                id: string;
+            author: {
+                description: string;
                 name: string;
-                icon: string;
-                emoji: string;
+                id: string;
+                createdAt: Date;
+                updatedAt: Date;
+                picture: string;
             };
         }[];
         canLoadMore: boolean;

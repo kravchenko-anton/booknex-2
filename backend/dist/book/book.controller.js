@@ -10,18 +10,24 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { CatalogOutput, CreateBookDto, FullBook, InfoBySlug, UpdateBookDto } from './book.dto.js';
-import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { CatalogOutput, CreateBookDto, FullBook, InfoBySlug, UpdateBookDto, UploadEpubOutput } from './book.dto.js';
+import { Body, Controller, Delete, Get, MaxFileSizeValidator, Param, ParseFilePipe, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Auth } from '../auth/decorators/auth.decorator.js';
+import { CurrentUser } from '../auth/decorators/user.decorator.js';
+import { OptionalJwtGuard } from '../utils/guards/optional-jwt.guard.js';
 import { BookService } from './book.service.js';
 let BookController = class BookController {
     bookService;
     constructor(bookService) {
         this.bookService = bookService;
     }
-    async infoBySlug(bookSlug) {
-        return this.bookService.infoBySlug(bookSlug);
+    async infoBySlug(bookSlug, userId) {
+        return this.bookService.infoBySlug(bookSlug, userId);
+    }
+    async uploadEpub(userId, file) {
+        return this.bookService.uploadEpub(userId, file);
     }
     async adminInfoById(id) {
         return this.bookService.infoBySlugAdmin(id);
@@ -40,13 +46,44 @@ let BookController = class BookController {
     }
 };
 __decorate([
+    UseGuards(OptionalJwtGuard),
     Get('/info/by-slug/:slug'),
     ApiOkResponse({ type: InfoBySlug }),
     __param(0, Param('slug')),
+    __param(1, CurrentUser('id')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], BookController.prototype, "infoBySlug", null);
+__decorate([
+    Auth(),
+    Post('/upload-epub'),
+    ApiOkResponse({ type: UploadEpubOutput }),
+    ApiConsumes('multipart/form-data'),
+    ApiBody({
+        schema: {
+            type: 'object',
+            properties: {
+                file: {
+                    type: 'string',
+                    format: 'binary'
+                }
+            }
+        }
+    }),
+    UseInterceptors(FileInterceptor('file')),
+    __param(0, CurrentUser('id')),
+    __param(1, UploadedFile(new ParseFilePipe({
+        validators: [
+            new MaxFileSizeValidator({
+                maxSize: 50_000_000
+            })
+        ]
+    }))),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], BookController.prototype, "uploadEpub", null);
 __decorate([
     Auth('admin'),
     Get('/admin-info/by-id/:id'),

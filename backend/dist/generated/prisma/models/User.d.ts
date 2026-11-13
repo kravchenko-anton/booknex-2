@@ -179,6 +179,7 @@ export type UserWhereInput = {
     savedBooks?: Prisma.BookListRelationFilter;
     finishedBooks?: Prisma.BookListRelationFilter;
     readingBooks?: Prisma.BookListRelationFilter;
+    ownedBooks?: Prisma.BookListRelationFilter;
     readingHistory?: Prisma.ReadingHistoryListRelationFilter;
 };
 export type UserOrderByWithRelationInput = {
@@ -200,6 +201,7 @@ export type UserOrderByWithRelationInput = {
     savedBooks?: Prisma.BookOrderByRelationAggregateInput;
     finishedBooks?: Prisma.BookOrderByRelationAggregateInput;
     readingBooks?: Prisma.BookOrderByRelationAggregateInput;
+    ownedBooks?: Prisma.BookOrderByRelationAggregateInput;
     readingHistory?: Prisma.ReadingHistoryOrderByRelationAggregateInput;
 };
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -224,6 +226,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
     savedBooks?: Prisma.BookListRelationFilter;
     finishedBooks?: Prisma.BookListRelationFilter;
     readingBooks?: Prisma.BookListRelationFilter;
+    ownedBooks?: Prisma.BookListRelationFilter;
     readingHistory?: Prisma.ReadingHistoryListRelationFilter;
 }, "id" | "email" | "socialId">;
 export type UserOrderByWithAggregationInput = {
@@ -281,6 +284,7 @@ export type UserCreateInput = {
     savedBooks?: Prisma.BookCreateNestedManyWithoutSavedByInput;
     finishedBooks?: Prisma.BookCreateNestedManyWithoutFinishedByInput;
     readingBooks?: Prisma.BookCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateInput = {
@@ -302,6 +306,7 @@ export type UserUncheckedCreateInput = {
     savedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutSavedByInput;
     finishedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutFinishedByInput;
     readingBooks?: Prisma.BookUncheckedCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserUpdateInput = {
@@ -323,6 +328,7 @@ export type UserUpdateInput = {
     savedBooks?: Prisma.BookUpdateManyWithoutSavedByNestedInput;
     finishedBooks?: Prisma.BookUpdateManyWithoutFinishedByNestedInput;
     readingBooks?: Prisma.BookUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateInput = {
@@ -344,6 +350,7 @@ export type UserUncheckedUpdateInput = {
     savedBooks?: Prisma.BookUncheckedUpdateManyWithoutSavedByNestedInput;
     finishedBooks?: Prisma.BookUncheckedUpdateManyWithoutFinishedByNestedInput;
     readingBooks?: Prisma.BookUncheckedUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserCreateManyInput = {
@@ -395,6 +402,10 @@ export type UserListRelationFilter = {
 };
 export type UserOrderByRelationAggregateInput = {
     _count?: Prisma.SortOrder;
+};
+export type UserNullableScalarRelationFilter = {
+    is?: Prisma.UserWhereInput | null;
+    isNot?: Prisma.UserWhereInput | null;
 };
 export type UserScalarRelationFilter = {
     is?: Prisma.UserWhereInput;
@@ -497,6 +508,11 @@ export type UserCreateNestedManyWithoutReadingBooksInput = {
     connectOrCreate?: Prisma.UserCreateOrConnectWithoutReadingBooksInput | Prisma.UserCreateOrConnectWithoutReadingBooksInput[];
     connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[];
 };
+export type UserCreateNestedOneWithoutOwnedBooksInput = {
+    create?: Prisma.XOR<Prisma.UserCreateWithoutOwnedBooksInput, Prisma.UserUncheckedCreateWithoutOwnedBooksInput>;
+    connectOrCreate?: Prisma.UserCreateOrConnectWithoutOwnedBooksInput;
+    connect?: Prisma.UserWhereUniqueInput;
+};
 export type UserUncheckedCreateNestedManyWithoutFinishedBooksInput = {
     create?: Prisma.XOR<Prisma.UserCreateWithoutFinishedBooksInput, Prisma.UserUncheckedCreateWithoutFinishedBooksInput> | Prisma.UserCreateWithoutFinishedBooksInput[] | Prisma.UserUncheckedCreateWithoutFinishedBooksInput[];
     connectOrCreate?: Prisma.UserCreateOrConnectWithoutFinishedBooksInput | Prisma.UserCreateOrConnectWithoutFinishedBooksInput[];
@@ -547,6 +563,15 @@ export type UserUpdateManyWithoutReadingBooksNestedInput = {
     update?: Prisma.UserUpdateWithWhereUniqueWithoutReadingBooksInput | Prisma.UserUpdateWithWhereUniqueWithoutReadingBooksInput[];
     updateMany?: Prisma.UserUpdateManyWithWhereWithoutReadingBooksInput | Prisma.UserUpdateManyWithWhereWithoutReadingBooksInput[];
     deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[];
+};
+export type UserUpdateOneWithoutOwnedBooksNestedInput = {
+    create?: Prisma.XOR<Prisma.UserCreateWithoutOwnedBooksInput, Prisma.UserUncheckedCreateWithoutOwnedBooksInput>;
+    connectOrCreate?: Prisma.UserCreateOrConnectWithoutOwnedBooksInput;
+    upsert?: Prisma.UserUpsertWithoutOwnedBooksInput;
+    disconnect?: Prisma.UserWhereInput | boolean;
+    delete?: Prisma.UserWhereInput | boolean;
+    connect?: Prisma.UserWhereUniqueInput;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOwnedBooksInput, Prisma.UserUpdateWithoutOwnedBooksInput>, Prisma.UserUncheckedUpdateWithoutOwnedBooksInput>;
 };
 export type UserUncheckedUpdateManyWithoutFinishedBooksNestedInput = {
     create?: Prisma.XOR<Prisma.UserCreateWithoutFinishedBooksInput, Prisma.UserUncheckedCreateWithoutFinishedBooksInput> | Prisma.UserCreateWithoutFinishedBooksInput[] | Prisma.UserUncheckedCreateWithoutFinishedBooksInput[];
@@ -644,6 +669,7 @@ export type UserCreateWithoutSelectedGenresInput = {
     savedBooks?: Prisma.BookCreateNestedManyWithoutSavedByInput;
     finishedBooks?: Prisma.BookCreateNestedManyWithoutFinishedByInput;
     readingBooks?: Prisma.BookCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutSelectedGenresInput = {
@@ -664,6 +690,7 @@ export type UserUncheckedCreateWithoutSelectedGenresInput = {
     savedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutSavedByInput;
     finishedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutFinishedByInput;
     readingBooks?: Prisma.BookUncheckedCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutSelectedGenresInput = {
@@ -718,6 +745,7 @@ export type UserCreateWithoutFinishedBooksInput = {
     impressions?: Prisma.ImpressionCreateNestedManyWithoutUserInput;
     savedBooks?: Prisma.BookCreateNestedManyWithoutSavedByInput;
     readingBooks?: Prisma.BookCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutFinishedBooksInput = {
@@ -738,6 +766,7 @@ export type UserUncheckedCreateWithoutFinishedBooksInput = {
     impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutUserInput;
     savedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutSavedByInput;
     readingBooks?: Prisma.BookUncheckedCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutFinishedBooksInput = {
@@ -762,6 +791,7 @@ export type UserCreateWithoutSavedBooksInput = {
     impressions?: Prisma.ImpressionCreateNestedManyWithoutUserInput;
     finishedBooks?: Prisma.BookCreateNestedManyWithoutFinishedByInput;
     readingBooks?: Prisma.BookCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutSavedBooksInput = {
@@ -782,6 +812,7 @@ export type UserUncheckedCreateWithoutSavedBooksInput = {
     impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutUserInput;
     finishedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutFinishedByInput;
     readingBooks?: Prisma.BookUncheckedCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutSavedBooksInput = {
@@ -806,6 +837,7 @@ export type UserCreateWithoutReadingBooksInput = {
     impressions?: Prisma.ImpressionCreateNestedManyWithoutUserInput;
     savedBooks?: Prisma.BookCreateNestedManyWithoutSavedByInput;
     finishedBooks?: Prisma.BookCreateNestedManyWithoutFinishedByInput;
+    ownedBooks?: Prisma.BookCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutReadingBooksInput = {
@@ -826,11 +858,58 @@ export type UserUncheckedCreateWithoutReadingBooksInput = {
     impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutUserInput;
     savedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutSavedByInput;
     finishedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutFinishedByInput;
+    ownedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutReadingBooksInput = {
     where: Prisma.UserWhereUniqueInput;
     create: Prisma.XOR<Prisma.UserCreateWithoutReadingBooksInput, Prisma.UserUncheckedCreateWithoutReadingBooksInput>;
+};
+export type UserCreateWithoutOwnedBooksInput = {
+    id?: string;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    email: string;
+    goalMinutes?: number;
+    socialId?: string | null;
+    password?: string | null;
+    authType?: $Enums.AuthType;
+    picture?: string;
+    fullName?: string;
+    location?: string;
+    role?: $Enums.Role;
+    selectedGenres?: Prisma.GenreCreateNestedManyWithoutUsersInput;
+    reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput;
+    impressions?: Prisma.ImpressionCreateNestedManyWithoutUserInput;
+    savedBooks?: Prisma.BookCreateNestedManyWithoutSavedByInput;
+    finishedBooks?: Prisma.BookCreateNestedManyWithoutFinishedByInput;
+    readingBooks?: Prisma.BookCreateNestedManyWithoutReadingByInput;
+    readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutUserInput;
+};
+export type UserUncheckedCreateWithoutOwnedBooksInput = {
+    id?: string;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    email: string;
+    goalMinutes?: number;
+    socialId?: string | null;
+    password?: string | null;
+    authType?: $Enums.AuthType;
+    picture?: string;
+    fullName?: string;
+    location?: string;
+    role?: $Enums.Role;
+    selectedGenres?: Prisma.GenreUncheckedCreateNestedManyWithoutUsersInput;
+    reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput;
+    impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutUserInput;
+    savedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutSavedByInput;
+    finishedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutFinishedByInput;
+    readingBooks?: Prisma.BookUncheckedCreateNestedManyWithoutReadingByInput;
+    readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutUserInput;
+};
+export type UserCreateOrConnectWithoutOwnedBooksInput = {
+    where: Prisma.UserWhereUniqueInput;
+    create: Prisma.XOR<Prisma.UserCreateWithoutOwnedBooksInput, Prisma.UserUncheckedCreateWithoutOwnedBooksInput>;
 };
 export type UserUpsertWithWhereUniqueWithoutFinishedBooksInput = {
     where: Prisma.UserWhereUniqueInput;
@@ -871,6 +950,57 @@ export type UserUpdateManyWithWhereWithoutReadingBooksInput = {
     where: Prisma.UserScalarWhereInput;
     data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutReadingBooksInput>;
 };
+export type UserUpsertWithoutOwnedBooksInput = {
+    update: Prisma.XOR<Prisma.UserUpdateWithoutOwnedBooksInput, Prisma.UserUncheckedUpdateWithoutOwnedBooksInput>;
+    create: Prisma.XOR<Prisma.UserCreateWithoutOwnedBooksInput, Prisma.UserUncheckedCreateWithoutOwnedBooksInput>;
+    where?: Prisma.UserWhereInput;
+};
+export type UserUpdateToOneWithWhereWithoutOwnedBooksInput = {
+    where?: Prisma.UserWhereInput;
+    data: Prisma.XOR<Prisma.UserUpdateWithoutOwnedBooksInput, Prisma.UserUncheckedUpdateWithoutOwnedBooksInput>;
+};
+export type UserUpdateWithoutOwnedBooksInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    email?: Prisma.StringFieldUpdateOperationsInput | string;
+    goalMinutes?: Prisma.IntFieldUpdateOperationsInput | number;
+    socialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    authType?: Prisma.EnumAuthTypeFieldUpdateOperationsInput | $Enums.AuthType;
+    picture?: Prisma.StringFieldUpdateOperationsInput | string;
+    fullName?: Prisma.StringFieldUpdateOperationsInput | string;
+    location?: Prisma.StringFieldUpdateOperationsInput | string;
+    role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
+    selectedGenres?: Prisma.GenreUpdateManyWithoutUsersNestedInput;
+    reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput;
+    impressions?: Prisma.ImpressionUpdateManyWithoutUserNestedInput;
+    savedBooks?: Prisma.BookUpdateManyWithoutSavedByNestedInput;
+    finishedBooks?: Prisma.BookUpdateManyWithoutFinishedByNestedInput;
+    readingBooks?: Prisma.BookUpdateManyWithoutReadingByNestedInput;
+    readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutUserNestedInput;
+};
+export type UserUncheckedUpdateWithoutOwnedBooksInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    email?: Prisma.StringFieldUpdateOperationsInput | string;
+    goalMinutes?: Prisma.IntFieldUpdateOperationsInput | number;
+    socialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    authType?: Prisma.EnumAuthTypeFieldUpdateOperationsInput | $Enums.AuthType;
+    picture?: Prisma.StringFieldUpdateOperationsInput | string;
+    fullName?: Prisma.StringFieldUpdateOperationsInput | string;
+    location?: Prisma.StringFieldUpdateOperationsInput | string;
+    role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
+    selectedGenres?: Prisma.GenreUncheckedUpdateManyWithoutUsersNestedInput;
+    reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput;
+    impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutUserNestedInput;
+    savedBooks?: Prisma.BookUncheckedUpdateManyWithoutSavedByNestedInput;
+    finishedBooks?: Prisma.BookUncheckedUpdateManyWithoutFinishedByNestedInput;
+    readingBooks?: Prisma.BookUncheckedUpdateManyWithoutReadingByNestedInput;
+    readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutUserNestedInput;
+};
 export type UserCreateWithoutReactionsInput = {
     id?: string;
     createdAt?: Date | string;
@@ -889,6 +1019,7 @@ export type UserCreateWithoutReactionsInput = {
     savedBooks?: Prisma.BookCreateNestedManyWithoutSavedByInput;
     finishedBooks?: Prisma.BookCreateNestedManyWithoutFinishedByInput;
     readingBooks?: Prisma.BookCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutReactionsInput = {
@@ -909,6 +1040,7 @@ export type UserUncheckedCreateWithoutReactionsInput = {
     savedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutSavedByInput;
     finishedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutFinishedByInput;
     readingBooks?: Prisma.BookUncheckedCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutReactionsInput = {
@@ -942,6 +1074,7 @@ export type UserUpdateWithoutReactionsInput = {
     savedBooks?: Prisma.BookUpdateManyWithoutSavedByNestedInput;
     finishedBooks?: Prisma.BookUpdateManyWithoutFinishedByNestedInput;
     readingBooks?: Prisma.BookUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutReactionsInput = {
@@ -962,6 +1095,7 @@ export type UserUncheckedUpdateWithoutReactionsInput = {
     savedBooks?: Prisma.BookUncheckedUpdateManyWithoutSavedByNestedInput;
     finishedBooks?: Prisma.BookUncheckedUpdateManyWithoutFinishedByNestedInput;
     readingBooks?: Prisma.BookUncheckedUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserCreateWithoutReadingHistoryInput = {
@@ -983,6 +1117,7 @@ export type UserCreateWithoutReadingHistoryInput = {
     savedBooks?: Prisma.BookCreateNestedManyWithoutSavedByInput;
     finishedBooks?: Prisma.BookCreateNestedManyWithoutFinishedByInput;
     readingBooks?: Prisma.BookCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookCreateNestedManyWithoutOwnerInput;
 };
 export type UserUncheckedCreateWithoutReadingHistoryInput = {
     id?: string;
@@ -1003,6 +1138,7 @@ export type UserUncheckedCreateWithoutReadingHistoryInput = {
     savedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutSavedByInput;
     finishedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutFinishedByInput;
     readingBooks?: Prisma.BookUncheckedCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput;
 };
 export type UserCreateOrConnectWithoutReadingHistoryInput = {
     where: Prisma.UserWhereUniqueInput;
@@ -1036,6 +1172,7 @@ export type UserUpdateWithoutReadingHistoryInput = {
     savedBooks?: Prisma.BookUpdateManyWithoutSavedByNestedInput;
     finishedBooks?: Prisma.BookUpdateManyWithoutFinishedByNestedInput;
     readingBooks?: Prisma.BookUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUpdateManyWithoutOwnerNestedInput;
 };
 export type UserUncheckedUpdateWithoutReadingHistoryInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1056,6 +1193,7 @@ export type UserUncheckedUpdateWithoutReadingHistoryInput = {
     savedBooks?: Prisma.BookUncheckedUpdateManyWithoutSavedByNestedInput;
     finishedBooks?: Prisma.BookUncheckedUpdateManyWithoutFinishedByNestedInput;
     readingBooks?: Prisma.BookUncheckedUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput;
 };
 export type UserCreateWithoutImpressionsInput = {
     id?: string;
@@ -1075,6 +1213,7 @@ export type UserCreateWithoutImpressionsInput = {
     savedBooks?: Prisma.BookCreateNestedManyWithoutSavedByInput;
     finishedBooks?: Prisma.BookCreateNestedManyWithoutFinishedByInput;
     readingBooks?: Prisma.BookCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutImpressionsInput = {
@@ -1095,6 +1234,7 @@ export type UserUncheckedCreateWithoutImpressionsInput = {
     savedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutSavedByInput;
     finishedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutFinishedByInput;
     readingBooks?: Prisma.BookUncheckedCreateNestedManyWithoutReadingByInput;
+    ownedBooks?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutImpressionsInput = {
@@ -1128,6 +1268,7 @@ export type UserUpdateWithoutImpressionsInput = {
     savedBooks?: Prisma.BookUpdateManyWithoutSavedByNestedInput;
     finishedBooks?: Prisma.BookUpdateManyWithoutFinishedByNestedInput;
     readingBooks?: Prisma.BookUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutImpressionsInput = {
@@ -1148,6 +1289,7 @@ export type UserUncheckedUpdateWithoutImpressionsInput = {
     savedBooks?: Prisma.BookUncheckedUpdateManyWithoutSavedByNestedInput;
     finishedBooks?: Prisma.BookUncheckedUpdateManyWithoutFinishedByNestedInput;
     readingBooks?: Prisma.BookUncheckedUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserUpdateWithoutSelectedGenresInput = {
@@ -1168,6 +1310,7 @@ export type UserUpdateWithoutSelectedGenresInput = {
     savedBooks?: Prisma.BookUpdateManyWithoutSavedByNestedInput;
     finishedBooks?: Prisma.BookUpdateManyWithoutFinishedByNestedInput;
     readingBooks?: Prisma.BookUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutSelectedGenresInput = {
@@ -1188,6 +1331,7 @@ export type UserUncheckedUpdateWithoutSelectedGenresInput = {
     savedBooks?: Prisma.BookUncheckedUpdateManyWithoutSavedByNestedInput;
     finishedBooks?: Prisma.BookUncheckedUpdateManyWithoutFinishedByNestedInput;
     readingBooks?: Prisma.BookUncheckedUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateManyWithoutSelectedGenresInput = {
@@ -1222,6 +1366,7 @@ export type UserUpdateWithoutFinishedBooksInput = {
     impressions?: Prisma.ImpressionUpdateManyWithoutUserNestedInput;
     savedBooks?: Prisma.BookUpdateManyWithoutSavedByNestedInput;
     readingBooks?: Prisma.BookUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutFinishedBooksInput = {
@@ -1242,6 +1387,7 @@ export type UserUncheckedUpdateWithoutFinishedBooksInput = {
     impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutUserNestedInput;
     savedBooks?: Prisma.BookUncheckedUpdateManyWithoutSavedByNestedInput;
     readingBooks?: Prisma.BookUncheckedUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateManyWithoutFinishedBooksInput = {
@@ -1276,6 +1422,7 @@ export type UserUpdateWithoutSavedBooksInput = {
     impressions?: Prisma.ImpressionUpdateManyWithoutUserNestedInput;
     finishedBooks?: Prisma.BookUpdateManyWithoutFinishedByNestedInput;
     readingBooks?: Prisma.BookUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutSavedBooksInput = {
@@ -1296,6 +1443,7 @@ export type UserUncheckedUpdateWithoutSavedBooksInput = {
     impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutUserNestedInput;
     finishedBooks?: Prisma.BookUncheckedUpdateManyWithoutFinishedByNestedInput;
     readingBooks?: Prisma.BookUncheckedUpdateManyWithoutReadingByNestedInput;
+    ownedBooks?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateManyWithoutSavedBooksInput = {
@@ -1330,6 +1478,7 @@ export type UserUpdateWithoutReadingBooksInput = {
     impressions?: Prisma.ImpressionUpdateManyWithoutUserNestedInput;
     savedBooks?: Prisma.BookUpdateManyWithoutSavedByNestedInput;
     finishedBooks?: Prisma.BookUpdateManyWithoutFinishedByNestedInput;
+    ownedBooks?: Prisma.BookUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutReadingBooksInput = {
@@ -1350,6 +1499,7 @@ export type UserUncheckedUpdateWithoutReadingBooksInput = {
     impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutUserNestedInput;
     savedBooks?: Prisma.BookUncheckedUpdateManyWithoutSavedByNestedInput;
     finishedBooks?: Prisma.BookUncheckedUpdateManyWithoutFinishedByNestedInput;
+    ownedBooks?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateManyWithoutReadingBooksInput = {
@@ -1373,6 +1523,7 @@ export type UserCountOutputType = {
     savedBooks: number;
     finishedBooks: number;
     readingBooks: number;
+    ownedBooks: number;
     readingHistory: number;
 };
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1382,6 +1533,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
     savedBooks?: boolean | UserCountOutputTypeCountSavedBooksArgs;
     finishedBooks?: boolean | UserCountOutputTypeCountFinishedBooksArgs;
     readingBooks?: boolean | UserCountOutputTypeCountReadingBooksArgs;
+    ownedBooks?: boolean | UserCountOutputTypeCountOwnedBooksArgs;
     readingHistory?: boolean | UserCountOutputTypeCountReadingHistoryArgs;
 };
 export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1403,6 +1555,9 @@ export type UserCountOutputTypeCountFinishedBooksArgs<ExtArgs extends runtime.Ty
     where?: Prisma.BookWhereInput;
 };
 export type UserCountOutputTypeCountReadingBooksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.BookWhereInput;
+};
+export type UserCountOutputTypeCountOwnedBooksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     where?: Prisma.BookWhereInput;
 };
 export type UserCountOutputTypeCountReadingHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1427,6 +1582,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
     savedBooks?: boolean | Prisma.User$savedBooksArgs<ExtArgs>;
     finishedBooks?: boolean | Prisma.User$finishedBooksArgs<ExtArgs>;
     readingBooks?: boolean | Prisma.User$readingBooksArgs<ExtArgs>;
+    ownedBooks?: boolean | Prisma.User$ownedBooksArgs<ExtArgs>;
     readingHistory?: boolean | Prisma.User$readingHistoryArgs<ExtArgs>;
     _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["user"]>;
@@ -1480,6 +1636,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     savedBooks?: boolean | Prisma.User$savedBooksArgs<ExtArgs>;
     finishedBooks?: boolean | Prisma.User$finishedBooksArgs<ExtArgs>;
     readingBooks?: boolean | Prisma.User$readingBooksArgs<ExtArgs>;
+    ownedBooks?: boolean | Prisma.User$ownedBooksArgs<ExtArgs>;
     readingHistory?: boolean | Prisma.User$readingHistoryArgs<ExtArgs>;
     _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>;
 };
@@ -1494,6 +1651,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
         savedBooks: Prisma.$BookPayload<ExtArgs>[];
         finishedBooks: Prisma.$BookPayload<ExtArgs>[];
         readingBooks: Prisma.$BookPayload<ExtArgs>[];
+        ownedBooks: Prisma.$BookPayload<ExtArgs>[];
         readingHistory: Prisma.$ReadingHistoryPayload<ExtArgs>[];
     };
     scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1567,6 +1725,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
     savedBooks<T extends Prisma.User$savedBooksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$savedBooksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     finishedBooks<T extends Prisma.User$finishedBooksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$finishedBooksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     readingBooks<T extends Prisma.User$readingBooksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$readingBooksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
+    ownedBooks<T extends Prisma.User$ownedBooksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ownedBooksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     readingHistory<T extends Prisma.User$readingHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$readingHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReadingHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): runtime.Types.Utils.JsPromise<TResult1 | TResult2>;
     catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): runtime.Types.Utils.JsPromise<T | TResult>;
@@ -1740,6 +1899,17 @@ export type User$finishedBooksArgs<ExtArgs extends runtime.Types.Extensions.Inte
     distinct?: Prisma.BookScalarFieldEnum | Prisma.BookScalarFieldEnum[];
 };
 export type User$readingBooksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.BookSelect<ExtArgs> | null;
+    omit?: Prisma.BookOmit<ExtArgs> | null;
+    include?: Prisma.BookInclude<ExtArgs> | null;
+    where?: Prisma.BookWhereInput;
+    orderBy?: Prisma.BookOrderByWithRelationInput | Prisma.BookOrderByWithRelationInput[];
+    cursor?: Prisma.BookWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.BookScalarFieldEnum | Prisma.BookScalarFieldEnum[];
+};
+export type User$ownedBooksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.BookSelect<ExtArgs> | null;
     omit?: Prisma.BookOmit<ExtArgs> | null;
     include?: Prisma.BookInclude<ExtArgs> | null;

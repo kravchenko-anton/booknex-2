@@ -48,6 +48,7 @@ export const UserLibraryOutputSchema = z.object({
     savedBooks: z.array(ShortBookSchema)
 });
 export const HistorySchema = z.object({
+    clientSessionId: z.string(),
     startDate: z.date(),
     endDate: z.date(),
     startProgress: z.number(),

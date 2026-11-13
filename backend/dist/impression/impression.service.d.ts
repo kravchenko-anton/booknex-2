@@ -5,11 +5,11 @@ export declare class ImpressionService {
     constructor(prisma: PrismaService);
     create(userId: string, slug: string, dto: ImpressionDto): Promise<{
         id: string;
-        rating: number;
         createdAt: Date;
         updatedAt: Date;
-        bookId: string;
         userId: string;
+        bookId: string;
+        rating: number;
         tags: string[];
         comment: string | null;
     }>;

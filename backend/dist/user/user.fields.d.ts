@@ -19,27 +19,21 @@ export declare const userLibraryFields: (userId: string) => {
                     take: number;
                 };
                 id?: boolean | undefined;
-                slug?: boolean | undefined;
-                title?: boolean | undefined;
                 picture?: boolean | undefined;
-                author?: boolean | Prisma.AuthorDefaultArgs<import("@prisma/client/runtime/client").DefaultArgs> | undefined;
                 rating?: boolean | undefined;
+                title?: boolean | undefined;
+                slug?: boolean | undefined;
+                author?: boolean | Prisma.AuthorDefaultArgs<import("@prisma/client/runtime/client").DefaultArgs> | undefined;
             };
-            where: {
-                isPublic: true;
-            };
+            where: Prisma.BookWhereInput;
         };
         finishedBooks: {
-            select: Pick<Prisma.BookSelect<import("@prisma/client/runtime/client").DefaultArgs>, "id" | "slug" | "title" | "picture" | "author" | "rating">;
-            where: {
-                isPublic: true;
-            };
+            select: Pick<Prisma.BookSelect<import("@prisma/client/runtime/client").DefaultArgs>, "id" | "picture" | "rating" | "title" | "slug" | "author">;
+            where: Prisma.BookWhereInput;
         };
         savedBooks: {
-            select: Pick<Prisma.BookSelect<import("@prisma/client/runtime/client").DefaultArgs>, "id" | "slug" | "title" | "picture" | "author" | "rating">;
-            where: {
-                isPublic: true;
-            };
+            select: Pick<Prisma.BookSelect<import("@prisma/client/runtime/client").DefaultArgs>, "id" | "picture" | "rating" | "title" | "slug" | "author">;
+            where: Prisma.BookWhereInput;
         };
     };
 };
@@ -67,7 +61,7 @@ export declare const userCatalogFields: ({ page, perPage, searchTerm }: {
         fullName: true;
         location: true;
         selectedGenres: {
-            select: Pick<Prisma.GenreSelect<import("@prisma/client/runtime/client").DefaultArgs>, "id" | "name" | "icon" | "emoji">;
+            select: Pick<Prisma.GenreSelect<import("@prisma/client/runtime/client").DefaultArgs>, "name" | "id" | "icon" | "emoji">;
         };
         readingHistory: {
             orderBy: {
@@ -93,8 +87,8 @@ export declare const userCatalogFields: ({ page, perPage, searchTerm }: {
                 readingBooks: true;
             };
         };
-        id?: boolean | undefined;
         email?: boolean | undefined;
+        id?: boolean | undefined;
     };
 };
 export declare const userFinishReadingBookFields: (slug: string) => {

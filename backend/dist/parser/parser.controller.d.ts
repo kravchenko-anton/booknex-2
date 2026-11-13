@@ -10,13 +10,13 @@ export declare class ParserController {
     parse(dto: ParserDto): Promise<void>;
     unfold(file: UploadedFileType): Promise<UnfoldOutput>;
     remove(slug: string): Promise<{
-        id: string;
         description: string;
-        title: string;
-        picture: string;
-        author: string;
-        rating: number;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
+        picture: string;
+        rating: number;
+        title: string;
+        author: string;
     }>;
 }

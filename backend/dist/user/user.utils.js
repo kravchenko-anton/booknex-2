@@ -7,13 +7,31 @@ export const days = [
     'Saturday',
     'Sunday'
 ];
-export const isThisWeek = (date) => {
-    const today = new Date();
-    const first = today.getDate() - today.getDay() + (today.getDay() === 0 ? -6 : 1);
-    const last = first + 6;
-    const firstDay = new Date(today.setDate(first)).setHours(0, 0, 0, 0);
-    const lastDay = new Date(today.setDate(last)).setHours(23, 59, 59, 999);
-    return date.getTime() >= firstDay && date.getTime() <= lastDay;
+export const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const dayJsIndex = (day) => day === 'Sun' ? 0 : daysOfWeek.indexOf(day) + 1;
+export const startOfLocalDay = (date) => {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    return d;
+};
+export const endOfLocalDay = (date) => {
+    const d = new Date(date);
+    d.setHours(23, 59, 59, 999);
+    return d;
+};
+export const getWeekBounds = (reference = new Date()) => {
+    const today = startOfLocalDay(reference);
+    const day = today.getDay();
+    const mondayOffset = day === 0 ? -6 : 1 - day;
+    const firstDay = new Date(today);
+    firstDay.setDate(today.getDate() + mondayOffset);
+    const lastDay = endOfLocalDay(new Date(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate() + 6));
+    return { firstDay, lastDay };
+};
+export const isThisWeek = (date, reference = new Date()) => {
+    const { firstDay, lastDay } = getWeekBounds(reference);
+    const time = date.getTime();
+    return time >= firstDay.getTime() && time <= lastDay.getTime();
 };
 export const pepTalks = [
     {

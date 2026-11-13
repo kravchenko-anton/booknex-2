@@ -9,18 +9,18 @@ export declare class JwtStrategy extends JwtStrategy_base {
     private readonly prisma;
     constructor(configService: ConfigService, prisma: PrismaService);
     validate({ id }: Pick<User, 'id'>): Promise<{
-        password: string | null;
+        email: string;
+        role: import("../../generated/prisma/enums.js").Role;
+        socialId: string | null;
         id: string;
-        goalMinutes: number;
-        picture: string;
         createdAt: Date;
         updatedAt: Date;
-        email: string;
-        socialId: string | null;
+        goalMinutes: number;
+        password: string | null;
+        authType: import("../../generated/prisma/enums.js").AuthType;
+        picture: string;
         fullName: string;
         location: string;
-        authType: import("../../generated/prisma/enums.js").AuthType;
-        role: import("../../generated/prisma/enums.js").Role;
     } | null>;
 }
 export {};

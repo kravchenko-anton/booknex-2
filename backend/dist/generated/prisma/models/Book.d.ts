@@ -38,6 +38,7 @@ export type BookMinAggregateOutputType = {
     mainGenreId: string | null;
     keyPoints: string | null;
     authorId: string | null;
+    ownerId: string | null;
     bookSeriesId: string | null;
 };
 export type BookMaxAggregateOutputType = {
@@ -58,6 +59,7 @@ export type BookMaxAggregateOutputType = {
     mainGenreId: string | null;
     keyPoints: string | null;
     authorId: string | null;
+    ownerId: string | null;
     bookSeriesId: string | null;
 };
 export type BookCountAggregateOutputType = {
@@ -78,6 +80,7 @@ export type BookCountAggregateOutputType = {
     mainGenreId: number;
     keyPoints: number;
     authorId: number;
+    ownerId: number;
     bookSeriesId: number;
     _all: number;
 };
@@ -111,6 +114,7 @@ export type BookMinAggregateInputType = {
     mainGenreId?: true;
     keyPoints?: true;
     authorId?: true;
+    ownerId?: true;
     bookSeriesId?: true;
 };
 export type BookMaxAggregateInputType = {
@@ -131,6 +135,7 @@ export type BookMaxAggregateInputType = {
     mainGenreId?: true;
     keyPoints?: true;
     authorId?: true;
+    ownerId?: true;
     bookSeriesId?: true;
 };
 export type BookCountAggregateInputType = {
@@ -151,6 +156,7 @@ export type BookCountAggregateInputType = {
     mainGenreId?: true;
     keyPoints?: true;
     authorId?: true;
+    ownerId?: true;
     bookSeriesId?: true;
     _all?: true;
 };
@@ -200,6 +206,7 @@ export type BookGroupByOutputType = {
     mainGenreId: string;
     keyPoints: string;
     authorId: string;
+    ownerId: string | null;
     bookSeriesId: string | null;
     _count: BookCountAggregateOutputType | null;
     _avg: BookAvgAggregateOutputType | null;
@@ -231,6 +238,7 @@ export type BookWhereInput = {
     mainGenreId?: Prisma.StringFilter<"Book"> | string;
     keyPoints?: Prisma.StringFilter<"Book"> | string;
     authorId?: Prisma.StringFilter<"Book"> | string;
+    ownerId?: Prisma.StringNullableFilter<"Book"> | string | null;
     bookSeriesId?: Prisma.StringNullableFilter<"Book"> | string | null;
     mainGenre?: Prisma.XOR<Prisma.GenreScalarRelationFilter, Prisma.GenreWhereInput>;
     genres?: Prisma.GenreListRelationFilter;
@@ -243,6 +251,7 @@ export type BookWhereInput = {
     bookSeries?: Prisma.XOR<Prisma.BookSeriesNullableScalarRelationFilter, Prisma.BookSeriesWhereInput> | null;
     Collections?: Prisma.CollectionListRelationFilter;
     author?: Prisma.XOR<Prisma.AuthorScalarRelationFilter, Prisma.AuthorWhereInput>;
+    owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null;
 };
 export type BookOrderByWithRelationInput = {
     id?: Prisma.SortOrder;
@@ -262,6 +271,7 @@ export type BookOrderByWithRelationInput = {
     mainGenreId?: Prisma.SortOrder;
     keyPoints?: Prisma.SortOrder;
     authorId?: Prisma.SortOrder;
+    ownerId?: Prisma.SortOrderInput | Prisma.SortOrder;
     bookSeriesId?: Prisma.SortOrderInput | Prisma.SortOrder;
     mainGenre?: Prisma.GenreOrderByWithRelationInput;
     genres?: Prisma.GenreOrderByRelationAggregateInput;
@@ -274,16 +284,17 @@ export type BookOrderByWithRelationInput = {
     bookSeries?: Prisma.BookSeriesOrderByWithRelationInput;
     Collections?: Prisma.CollectionOrderByRelationAggregateInput;
     author?: Prisma.AuthorOrderByWithRelationInput;
+    owner?: Prisma.UserOrderByWithRelationInput;
 };
 export type BookWhereUniqueInput = Prisma.AtLeast<{
     id?: string;
-    title?: string;
     slug?: string;
     AND?: Prisma.BookWhereInput | Prisma.BookWhereInput[];
     OR?: Prisma.BookWhereInput[];
     NOT?: Prisma.BookWhereInput | Prisma.BookWhereInput[];
     createdAt?: Prisma.DateTimeFilter<"Book"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"Book"> | Date | string;
+    title?: Prisma.StringFilter<"Book"> | string;
     description?: Prisma.StringFilter<"Book"> | string;
     recommendable?: Prisma.BoolFilter<"Book"> | boolean;
     picture?: Prisma.StringFilter<"Book"> | string;
@@ -296,6 +307,7 @@ export type BookWhereUniqueInput = Prisma.AtLeast<{
     mainGenreId?: Prisma.StringFilter<"Book"> | string;
     keyPoints?: Prisma.StringFilter<"Book"> | string;
     authorId?: Prisma.StringFilter<"Book"> | string;
+    ownerId?: Prisma.StringNullableFilter<"Book"> | string | null;
     bookSeriesId?: Prisma.StringNullableFilter<"Book"> | string | null;
     mainGenre?: Prisma.XOR<Prisma.GenreScalarRelationFilter, Prisma.GenreWhereInput>;
     genres?: Prisma.GenreListRelationFilter;
@@ -308,7 +320,8 @@ export type BookWhereUniqueInput = Prisma.AtLeast<{
     bookSeries?: Prisma.XOR<Prisma.BookSeriesNullableScalarRelationFilter, Prisma.BookSeriesWhereInput> | null;
     Collections?: Prisma.CollectionListRelationFilter;
     author?: Prisma.XOR<Prisma.AuthorScalarRelationFilter, Prisma.AuthorWhereInput>;
-}, "id" | "title" | "slug">;
+    owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null;
+}, "id" | "slug">;
 export type BookOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
@@ -327,6 +340,7 @@ export type BookOrderByWithAggregationInput = {
     mainGenreId?: Prisma.SortOrder;
     keyPoints?: Prisma.SortOrder;
     authorId?: Prisma.SortOrder;
+    ownerId?: Prisma.SortOrderInput | Prisma.SortOrder;
     bookSeriesId?: Prisma.SortOrderInput | Prisma.SortOrder;
     _count?: Prisma.BookCountOrderByAggregateInput;
     _avg?: Prisma.BookAvgOrderByAggregateInput;
@@ -355,6 +369,7 @@ export type BookScalarWhereWithAggregatesInput = {
     mainGenreId?: Prisma.StringWithAggregatesFilter<"Book"> | string;
     keyPoints?: Prisma.StringWithAggregatesFilter<"Book"> | string;
     authorId?: Prisma.StringWithAggregatesFilter<"Book"> | string;
+    ownerId?: Prisma.StringNullableWithAggregatesFilter<"Book"> | string | null;
     bookSeriesId?: Prisma.StringNullableWithAggregatesFilter<"Book"> | string | null;
 };
 export type BookCreateInput = {
@@ -384,6 +399,7 @@ export type BookCreateInput = {
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
+    owner?: Prisma.UserCreateNestedOneWithoutOwnedBooksInput;
 };
 export type BookUncheckedCreateInput = {
     id?: string;
@@ -403,6 +419,7 @@ export type BookUncheckedCreateInput = {
     mainGenreId: string;
     keyPoints: string;
     authorId: string;
+    ownerId?: string | null;
     bookSeriesId?: string | null;
     genres?: Prisma.GenreUncheckedCreateNestedManyWithoutBooksInput;
     finishedBy?: Prisma.UserUncheckedCreateNestedManyWithoutFinishedBooksInput;
@@ -440,6 +457,7 @@ export type BookUpdateInput = {
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
+    owner?: Prisma.UserUpdateOneWithoutOwnedBooksNestedInput;
 };
 export type BookUncheckedUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -459,6 +477,7 @@ export type BookUncheckedUpdateInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     genres?: Prisma.GenreUncheckedUpdateManyWithoutBooksNestedInput;
     finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
@@ -487,6 +506,7 @@ export type BookCreateManyInput = {
     mainGenreId: string;
     keyPoints: string;
     authorId: string;
+    ownerId?: string | null;
     bookSeriesId?: string | null;
 };
 export type BookUpdateManyMutationInput = {
@@ -524,6 +544,7 @@ export type BookUncheckedUpdateManyInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
 };
 export type BookListRelationFilter = {
@@ -552,6 +573,7 @@ export type BookCountOrderByAggregateInput = {
     mainGenreId?: Prisma.SortOrder;
     keyPoints?: Prisma.SortOrder;
     authorId?: Prisma.SortOrder;
+    ownerId?: Prisma.SortOrder;
     bookSeriesId?: Prisma.SortOrder;
 };
 export type BookAvgOrderByAggregateInput = {
@@ -578,6 +600,7 @@ export type BookMaxOrderByAggregateInput = {
     mainGenreId?: Prisma.SortOrder;
     keyPoints?: Prisma.SortOrder;
     authorId?: Prisma.SortOrder;
+    ownerId?: Prisma.SortOrder;
     bookSeriesId?: Prisma.SortOrder;
 };
 export type BookMinOrderByAggregateInput = {
@@ -598,6 +621,7 @@ export type BookMinOrderByAggregateInput = {
     mainGenreId?: Prisma.SortOrder;
     keyPoints?: Prisma.SortOrder;
     authorId?: Prisma.SortOrder;
+    ownerId?: Prisma.SortOrder;
     bookSeriesId?: Prisma.SortOrder;
 };
 export type BookSumOrderByAggregateInput = {
@@ -839,6 +863,12 @@ export type BookCreateNestedManyWithoutReadingByInput = {
     connectOrCreate?: Prisma.BookCreateOrConnectWithoutReadingByInput | Prisma.BookCreateOrConnectWithoutReadingByInput[];
     connect?: Prisma.BookWhereUniqueInput | Prisma.BookWhereUniqueInput[];
 };
+export type BookCreateNestedManyWithoutOwnerInput = {
+    create?: Prisma.XOR<Prisma.BookCreateWithoutOwnerInput, Prisma.BookUncheckedCreateWithoutOwnerInput> | Prisma.BookCreateWithoutOwnerInput[] | Prisma.BookUncheckedCreateWithoutOwnerInput[];
+    connectOrCreate?: Prisma.BookCreateOrConnectWithoutOwnerInput | Prisma.BookCreateOrConnectWithoutOwnerInput[];
+    createMany?: Prisma.BookCreateManyOwnerInputEnvelope;
+    connect?: Prisma.BookWhereUniqueInput | Prisma.BookWhereUniqueInput[];
+};
 export type BookUncheckedCreateNestedManyWithoutSavedByInput = {
     create?: Prisma.XOR<Prisma.BookCreateWithoutSavedByInput, Prisma.BookUncheckedCreateWithoutSavedByInput> | Prisma.BookCreateWithoutSavedByInput[] | Prisma.BookUncheckedCreateWithoutSavedByInput[];
     connectOrCreate?: Prisma.BookCreateOrConnectWithoutSavedByInput | Prisma.BookCreateOrConnectWithoutSavedByInput[];
@@ -852,6 +882,12 @@ export type BookUncheckedCreateNestedManyWithoutFinishedByInput = {
 export type BookUncheckedCreateNestedManyWithoutReadingByInput = {
     create?: Prisma.XOR<Prisma.BookCreateWithoutReadingByInput, Prisma.BookUncheckedCreateWithoutReadingByInput> | Prisma.BookCreateWithoutReadingByInput[] | Prisma.BookUncheckedCreateWithoutReadingByInput[];
     connectOrCreate?: Prisma.BookCreateOrConnectWithoutReadingByInput | Prisma.BookCreateOrConnectWithoutReadingByInput[];
+    connect?: Prisma.BookWhereUniqueInput | Prisma.BookWhereUniqueInput[];
+};
+export type BookUncheckedCreateNestedManyWithoutOwnerInput = {
+    create?: Prisma.XOR<Prisma.BookCreateWithoutOwnerInput, Prisma.BookUncheckedCreateWithoutOwnerInput> | Prisma.BookCreateWithoutOwnerInput[] | Prisma.BookUncheckedCreateWithoutOwnerInput[];
+    connectOrCreate?: Prisma.BookCreateOrConnectWithoutOwnerInput | Prisma.BookCreateOrConnectWithoutOwnerInput[];
+    createMany?: Prisma.BookCreateManyOwnerInputEnvelope;
     connect?: Prisma.BookWhereUniqueInput | Prisma.BookWhereUniqueInput[];
 };
 export type BookUpdateManyWithoutSavedByNestedInput = {
@@ -890,6 +926,19 @@ export type BookUpdateManyWithoutReadingByNestedInput = {
     updateMany?: Prisma.BookUpdateManyWithWhereWithoutReadingByInput | Prisma.BookUpdateManyWithWhereWithoutReadingByInput[];
     deleteMany?: Prisma.BookScalarWhereInput | Prisma.BookScalarWhereInput[];
 };
+export type BookUpdateManyWithoutOwnerNestedInput = {
+    create?: Prisma.XOR<Prisma.BookCreateWithoutOwnerInput, Prisma.BookUncheckedCreateWithoutOwnerInput> | Prisma.BookCreateWithoutOwnerInput[] | Prisma.BookUncheckedCreateWithoutOwnerInput[];
+    connectOrCreate?: Prisma.BookCreateOrConnectWithoutOwnerInput | Prisma.BookCreateOrConnectWithoutOwnerInput[];
+    upsert?: Prisma.BookUpsertWithWhereUniqueWithoutOwnerInput | Prisma.BookUpsertWithWhereUniqueWithoutOwnerInput[];
+    createMany?: Prisma.BookCreateManyOwnerInputEnvelope;
+    set?: Prisma.BookWhereUniqueInput | Prisma.BookWhereUniqueInput[];
+    disconnect?: Prisma.BookWhereUniqueInput | Prisma.BookWhereUniqueInput[];
+    delete?: Prisma.BookWhereUniqueInput | Prisma.BookWhereUniqueInput[];
+    connect?: Prisma.BookWhereUniqueInput | Prisma.BookWhereUniqueInput[];
+    update?: Prisma.BookUpdateWithWhereUniqueWithoutOwnerInput | Prisma.BookUpdateWithWhereUniqueWithoutOwnerInput[];
+    updateMany?: Prisma.BookUpdateManyWithWhereWithoutOwnerInput | Prisma.BookUpdateManyWithWhereWithoutOwnerInput[];
+    deleteMany?: Prisma.BookScalarWhereInput | Prisma.BookScalarWhereInput[];
+};
 export type BookUncheckedUpdateManyWithoutSavedByNestedInput = {
     create?: Prisma.XOR<Prisma.BookCreateWithoutSavedByInput, Prisma.BookUncheckedCreateWithoutSavedByInput> | Prisma.BookCreateWithoutSavedByInput[] | Prisma.BookUncheckedCreateWithoutSavedByInput[];
     connectOrCreate?: Prisma.BookCreateOrConnectWithoutSavedByInput | Prisma.BookCreateOrConnectWithoutSavedByInput[];
@@ -924,6 +973,19 @@ export type BookUncheckedUpdateManyWithoutReadingByNestedInput = {
     connect?: Prisma.BookWhereUniqueInput | Prisma.BookWhereUniqueInput[];
     update?: Prisma.BookUpdateWithWhereUniqueWithoutReadingByInput | Prisma.BookUpdateWithWhereUniqueWithoutReadingByInput[];
     updateMany?: Prisma.BookUpdateManyWithWhereWithoutReadingByInput | Prisma.BookUpdateManyWithWhereWithoutReadingByInput[];
+    deleteMany?: Prisma.BookScalarWhereInput | Prisma.BookScalarWhereInput[];
+};
+export type BookUncheckedUpdateManyWithoutOwnerNestedInput = {
+    create?: Prisma.XOR<Prisma.BookCreateWithoutOwnerInput, Prisma.BookUncheckedCreateWithoutOwnerInput> | Prisma.BookCreateWithoutOwnerInput[] | Prisma.BookUncheckedCreateWithoutOwnerInput[];
+    connectOrCreate?: Prisma.BookCreateOrConnectWithoutOwnerInput | Prisma.BookCreateOrConnectWithoutOwnerInput[];
+    upsert?: Prisma.BookUpsertWithWhereUniqueWithoutOwnerInput | Prisma.BookUpsertWithWhereUniqueWithoutOwnerInput[];
+    createMany?: Prisma.BookCreateManyOwnerInputEnvelope;
+    set?: Prisma.BookWhereUniqueInput | Prisma.BookWhereUniqueInput[];
+    disconnect?: Prisma.BookWhereUniqueInput | Prisma.BookWhereUniqueInput[];
+    delete?: Prisma.BookWhereUniqueInput | Prisma.BookWhereUniqueInput[];
+    connect?: Prisma.BookWhereUniqueInput | Prisma.BookWhereUniqueInput[];
+    update?: Prisma.BookUpdateWithWhereUniqueWithoutOwnerInput | Prisma.BookUpdateWithWhereUniqueWithoutOwnerInput[];
+    updateMany?: Prisma.BookUpdateManyWithWhereWithoutOwnerInput | Prisma.BookUpdateManyWithWhereWithoutOwnerInput[];
     deleteMany?: Prisma.BookScalarWhereInput | Prisma.BookScalarWhereInput[];
 };
 export type BookCreateNestedOneWithoutReadingHistoryInput = {
@@ -976,6 +1038,7 @@ export type BookCreateWithoutGenresInput = {
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
+    owner?: Prisma.UserCreateNestedOneWithoutOwnedBooksInput;
 };
 export type BookUncheckedCreateWithoutGenresInput = {
     id?: string;
@@ -995,6 +1058,7 @@ export type BookUncheckedCreateWithoutGenresInput = {
     mainGenreId: string;
     keyPoints: string;
     authorId: string;
+    ownerId?: string | null;
     bookSeriesId?: string | null;
     finishedBy?: Prisma.UserUncheckedCreateNestedManyWithoutFinishedBooksInput;
     savedBy?: Prisma.UserUncheckedCreateNestedManyWithoutSavedBooksInput;
@@ -1034,6 +1098,7 @@ export type BookCreateWithoutMainGenreInput = {
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
+    owner?: Prisma.UserCreateNestedOneWithoutOwnedBooksInput;
 };
 export type BookUncheckedCreateWithoutMainGenreInput = {
     id?: string;
@@ -1052,6 +1117,7 @@ export type BookUncheckedCreateWithoutMainGenreInput = {
     isPublic?: boolean;
     keyPoints: string;
     authorId: string;
+    ownerId?: string | null;
     bookSeriesId?: string | null;
     genres?: Prisma.GenreUncheckedCreateNestedManyWithoutBooksInput;
     finishedBy?: Prisma.UserUncheckedCreateNestedManyWithoutFinishedBooksInput;
@@ -1104,6 +1170,7 @@ export type BookScalarWhereInput = {
     mainGenreId?: Prisma.StringFilter<"Book"> | string;
     keyPoints?: Prisma.StringFilter<"Book"> | string;
     authorId?: Prisma.StringFilter<"Book"> | string;
+    ownerId?: Prisma.StringNullableFilter<"Book"> | string | null;
     bookSeriesId?: Prisma.StringNullableFilter<"Book"> | string | null;
 };
 export type BookUpsertWithWhereUniqueWithoutMainGenreInput = {
@@ -1145,6 +1212,7 @@ export type BookCreateWithoutAuthorInput = {
     impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
+    owner?: Prisma.UserCreateNestedOneWithoutOwnedBooksInput;
 };
 export type BookUncheckedCreateWithoutAuthorInput = {
     id?: string;
@@ -1163,6 +1231,7 @@ export type BookUncheckedCreateWithoutAuthorInput = {
     isPublic?: boolean;
     mainGenreId: string;
     keyPoints: string;
+    ownerId?: string | null;
     bookSeriesId?: string | null;
     genres?: Prisma.GenreUncheckedCreateNestedManyWithoutBooksInput;
     finishedBy?: Prisma.UserUncheckedCreateNestedManyWithoutFinishedBooksInput;
@@ -1220,6 +1289,7 @@ export type BookCreateWithoutBookSeriesInput = {
     impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
+    owner?: Prisma.UserCreateNestedOneWithoutOwnedBooksInput;
 };
 export type BookUncheckedCreateWithoutBookSeriesInput = {
     id?: string;
@@ -1239,6 +1309,7 @@ export type BookUncheckedCreateWithoutBookSeriesInput = {
     mainGenreId: string;
     keyPoints: string;
     authorId: string;
+    ownerId?: string | null;
     genres?: Prisma.GenreUncheckedCreateNestedManyWithoutBooksInput;
     finishedBy?: Prisma.UserUncheckedCreateNestedManyWithoutFinishedBooksInput;
     savedBy?: Prisma.UserUncheckedCreateNestedManyWithoutSavedBooksInput;
@@ -1295,6 +1366,7 @@ export type BookCreateWithoutCollectionsInput = {
     impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
+    owner?: Prisma.UserCreateNestedOneWithoutOwnedBooksInput;
 };
 export type BookUncheckedCreateWithoutCollectionsInput = {
     id?: string;
@@ -1314,6 +1386,7 @@ export type BookUncheckedCreateWithoutCollectionsInput = {
     mainGenreId: string;
     keyPoints: string;
     authorId: string;
+    ownerId?: string | null;
     bookSeriesId?: string | null;
     genres?: Prisma.GenreUncheckedCreateNestedManyWithoutBooksInput;
     finishedBy?: Prisma.UserUncheckedCreateNestedManyWithoutFinishedBooksInput;
@@ -1366,6 +1439,7 @@ export type BookCreateWithoutReactionsInput = {
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
+    owner?: Prisma.UserCreateNestedOneWithoutOwnedBooksInput;
 };
 export type BookUncheckedCreateWithoutReactionsInput = {
     id?: string;
@@ -1385,6 +1459,7 @@ export type BookUncheckedCreateWithoutReactionsInput = {
     mainGenreId: string;
     keyPoints: string;
     authorId: string;
+    ownerId?: string | null;
     bookSeriesId?: string | null;
     genres?: Prisma.GenreUncheckedCreateNestedManyWithoutBooksInput;
     finishedBy?: Prisma.UserUncheckedCreateNestedManyWithoutFinishedBooksInput;
@@ -1433,6 +1508,7 @@ export type BookUpdateWithoutReactionsInput = {
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
+    owner?: Prisma.UserUpdateOneWithoutOwnedBooksNestedInput;
 };
 export type BookUncheckedUpdateWithoutReactionsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1452,6 +1528,7 @@ export type BookUncheckedUpdateWithoutReactionsInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     genres?: Prisma.GenreUncheckedUpdateManyWithoutBooksNestedInput;
     finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
@@ -1487,6 +1564,7 @@ export type BookCreateWithoutSavedByInput = {
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
+    owner?: Prisma.UserCreateNestedOneWithoutOwnedBooksInput;
 };
 export type BookUncheckedCreateWithoutSavedByInput = {
     id?: string;
@@ -1506,6 +1584,7 @@ export type BookUncheckedCreateWithoutSavedByInput = {
     mainGenreId: string;
     keyPoints: string;
     authorId: string;
+    ownerId?: string | null;
     bookSeriesId?: string | null;
     genres?: Prisma.GenreUncheckedCreateNestedManyWithoutBooksInput;
     finishedBy?: Prisma.UserUncheckedCreateNestedManyWithoutFinishedBooksInput;
@@ -1545,6 +1624,7 @@ export type BookCreateWithoutFinishedByInput = {
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
+    owner?: Prisma.UserCreateNestedOneWithoutOwnedBooksInput;
 };
 export type BookUncheckedCreateWithoutFinishedByInput = {
     id?: string;
@@ -1564,6 +1644,7 @@ export type BookUncheckedCreateWithoutFinishedByInput = {
     mainGenreId: string;
     keyPoints: string;
     authorId: string;
+    ownerId?: string | null;
     bookSeriesId?: string | null;
     genres?: Prisma.GenreUncheckedCreateNestedManyWithoutBooksInput;
     savedBy?: Prisma.UserUncheckedCreateNestedManyWithoutSavedBooksInput;
@@ -1603,8 +1684,69 @@ export type BookCreateWithoutReadingByInput = {
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
+    owner?: Prisma.UserCreateNestedOneWithoutOwnedBooksInput;
 };
 export type BookUncheckedCreateWithoutReadingByInput = {
+    id?: string;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    title: string;
+    slug: string;
+    description: string;
+    recommendable?: boolean;
+    picture: string;
+    ebook: string;
+    readingTime?: number;
+    chapters?: number;
+    pagesCount?: number;
+    rating?: number;
+    isPublic?: boolean;
+    mainGenreId: string;
+    keyPoints: string;
+    authorId: string;
+    ownerId?: string | null;
+    bookSeriesId?: string | null;
+    genres?: Prisma.GenreUncheckedCreateNestedManyWithoutBooksInput;
+    finishedBy?: Prisma.UserUncheckedCreateNestedManyWithoutFinishedBooksInput;
+    savedBy?: Prisma.UserUncheckedCreateNestedManyWithoutSavedBooksInput;
+    readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutBookInput;
+    reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutBookInput;
+    Collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutBooksInput;
+};
+export type BookCreateOrConnectWithoutReadingByInput = {
+    where: Prisma.BookWhereUniqueInput;
+    create: Prisma.XOR<Prisma.BookCreateWithoutReadingByInput, Prisma.BookUncheckedCreateWithoutReadingByInput>;
+};
+export type BookCreateWithoutOwnerInput = {
+    id?: string;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    title: string;
+    slug: string;
+    description: string;
+    recommendable?: boolean;
+    picture: string;
+    ebook: string;
+    readingTime?: number;
+    chapters?: number;
+    pagesCount?: number;
+    rating?: number;
+    isPublic?: boolean;
+    keyPoints: string;
+    mainGenre: Prisma.GenreCreateNestedOneWithoutMainBooksInput;
+    genres?: Prisma.GenreCreateNestedManyWithoutBooksInput;
+    finishedBy?: Prisma.UserCreateNestedManyWithoutFinishedBooksInput;
+    savedBy?: Prisma.UserCreateNestedManyWithoutSavedBooksInput;
+    readingBy?: Prisma.UserCreateNestedManyWithoutReadingBooksInput;
+    readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutBookInput;
+    reactions?: Prisma.ReactionCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
+    bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
+    Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
+    author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
+};
+export type BookUncheckedCreateWithoutOwnerInput = {
     id?: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -1626,14 +1768,19 @@ export type BookUncheckedCreateWithoutReadingByInput = {
     genres?: Prisma.GenreUncheckedCreateNestedManyWithoutBooksInput;
     finishedBy?: Prisma.UserUncheckedCreateNestedManyWithoutFinishedBooksInput;
     savedBy?: Prisma.UserUncheckedCreateNestedManyWithoutSavedBooksInput;
+    readingBy?: Prisma.UserUncheckedCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutBookInput;
     impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutBookInput;
     Collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutBooksInput;
 };
-export type BookCreateOrConnectWithoutReadingByInput = {
+export type BookCreateOrConnectWithoutOwnerInput = {
     where: Prisma.BookWhereUniqueInput;
-    create: Prisma.XOR<Prisma.BookCreateWithoutReadingByInput, Prisma.BookUncheckedCreateWithoutReadingByInput>;
+    create: Prisma.XOR<Prisma.BookCreateWithoutOwnerInput, Prisma.BookUncheckedCreateWithoutOwnerInput>;
+};
+export type BookCreateManyOwnerInputEnvelope = {
+    data: Prisma.BookCreateManyOwnerInput | Prisma.BookCreateManyOwnerInput[];
+    skipDuplicates?: boolean;
 };
 export type BookUpsertWithWhereUniqueWithoutSavedByInput = {
     where: Prisma.BookWhereUniqueInput;
@@ -1674,6 +1821,19 @@ export type BookUpdateManyWithWhereWithoutReadingByInput = {
     where: Prisma.BookScalarWhereInput;
     data: Prisma.XOR<Prisma.BookUpdateManyMutationInput, Prisma.BookUncheckedUpdateManyWithoutReadingByInput>;
 };
+export type BookUpsertWithWhereUniqueWithoutOwnerInput = {
+    where: Prisma.BookWhereUniqueInput;
+    update: Prisma.XOR<Prisma.BookUpdateWithoutOwnerInput, Prisma.BookUncheckedUpdateWithoutOwnerInput>;
+    create: Prisma.XOR<Prisma.BookCreateWithoutOwnerInput, Prisma.BookUncheckedCreateWithoutOwnerInput>;
+};
+export type BookUpdateWithWhereUniqueWithoutOwnerInput = {
+    where: Prisma.BookWhereUniqueInput;
+    data: Prisma.XOR<Prisma.BookUpdateWithoutOwnerInput, Prisma.BookUncheckedUpdateWithoutOwnerInput>;
+};
+export type BookUpdateManyWithWhereWithoutOwnerInput = {
+    where: Prisma.BookScalarWhereInput;
+    data: Prisma.XOR<Prisma.BookUpdateManyMutationInput, Prisma.BookUncheckedUpdateManyWithoutOwnerInput>;
+};
 export type BookCreateWithoutReadingHistoryInput = {
     id?: string;
     createdAt?: Date | string;
@@ -1700,6 +1860,7 @@ export type BookCreateWithoutReadingHistoryInput = {
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
+    owner?: Prisma.UserCreateNestedOneWithoutOwnedBooksInput;
 };
 export type BookUncheckedCreateWithoutReadingHistoryInput = {
     id?: string;
@@ -1719,6 +1880,7 @@ export type BookUncheckedCreateWithoutReadingHistoryInput = {
     mainGenreId: string;
     keyPoints: string;
     authorId: string;
+    ownerId?: string | null;
     bookSeriesId?: string | null;
     genres?: Prisma.GenreUncheckedCreateNestedManyWithoutBooksInput;
     finishedBy?: Prisma.UserUncheckedCreateNestedManyWithoutFinishedBooksInput;
@@ -1767,6 +1929,7 @@ export type BookUpdateWithoutReadingHistoryInput = {
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
+    owner?: Prisma.UserUpdateOneWithoutOwnedBooksNestedInput;
 };
 export type BookUncheckedUpdateWithoutReadingHistoryInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1786,6 +1949,7 @@ export type BookUncheckedUpdateWithoutReadingHistoryInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     genres?: Prisma.GenreUncheckedUpdateManyWithoutBooksNestedInput;
     finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
@@ -1821,6 +1985,7 @@ export type BookCreateWithoutImpressionsInput = {
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
+    owner?: Prisma.UserCreateNestedOneWithoutOwnedBooksInput;
 };
 export type BookUncheckedCreateWithoutImpressionsInput = {
     id?: string;
@@ -1840,6 +2005,7 @@ export type BookUncheckedCreateWithoutImpressionsInput = {
     mainGenreId: string;
     keyPoints: string;
     authorId: string;
+    ownerId?: string | null;
     bookSeriesId?: string | null;
     genres?: Prisma.GenreUncheckedCreateNestedManyWithoutBooksInput;
     finishedBy?: Prisma.UserUncheckedCreateNestedManyWithoutFinishedBooksInput;
@@ -1888,6 +2054,7 @@ export type BookUpdateWithoutImpressionsInput = {
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
+    owner?: Prisma.UserUpdateOneWithoutOwnedBooksNestedInput;
 };
 export type BookUncheckedUpdateWithoutImpressionsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1907,6 +2074,7 @@ export type BookUncheckedUpdateWithoutImpressionsInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     genres?: Prisma.GenreUncheckedUpdateManyWithoutBooksNestedInput;
     finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
@@ -1933,6 +2101,7 @@ export type BookCreateManyMainGenreInput = {
     isPublic?: boolean;
     keyPoints: string;
     authorId: string;
+    ownerId?: string | null;
     bookSeriesId?: string | null;
 };
 export type BookUpdateWithoutGenresInput = {
@@ -1961,6 +2130,7 @@ export type BookUpdateWithoutGenresInput = {
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
+    owner?: Prisma.UserUpdateOneWithoutOwnedBooksNestedInput;
 };
 export type BookUncheckedUpdateWithoutGenresInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1980,6 +2150,7 @@ export type BookUncheckedUpdateWithoutGenresInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
     savedBy?: Prisma.UserUncheckedUpdateManyWithoutSavedBooksNestedInput;
@@ -2007,6 +2178,7 @@ export type BookUncheckedUpdateManyWithoutGenresInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
 };
 export type BookUpdateWithoutMainGenreInput = {
@@ -2035,6 +2207,7 @@ export type BookUpdateWithoutMainGenreInput = {
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
+    owner?: Prisma.UserUpdateOneWithoutOwnedBooksNestedInput;
 };
 export type BookUncheckedUpdateWithoutMainGenreInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -2053,6 +2226,7 @@ export type BookUncheckedUpdateWithoutMainGenreInput = {
     isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     genres?: Prisma.GenreUncheckedUpdateManyWithoutBooksNestedInput;
     finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
@@ -2080,6 +2254,7 @@ export type BookUncheckedUpdateManyWithoutMainGenreInput = {
     isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
 };
 export type BookCreateManyAuthorInput = {
@@ -2099,6 +2274,7 @@ export type BookCreateManyAuthorInput = {
     isPublic?: boolean;
     mainGenreId: string;
     keyPoints: string;
+    ownerId?: string | null;
     bookSeriesId?: string | null;
 };
 export type BookUpdateWithoutAuthorInput = {
@@ -2127,6 +2303,7 @@ export type BookUpdateWithoutAuthorInput = {
     impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
+    owner?: Prisma.UserUpdateOneWithoutOwnedBooksNestedInput;
 };
 export type BookUncheckedUpdateWithoutAuthorInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -2145,6 +2322,7 @@ export type BookUncheckedUpdateWithoutAuthorInput = {
     isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     genres?: Prisma.GenreUncheckedUpdateManyWithoutBooksNestedInput;
     finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
@@ -2172,6 +2350,7 @@ export type BookUncheckedUpdateManyWithoutAuthorInput = {
     isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
 };
 export type BookCreateManyBookSeriesInput = {
@@ -2192,6 +2371,7 @@ export type BookCreateManyBookSeriesInput = {
     mainGenreId: string;
     keyPoints: string;
     authorId: string;
+    ownerId?: string | null;
 };
 export type BookUpdateWithoutBookSeriesInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -2219,6 +2399,7 @@ export type BookUpdateWithoutBookSeriesInput = {
     impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
+    owner?: Prisma.UserUpdateOneWithoutOwnedBooksNestedInput;
 };
 export type BookUncheckedUpdateWithoutBookSeriesInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -2238,6 +2419,7 @@ export type BookUncheckedUpdateWithoutBookSeriesInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     genres?: Prisma.GenreUncheckedUpdateManyWithoutBooksNestedInput;
     finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
     savedBy?: Prisma.UserUncheckedUpdateManyWithoutSavedBooksNestedInput;
@@ -2265,6 +2447,7 @@ export type BookUncheckedUpdateManyWithoutBookSeriesInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
 };
 export type BookUpdateWithoutCollectionsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -2292,6 +2475,7 @@ export type BookUpdateWithoutCollectionsInput = {
     impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
+    owner?: Prisma.UserUpdateOneWithoutOwnedBooksNestedInput;
 };
 export type BookUncheckedUpdateWithoutCollectionsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -2311,6 +2495,7 @@ export type BookUncheckedUpdateWithoutCollectionsInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     genres?: Prisma.GenreUncheckedUpdateManyWithoutBooksNestedInput;
     finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
@@ -2338,7 +2523,28 @@ export type BookUncheckedUpdateManyWithoutCollectionsInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+};
+export type BookCreateManyOwnerInput = {
+    id?: string;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    title: string;
+    slug: string;
+    description: string;
+    recommendable?: boolean;
+    picture: string;
+    ebook: string;
+    readingTime?: number;
+    chapters?: number;
+    pagesCount?: number;
+    rating?: number;
+    isPublic?: boolean;
+    mainGenreId: string;
+    keyPoints: string;
+    authorId: string;
+    bookSeriesId?: string | null;
 };
 export type BookUpdateWithoutSavedByInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -2366,6 +2572,7 @@ export type BookUpdateWithoutSavedByInput = {
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
+    owner?: Prisma.UserUpdateOneWithoutOwnedBooksNestedInput;
 };
 export type BookUncheckedUpdateWithoutSavedByInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -2385,6 +2592,7 @@ export type BookUncheckedUpdateWithoutSavedByInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     genres?: Prisma.GenreUncheckedUpdateManyWithoutBooksNestedInput;
     finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
@@ -2412,6 +2620,7 @@ export type BookUncheckedUpdateManyWithoutSavedByInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
 };
 export type BookUpdateWithoutFinishedByInput = {
@@ -2440,6 +2649,7 @@ export type BookUpdateWithoutFinishedByInput = {
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
+    owner?: Prisma.UserUpdateOneWithoutOwnedBooksNestedInput;
 };
 export type BookUncheckedUpdateWithoutFinishedByInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -2459,6 +2669,7 @@ export type BookUncheckedUpdateWithoutFinishedByInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     genres?: Prisma.GenreUncheckedUpdateManyWithoutBooksNestedInput;
     savedBy?: Prisma.UserUncheckedUpdateManyWithoutSavedBooksNestedInput;
@@ -2486,6 +2697,7 @@ export type BookUncheckedUpdateManyWithoutFinishedByInput = {
     mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
     keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
     authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
 };
 export type BookUpdateWithoutReadingByInput = {
@@ -2514,8 +2726,86 @@ export type BookUpdateWithoutReadingByInput = {
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
+    owner?: Prisma.UserUpdateOneWithoutOwnedBooksNestedInput;
 };
 export type BookUncheckedUpdateWithoutReadingByInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    title?: Prisma.StringFieldUpdateOperationsInput | string;
+    slug?: Prisma.StringFieldUpdateOperationsInput | string;
+    description?: Prisma.StringFieldUpdateOperationsInput | string;
+    recommendable?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    picture?: Prisma.StringFieldUpdateOperationsInput | string;
+    ebook?: Prisma.StringFieldUpdateOperationsInput | string;
+    readingTime?: Prisma.IntFieldUpdateOperationsInput | number;
+    chapters?: Prisma.IntFieldUpdateOperationsInput | number;
+    pagesCount?: Prisma.IntFieldUpdateOperationsInput | number;
+    rating?: Prisma.FloatFieldUpdateOperationsInput | number;
+    isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
+    keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
+    authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    genres?: Prisma.GenreUncheckedUpdateManyWithoutBooksNestedInput;
+    finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
+    savedBy?: Prisma.UserUncheckedUpdateManyWithoutSavedBooksNestedInput;
+    readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutBookNestedInput;
+    reactions?: Prisma.ReactionUncheckedUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutBookNestedInput;
+    Collections?: Prisma.CollectionUncheckedUpdateManyWithoutBooksNestedInput;
+};
+export type BookUncheckedUpdateManyWithoutReadingByInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    title?: Prisma.StringFieldUpdateOperationsInput | string;
+    slug?: Prisma.StringFieldUpdateOperationsInput | string;
+    description?: Prisma.StringFieldUpdateOperationsInput | string;
+    recommendable?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    picture?: Prisma.StringFieldUpdateOperationsInput | string;
+    ebook?: Prisma.StringFieldUpdateOperationsInput | string;
+    readingTime?: Prisma.IntFieldUpdateOperationsInput | number;
+    chapters?: Prisma.IntFieldUpdateOperationsInput | number;
+    pagesCount?: Prisma.IntFieldUpdateOperationsInput | number;
+    rating?: Prisma.FloatFieldUpdateOperationsInput | number;
+    isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
+    keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
+    authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+};
+export type BookUpdateWithoutOwnerInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    title?: Prisma.StringFieldUpdateOperationsInput | string;
+    slug?: Prisma.StringFieldUpdateOperationsInput | string;
+    description?: Prisma.StringFieldUpdateOperationsInput | string;
+    recommendable?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    picture?: Prisma.StringFieldUpdateOperationsInput | string;
+    ebook?: Prisma.StringFieldUpdateOperationsInput | string;
+    readingTime?: Prisma.IntFieldUpdateOperationsInput | number;
+    chapters?: Prisma.IntFieldUpdateOperationsInput | number;
+    pagesCount?: Prisma.IntFieldUpdateOperationsInput | number;
+    rating?: Prisma.FloatFieldUpdateOperationsInput | number;
+    isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
+    mainGenre?: Prisma.GenreUpdateOneRequiredWithoutMainBooksNestedInput;
+    genres?: Prisma.GenreUpdateManyWithoutBooksNestedInput;
+    finishedBy?: Prisma.UserUpdateManyWithoutFinishedBooksNestedInput;
+    savedBy?: Prisma.UserUpdateManyWithoutSavedBooksNestedInput;
+    readingBy?: Prisma.UserUpdateManyWithoutReadingBooksNestedInput;
+    readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutBookNestedInput;
+    reactions?: Prisma.ReactionUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
+    bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
+    Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
+    author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
+};
+export type BookUncheckedUpdateWithoutOwnerInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -2537,12 +2827,13 @@ export type BookUncheckedUpdateWithoutReadingByInput = {
     genres?: Prisma.GenreUncheckedUpdateManyWithoutBooksNestedInput;
     finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
     savedBy?: Prisma.UserUncheckedUpdateManyWithoutSavedBooksNestedInput;
+    readingBy?: Prisma.UserUncheckedUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUncheckedUpdateManyWithoutBookNestedInput;
     impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutBookNestedInput;
     Collections?: Prisma.CollectionUncheckedUpdateManyWithoutBooksNestedInput;
 };
-export type BookUncheckedUpdateManyWithoutReadingByInput = {
+export type BookUncheckedUpdateManyWithoutOwnerInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -2627,6 +2918,7 @@ export type BookSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
     mainGenreId?: boolean;
     keyPoints?: boolean;
     authorId?: boolean;
+    ownerId?: boolean;
     bookSeriesId?: boolean;
     mainGenre?: boolean | Prisma.GenreDefaultArgs<ExtArgs>;
     genres?: boolean | Prisma.Book$genresArgs<ExtArgs>;
@@ -2639,6 +2931,7 @@ export type BookSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
     bookSeries?: boolean | Prisma.Book$bookSeriesArgs<ExtArgs>;
     Collections?: boolean | Prisma.Book$CollectionsArgs<ExtArgs>;
     author?: boolean | Prisma.AuthorDefaultArgs<ExtArgs>;
+    owner?: boolean | Prisma.Book$ownerArgs<ExtArgs>;
     _count?: boolean | Prisma.BookCountOutputTypeDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["book"]>;
 export type BookSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2659,10 +2952,12 @@ export type BookSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
     mainGenreId?: boolean;
     keyPoints?: boolean;
     authorId?: boolean;
+    ownerId?: boolean;
     bookSeriesId?: boolean;
     mainGenre?: boolean | Prisma.GenreDefaultArgs<ExtArgs>;
     bookSeries?: boolean | Prisma.Book$bookSeriesArgs<ExtArgs>;
     author?: boolean | Prisma.AuthorDefaultArgs<ExtArgs>;
+    owner?: boolean | Prisma.Book$ownerArgs<ExtArgs>;
 }, ExtArgs["result"]["book"]>;
 export type BookSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
@@ -2682,10 +2977,12 @@ export type BookSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
     mainGenreId?: boolean;
     keyPoints?: boolean;
     authorId?: boolean;
+    ownerId?: boolean;
     bookSeriesId?: boolean;
     mainGenre?: boolean | Prisma.GenreDefaultArgs<ExtArgs>;
     bookSeries?: boolean | Prisma.Book$bookSeriesArgs<ExtArgs>;
     author?: boolean | Prisma.AuthorDefaultArgs<ExtArgs>;
+    owner?: boolean | Prisma.Book$ownerArgs<ExtArgs>;
 }, ExtArgs["result"]["book"]>;
 export type BookSelectScalar = {
     id?: boolean;
@@ -2705,9 +3002,10 @@ export type BookSelectScalar = {
     mainGenreId?: boolean;
     keyPoints?: boolean;
     authorId?: boolean;
+    ownerId?: boolean;
     bookSeriesId?: boolean;
 };
-export type BookOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "title" | "slug" | "description" | "recommendable" | "picture" | "ebook" | "readingTime" | "chapters" | "pagesCount" | "rating" | "isPublic" | "mainGenreId" | "keyPoints" | "authorId" | "bookSeriesId", ExtArgs["result"]["book"]>;
+export type BookOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "title" | "slug" | "description" | "recommendable" | "picture" | "ebook" | "readingTime" | "chapters" | "pagesCount" | "rating" | "isPublic" | "mainGenreId" | "keyPoints" | "authorId" | "ownerId" | "bookSeriesId", ExtArgs["result"]["book"]>;
 export type BookInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     mainGenre?: boolean | Prisma.GenreDefaultArgs<ExtArgs>;
     genres?: boolean | Prisma.Book$genresArgs<ExtArgs>;
@@ -2720,17 +3018,20 @@ export type BookInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     bookSeries?: boolean | Prisma.Book$bookSeriesArgs<ExtArgs>;
     Collections?: boolean | Prisma.Book$CollectionsArgs<ExtArgs>;
     author?: boolean | Prisma.AuthorDefaultArgs<ExtArgs>;
+    owner?: boolean | Prisma.Book$ownerArgs<ExtArgs>;
     _count?: boolean | Prisma.BookCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type BookIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     mainGenre?: boolean | Prisma.GenreDefaultArgs<ExtArgs>;
     bookSeries?: boolean | Prisma.Book$bookSeriesArgs<ExtArgs>;
     author?: boolean | Prisma.AuthorDefaultArgs<ExtArgs>;
+    owner?: boolean | Prisma.Book$ownerArgs<ExtArgs>;
 };
 export type BookIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     mainGenre?: boolean | Prisma.GenreDefaultArgs<ExtArgs>;
     bookSeries?: boolean | Prisma.Book$bookSeriesArgs<ExtArgs>;
     author?: boolean | Prisma.AuthorDefaultArgs<ExtArgs>;
+    owner?: boolean | Prisma.Book$ownerArgs<ExtArgs>;
 };
 export type $BookPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     name: "Book";
@@ -2746,6 +3047,7 @@ export type $BookPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
         bookSeries: Prisma.$BookSeriesPayload<ExtArgs> | null;
         Collections: Prisma.$CollectionPayload<ExtArgs>[];
         author: Prisma.$AuthorPayload<ExtArgs>;
+        owner: Prisma.$UserPayload<ExtArgs> | null;
     };
     scalars: runtime.Types.Extensions.GetPayloadResult<{
         id: string;
@@ -2765,6 +3067,7 @@ export type $BookPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
         mainGenreId: string;
         keyPoints: string;
         authorId: string;
+        ownerId: string | null;
         bookSeriesId: string | null;
     }, ExtArgs["result"]["book"]>;
     composites: {};
@@ -2829,6 +3132,7 @@ export interface Prisma__BookClient<T, Null = never, ExtArgs extends runtime.Typ
     bookSeries<T extends Prisma.Book$bookSeriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Book$bookSeriesArgs<ExtArgs>>): Prisma.Prisma__BookSeriesClient<runtime.Types.Result.GetResult<Prisma.$BookSeriesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
     Collections<T extends Prisma.Book$CollectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Book$CollectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CollectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     author<T extends Prisma.AuthorDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthorDefaultArgs<ExtArgs>>): Prisma.Prisma__AuthorClient<runtime.Types.Result.GetResult<Prisma.$AuthorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
+    owner<T extends Prisma.Book$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Book$ownerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
     then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): runtime.Types.Utils.JsPromise<TResult1 | TResult2>;
     catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): runtime.Types.Utils.JsPromise<T | TResult>;
     finally(onfinally?: (() => void) | undefined | null): runtime.Types.Utils.JsPromise<T>;
@@ -2851,6 +3155,7 @@ export interface BookFieldRefs {
     readonly mainGenreId: Prisma.FieldRef<"Book", 'String'>;
     readonly keyPoints: Prisma.FieldRef<"Book", 'String'>;
     readonly authorId: Prisma.FieldRef<"Book", 'String'>;
+    readonly ownerId: Prisma.FieldRef<"Book", 'String'>;
     readonly bookSeriesId: Prisma.FieldRef<"Book", 'String'>;
 }
 export type BookFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3046,6 +3351,12 @@ export type Book$CollectionsArgs<ExtArgs extends runtime.Types.Extensions.Intern
     take?: number;
     skip?: number;
     distinct?: Prisma.CollectionScalarFieldEnum | Prisma.CollectionScalarFieldEnum[];
+};
+export type Book$ownerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.UserSelect<ExtArgs> | null;
+    omit?: Prisma.UserOmit<ExtArgs> | null;
+    include?: Prisma.UserInclude<ExtArgs> | null;
+    where?: Prisma.UserWhereInput;
 };
 export type BookDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.BookSelect<ExtArgs> | null;

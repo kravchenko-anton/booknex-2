@@ -10,6 +10,7 @@
     "build": "prisma generate && nest build",
     "sync:clients": "node scripts/sync-clients.mjs",
     "import:se": "node dist/cli/import-standardebooks.js",
+    "migrate:epub": "node dist/cli/migrate-json-to-epub.js",
     "clear:books": "node dist/cli/clear-books.js",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",

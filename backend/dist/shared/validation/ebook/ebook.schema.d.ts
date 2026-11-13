@@ -10,32 +10,33 @@ export declare const EBookBaseSchema: z.ZodObject<{
     title: string;
 }>;
 export declare const EbookOutputSchema: z.ZodObject<{
-    file: z.ZodString;
-    chapters: z.ZodArray<z.ZodObject<{
+    ebook: z.ZodString;
+    file: z.ZodDefault<z.ZodOptional<z.ZodString>>;
+    chapters: z.ZodDefault<z.ZodOptional<z.ZodArray<z.ZodObject<{
         title: z.ZodString;
         children: z.ZodArray<z.ZodObject<{
             name: z.ZodString;
             link: z.ZodString;
         }, "strip", z.ZodTypeAny, {
-            link: string;
             name: string;
+            link: string;
         }, {
-            link: string;
             name: string;
+            link: string;
         }>, "many">;
     }, "strip", z.ZodTypeAny, {
         title: string;
         children: {
-            link: string;
             name: string;
+            link: string;
         }[];
     }, {
         title: string;
         children: {
-            link: string;
             name: string;
+            link: string;
         }[];
-    }>, "many">;
+    }>, "many">>>;
 } & Pick<{
     id: z.ZodString;
     slug: z.ZodString;
@@ -45,35 +46,37 @@ export declare const EbookOutputSchema: z.ZodObject<{
         id: z.ZodString;
         name: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        id: string;
         name: string;
+        id: string;
     }, {
-        id: string;
         name: string;
+        id: string;
     }>;
     rating: z.ZodNumber;
-}, "title" | "picture">, "strip", z.ZodTypeAny, {
-    file: string;
-    title: string;
+}, "picture" | "title">, "strip", z.ZodTypeAny, {
     picture: string;
+    title: string;
+    ebook: string;
     chapters: {
         title: string;
         children: {
-            link: string;
             name: string;
+            link: string;
         }[];
     }[];
+    file: string;
 }, {
-    file: string;
-    title: string;
     picture: string;
-    chapters: {
+    title: string;
+    ebook: string;
+    chapters?: {
         title: string;
         children: {
-            link: string;
             name: string;
+            link: string;
         }[];
-    }[];
+    }[] | undefined;
+    file?: string | undefined;
 }>;
 export declare const StoredEBookSchema: z.ZodObject<{
     chapters: z.ZodArray<z.ZodObject<{
@@ -84,15 +87,15 @@ export declare const StoredEBookSchema: z.ZodObject<{
         name: z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>;
         text: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        text: string;
-        id: string;
         name: string;
+        id: string;
+        text: string;
         readingTime: number;
         romanNumber: string;
     }, {
-        text: string;
-        id: string;
         name: string;
+        id: string;
+        text: string;
         readingTime: number;
         romanNumber: string;
     }>, "many">;
@@ -103,9 +106,9 @@ export declare const StoredEBookSchema: z.ZodObject<{
     id: string;
     title: string;
     chapters: {
-        text: string;
-        id: string;
         name: string;
+        id: string;
+        text: string;
         readingTime: number;
         romanNumber: string;
     }[];
@@ -113,9 +116,9 @@ export declare const StoredEBookSchema: z.ZodObject<{
     id: string;
     title: string;
     chapters: {
-        text: string;
-        id: string;
         name: string;
+        id: string;
+        text: string;
         readingTime: number;
         romanNumber: string;
     }[];
@@ -126,13 +129,13 @@ export declare const EbookSchema: z.ZodObject<{
         name: z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>;
         text: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        text: string;
-        id: string;
         name: string;
+        id: string;
+        text: string;
     }, {
-        text: string;
-        id: string;
         name: string;
+        id: string;
+        text: string;
     }>, "many">;
 } & {
     id: z.ZodString;
@@ -141,17 +144,17 @@ export declare const EbookSchema: z.ZodObject<{
     id: string;
     title: string;
     chapters: {
-        text: string;
-        id: string;
         name: string;
+        id: string;
+        text: string;
     }[];
 }, {
     id: string;
     title: string;
     chapters: {
-        text: string;
-        id: string;
         name: string;
+        id: string;
+        text: string;
     }[];
 }>;
 export type EBookPayloadType = z.infer<typeof EbookSchema>;

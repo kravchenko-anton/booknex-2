@@ -75,6 +75,7 @@ export const BookScalarFieldEnum = {
     mainGenreId: 'mainGenreId',
     keyPoints: 'keyPoints',
     authorId: 'authorId',
+    ownerId: 'ownerId',
     bookSeriesId: 'bookSeriesId'
 };
 export const BookSeriesScalarFieldEnum = {
@@ -133,6 +134,7 @@ export const ReadingHistoryScalarFieldEnum = {
     id: 'id',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
+    clientSessionId: 'clientSessionId',
     startDate: 'startDate',
     endDate: 'endDate',
     readingTimeMs: 'readingTimeMs',

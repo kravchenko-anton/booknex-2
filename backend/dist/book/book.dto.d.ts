@@ -1,150 +1,140 @@
 declare const CreateBookDto_base: new () => {
-    slug: string;
     description: string;
-    title: string;
     picture: string;
     rating: number;
+    title: string;
+    slug: string;
+    ebook: string;
+    keyPoints: string;
+    authorId: string;
     genres: {
-        id: string;
         name: string;
+        id: string;
         icon: string;
         emoji: string;
     }[];
-    ebook: {
-        id: string;
-        title: string;
-        chapters: {
-            text: string;
-            id: string;
-            name: string;
-        }[];
-    }[];
-    keyPoints: string;
-    authorId: string;
+    readingTime?: number | undefined;
+    chapters?: number | undefined;
+    pagesCount?: number | undefined;
 };
 export declare class CreateBookDto extends CreateBookDto_base {
 }
 declare const ShortBook_base: new () => {
     id: string;
-    slug: string;
-    title: string;
     picture: string;
-    author: {
-        id: string;
-        name: string;
-    };
     rating: number;
+    title: string;
+    slug: string;
+    author: {
+        name: string;
+        id: string;
+    };
 };
 export declare class ShortBook extends ShortBook_base {
 }
 declare const UpdateBookDto_base: new () => {
     authorId: string;
     description?: string | undefined;
-    title?: string | undefined;
     picture?: string | undefined;
     rating?: number | undefined;
+    title?: string | undefined;
+    recommendable?: boolean | undefined;
+    ebook?: string | undefined;
+    readingTime?: number | undefined;
+    chapters?: number | undefined;
+    pagesCount?: number | undefined;
     isPublic?: boolean | undefined;
     genres?: {
-        id: string;
         name: string;
+        id: string;
         icon: string;
         emoji: string;
-    }[] | undefined;
-    recommendable?: boolean | undefined;
-    ebook?: {
-        id: string;
-        title: string;
-        chapters: {
-            text: string;
-            id: string;
-            name: string;
-        }[];
     }[] | undefined;
 };
 export declare class UpdateBookDto extends UpdateBookDto_base {
 }
 declare const Book_base: new () => {
-    id: string;
-    slug: string;
     description: string;
-    title: string;
+    id: string;
     picture: string;
-    author: {
-        id: string;
-        name: string;
-    };
     rating: number;
+    title: string;
+    slug: string;
     readingTime: number;
     chapters: number;
     isPublic: boolean;
     genres: {
-        id: string;
         name: string;
+        id: string;
         icon: string;
         emoji: string;
     }[];
+    author: {
+        name: string;
+        id: string;
+    };
 };
 export declare class Book extends Book_base {
 }
 declare const FullBook_base: new () => {
-    id: string;
-    slug: string;
-    statistics: {
-        endDate: Date;
-        progressDelta: number;
-        pagesRead: number;
-        readingTimeMs: number;
-    }[];
     description: string;
-    title: string;
+    id: string;
+    createdAt: Date;
+    updatedAt: Date;
     picture: string;
-    author: {
-        id: string;
-        name: string;
+    _count: {
+        finishedBy: number;
+        savedBy: number;
+        readingBy: number;
     };
     rating: number;
+    title: string;
+    slug: string;
+    recommendable: boolean;
+    ebook: string;
     readingTime: number;
     chapters: number;
     isPublic: boolean;
     genres: {
-        id: string;
         name: string;
+        id: string;
         icon: string;
         emoji: string;
     }[];
-    createdAt: Date;
-    updatedAt: Date;
-    recommendable: boolean;
-    ebook: string;
-    _count: {
-        finishedBy: number;
-        readingBy: number;
-        savedBy: number;
+    author: {
+        name: string;
+        id: string;
     };
+    statistics: {
+        endDate: Date;
+        readingTimeMs: number;
+        progressDelta: number;
+        pagesRead: number;
+    }[];
 };
 export declare class FullBook extends FullBook_base {
 }
 declare const CatalogOutput_base: new () => {
     data: {
-        id: string;
-        slug: string;
         description: string;
-        title: string;
+        id: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
         rating: number;
+        title: string;
+        slug: string;
         readingTime: number;
         chapters: number;
         isPublic: boolean;
         genres: {
-            id: string;
             name: string;
+            id: string;
             icon: string;
             emoji: string;
         }[];
+        author: {
+            name: string;
+            id: string;
+        };
     }[];
     canLoadMore: boolean;
     totalPages: number;
@@ -152,37 +142,43 @@ declare const CatalogOutput_base: new () => {
 export declare class CatalogOutput extends CatalogOutput_base {
 }
 declare const InfoBySlug_base: new () => {
-    id: string;
-    slug: string;
     description: string;
-    title: string;
+    id: string;
     picture: string;
-    author: {
-        id: string;
-        name: string;
-    };
     rating: number;
+    title: string;
+    slug: string;
     readingTime: number;
     chapters: number;
     isPublic: boolean;
     genres: {
-        id: string;
         name: string;
+        id: string;
         icon: string;
         emoji: string;
     }[];
+    author: {
+        name: string;
+        id: string;
+    };
     fromSameAuthor: {
         id: string;
-        slug: string;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            name: string;
-        };
         rating: number;
+        title: string;
+        slug: string;
+        author: {
+            name: string;
+            id: string;
+        };
     }[];
 };
 export declare class InfoBySlug extends InfoBySlug_base {
+}
+declare const UploadEpubOutput_base: new () => {
+    title: string;
+    slug: string;
+};
+export declare class UploadEpubOutput extends UploadEpubOutput_base {
 }
 export {};

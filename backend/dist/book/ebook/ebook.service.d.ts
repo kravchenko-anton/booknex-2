@@ -4,7 +4,7 @@ export declare class EbookService {
     private readonly prisma;
     constructor(prisma: PrismaService);
     storedEbook(slug: string): Promise<StoredEBook[]>;
-    ebookBySlug(slug: string): Promise<{
+    ebookBySlug(slug: string, userId?: string | null): Promise<{
         file: string;
         chapters: {
             title: string;
@@ -14,8 +14,8 @@ export declare class EbookService {
             }[];
         }[];
         id: string;
-        title: string;
         picture: string;
+        title: string;
         ebook: string;
     }>;
 }

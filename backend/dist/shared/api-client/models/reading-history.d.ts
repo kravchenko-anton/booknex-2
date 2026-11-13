@@ -1,4 +1,5 @@
 export interface ReadingHistory {
+    'clientSessionId': string;
     'startDate': string;
     'endDate': string;
     'startProgress': number;

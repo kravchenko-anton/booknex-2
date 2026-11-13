@@ -16,7 +16,7 @@ export declare const infoBySlug: {
     readingTime: true;
     rating: true;
     genres: {
-        select: Pick<Prisma.GenreSelect<import("@prisma/client/runtime/client").DefaultArgs>, "id" | "name" | "icon" | "emoji">;
+        select: Pick<Prisma.GenreSelect<import("@prisma/client/runtime/client").DefaultArgs>, "name" | "id" | "icon" | "emoji">;
     };
 };
 export declare const infoBySlugAdminFields: (bookId: string) => Prisma.BookSelect;
@@ -44,14 +44,14 @@ export declare const bookCatalogFields: ({ page, perPage, searchTerm }: {
         picture: true;
         id: true;
         genres: {
-            select: Pick<Prisma.GenreSelect<import("@prisma/client/runtime/client").DefaultArgs>, "id" | "name" | "icon" | "emoji">;
+            select: Pick<Prisma.GenreSelect<import("@prisma/client/runtime/client").DefaultArgs>, "name" | "id" | "icon" | "emoji">;
         };
         readingTime: true;
         rating: true;
         isPublic: true;
         description: true;
         mainGenre: {
-            select: Pick<Prisma.GenreSelect<import("@prisma/client/runtime/client").DefaultArgs>, "id" | "name" | "icon" | "emoji">;
+            select: Pick<Prisma.GenreSelect<import("@prisma/client/runtime/client").DefaultArgs>, "name" | "id" | "icon" | "emoji">;
         };
     };
     readonly orderBy: {

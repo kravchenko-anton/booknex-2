@@ -45,10 +45,11 @@ let UserService = class UserService {
         const bookIdMap = await resolveBookIds(this.prisma, dto.map(history => history.bookId));
         const rows = dto.flatMap(history => {
             const bookId = bookIdMap.get(history.bookId);
-            if (!bookId)
+            if (!bookId || !history.clientSessionId)
                 return [];
             return [
                 {
+                    clientSessionId: history.clientSessionId,
                     readingTimeMs: history.readingTimeMs,
                     endDate: dayjs(history.endDate).utc().toDate(),
                     progressDelta: history.progressDelta,
@@ -63,10 +64,18 @@ let UserService = class UserService {
         });
         if (rows.length === 0)
             return;
-        await this.prisma.readingHistory.createMany({
-            skipDuplicates: true,
-            data: rows
-        });
+        await this.prisma.$transaction(rows.map(row => this.prisma.readingHistory.upsert({
+            where: { clientSessionId: row.clientSessionId },
+            create: row,
+            update: {
+                readingTimeMs: row.readingTimeMs,
+                endDate: row.endDate,
+                endProgress: row.endProgress,
+                progressDelta: row.progressDelta,
+                scrollPosition: row.scrollPosition,
+                startProgress: row.startProgress
+            }
+        })));
     }
     async adjustGoal(userId, goal) {
         if (goal % 10 !== 0 || goal < 10 || goal > 180)
@@ -155,7 +164,7 @@ let UserService = class UserService {
         });
     }
     async startReading(userId, slug) {
-        await this.checkBookExist(slug);
+        await this.checkBookExist(slug, userId);
         const user = await this.getUserById(userId, {
             readingBooks: slugSelect,
             finishedBooks: slugSelect
@@ -169,7 +178,16 @@ let UserService = class UserService {
         });
     }
     async removeFromLibrary(userId, slug) {
-        await this.checkBookExist(slug);
+        const book = await this.checkBookExist(slug, userId);
+        if (book.ownerId === userId) {
+            await this.prisma.$transaction([
+                this.prisma.readingHistory.deleteMany({ where: { bookId: book.id } }),
+                this.prisma.reaction.deleteMany({ where: { bookId: book.id } }),
+                this.prisma.impression.deleteMany({ where: { bookId: book.id } }),
+                this.prisma.book.delete({ where: { id: book.id } })
+            ]);
+            return;
+        }
         const user = await this.getUserById(userId, {
             readingBooks: slugSelect,
             finishedBooks: slugSelect,
@@ -181,7 +199,7 @@ let UserService = class UserService {
         });
     }
     async finishReading(userId, slug) {
-        await this.checkBookExist(slug);
+        await this.checkBookExist(slug, userId);
         const user = await this.getUserById(userId, {
             readingBooks: slugSelect
         });
@@ -194,7 +212,7 @@ let UserService = class UserService {
         });
     }
     async toggleSave(userId, slug) {
-        await this.checkBookExist(slug);
+        await this.checkBookExist(slug, userId);
         const user = await this.prisma.user.findUnique({
             where: { id: userId },
             select: {
@@ -214,20 +232,24 @@ let UserService = class UserService {
         });
         return !isSavedExist;
     }
-    async checkBookExist(slug) {
-        const book = await this.prisma.book.findUnique({
-            where: { slug, isPublic: true },
+    async checkBookExist(slug, userId) {
+        const book = await this.prisma.book.findFirst({
+            where: {
+                slug,
+                OR: [{ isPublic: true }, { ownerId: userId }]
+            },
             select: {
                 id: true,
-                title: true
+                title: true,
+                ownerId: true
             }
         });
         if (!book)
             throw serverError(HttpStatus.BAD_REQUEST, globalErrors.somethingWrong);
-        return !!book;
+        return book;
     }
     async isSaved(userId, slug) {
-        await this.checkBookExist(slug);
+        await this.checkBookExist(slug, userId);
         const user = await this.prisma.user.findUnique({
             where: { id: userId },
             select: {

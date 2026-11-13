@@ -8,5 +8,6 @@ export interface CalculateUserStatisticsType {
         id: string;
     }[];
     goalMinutes: number;
+    now?: Date;
 }
-export declare const calculateUserStatistics: ({ userHistory, goalMinutes }: CalculateUserStatisticsType) => Omit<UserStatistics, "goalMinutes">;
+export declare const calculateUserStatistics: ({ userHistory, goalMinutes, now }: CalculateUserStatisticsType) => Omit<UserStatistics, "goalMinutes">;

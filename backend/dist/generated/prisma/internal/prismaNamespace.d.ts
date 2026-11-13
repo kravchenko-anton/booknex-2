@@ -993,6 +993,7 @@ export declare const BookScalarFieldEnum: {
     readonly mainGenreId: "mainGenreId";
     readonly keyPoints: "keyPoints";
     readonly authorId: "authorId";
+    readonly ownerId: "ownerId";
     readonly bookSeriesId: "bookSeriesId";
 };
 export type BookScalarFieldEnum = (typeof BookScalarFieldEnum)[keyof typeof BookScalarFieldEnum];
@@ -1057,6 +1058,7 @@ export declare const ReadingHistoryScalarFieldEnum: {
     readonly id: "id";
     readonly createdAt: "createdAt";
     readonly updatedAt: "updatedAt";
+    readonly clientSessionId: "clientSessionId";
     readonly startDate: "startDate";
     readonly endDate: "endDate";
     readonly readingTimeMs: "readingTimeMs";

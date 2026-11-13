@@ -6,35 +6,35 @@ export declare class ReactionService {
     constructor(prisma: PrismaService);
     create(userId: string, createReactionDto: CreateReaction): Promise<{
         type: string;
-        text: string;
-        id: string;
         description: string | null;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
-        bookId: string;
+        text: string;
         xpath: string;
         startOffset: number;
         endOffset: number;
         userId: string;
+        bookId: string;
     }>;
     update(userId: string, updateReactionDto: UpdateReaction): Promise<{
         type: string;
-        text: string;
-        id: string;
         description: string | null;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
-        bookId: string;
+        text: string;
         xpath: string;
         startOffset: number;
         endOffset: number;
         userId: string;
+        bookId: string;
     }>;
     reactionByBook(slugOrId: string, userId: string): Promise<{
         type: string;
-        text: string;
         id: string;
         createdAt: Date;
+        text: string;
         xpath: string;
         startOffset: number;
         endOffset: number;
@@ -48,15 +48,15 @@ export declare class ReactionService {
     } | null)[]>;
     remove(id: string, userId: string): Promise<{
         type: string;
-        text: string;
-        id: string;
         description: string | null;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
-        bookId: string;
+        text: string;
         xpath: string;
         startOffset: number;
         endOffset: number;
         userId: string;
+        bookId: string;
     }>;
 }

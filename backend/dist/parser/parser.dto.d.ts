@@ -1,54 +1,60 @@
 declare const BookTemplate_base: new () => {
-    id: string;
     description: string;
-    title: string;
+    id: string;
     picture: string;
-    author: string;
     rating: number;
+    title: string;
     genres: {
-        id: string;
         name: string;
+        id: string;
         icon: string;
         emoji: string;
     }[];
+    author: string;
 };
 export declare class BookTemplate extends BookTemplate_base {
 }
 declare const ParserDto_base: new () => {
-    url: string;
     page: number;
+    url: string;
 };
 export declare class ParserDto extends ParserDto_base {
 }
 declare const UnfoldOutput_base: new () => {
     chapters: {
-        text: string;
-        id: string;
         name: string;
+        id: string;
+        text: string;
     }[];
     images: {
-        data: string;
         id: string;
+        data: string;
         href: string;
         mimeType: string;
     }[];
+    metadata?: {
+        description?: string | undefined;
+        title?: string | undefined;
+        cover?: string | undefined;
+        creator?: string | undefined;
+    } | undefined;
 };
 export declare class UnfoldOutput extends UnfoldOutput_base {
 }
 declare const BookTemplateCatalogOutput_base: new () => {
     data: {
-        id: string;
         description: string;
-        title: string;
+        id: string;
         picture: string;
-        author: string;
         rating: number;
+        title: string;
         genres: {
-            id: string;
             name: string;
+            id: string;
             icon: string;
             emoji: string;
         }[];
+        author: string;
     }[];
     canLoadMore: boolean;
     totalPages: number;

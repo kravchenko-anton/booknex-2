@@ -9,52 +9,52 @@ export declare class CatalogService {
     constructor(prisma: PrismaService, recommendationService: RecommendationService, cacheManager: cacheManagerType.Cache);
     search(query: string): import("../generated/prisma/internal/prismaNamespace.js").PrismaPromise<{
         id: string;
-        slug: string;
-        title: string;
         picture: string;
+        rating: number;
+        title: string;
+        slug: string;
         author: {
-            id: string;
             description: string;
             name: string;
-            picture: string;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
+            picture: string;
         };
-        rating: number;
     }[]>;
     featured(userId: string): Promise<{
         picksOfWeek: ShortBook[];
         genres: {
-            id: string;
             name: string;
-            icon: string;
-            emoji: string;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
+            icon: string;
+            emoji: string;
         }[];
         bestSellingBooks: ShortBook[];
         newReleases: ShortBook[];
         booksBySelectedGenres: {
             genre: {
-                id: string;
                 name: string;
+                id: string;
                 icon: string;
                 emoji: string;
             };
             books: {
                 id: string;
-                slug: string;
-                title: string;
                 picture: string;
+                rating: number;
+                title: string;
+                slug: string;
                 author: {
-                    id: string;
                     description: string;
                     name: string;
-                    picture: string;
+                    id: string;
                     createdAt: Date;
                     updatedAt: Date;
+                    picture: string;
                 };
-                rating: number;
             }[];
         }[];
     }>;
