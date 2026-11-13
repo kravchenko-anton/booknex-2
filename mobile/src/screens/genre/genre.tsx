@@ -21,7 +21,7 @@ const Genre = () => {
 			</Header.Head>
 
 			{genre ? (
-				<ScrollLayout>
+				<ScrollLayout edges={['left', 'right']}>
 					<CatalogList
 						disabledScroll
 						data={genre.books}

@@ -1,6 +1,6 @@
+import { env } from '@/env-config'
 import { errorCatch } from '@/shared/helpers/catch-error'
-import api from '../../../api'
-
+import axios from 'axios'
 import * as SecureStore from 'expo-secure-store'
 
 export const getAccessToken = async () => {
@@ -26,23 +26,39 @@ export const deleteTokensStorage = async () => {
 	await SecureStore.deleteItemAsync('refreshToken')
 }
 
+// Use plain axios (not `@/api`) to avoid the require cycle:
+// api → interceptors → auth-helper → api
 export const getNewTokens = async () => {
 	const refreshToken = await getRefreshToken()
 	if (!refreshToken) throw new Error('No refresh token')
-	const { data: response } = await api.auth
-		.refreshToken({ refreshToken })
-		.catch((error: any) => {
-			if (errorCatch(error) === 'jwt expired') deleteTokensStorage()
-			if (errorCatch(error) === 'jwt malformed') deleteTokensStorage()
-			throw error
-		})
 
-	if (response.accessToken)
+	try {
+		const { data: response } = await axios.post<{
+			accessToken: string
+			refreshToken: string
+		}>(
+			`${env.SERVER_URL}/auth/refresh`,
+			{ refreshToken },
+			{ headers: { 'Content-Type': 'application/json' } }
+		)
+
+		if (!response?.accessToken) throw new Error('No access token')
+
 		await saveTokensStorage({
 			accessToken: response.accessToken,
 			refreshToken: response.refreshToken
 		})
-	if (!response.accessToken) throw new Error('No access token')
 
-	return response
+		return response
+	} catch (error) {
+		const message = errorCatch(error)
+		if (
+			message === 'jwt expired' ||
+			message === 'jwt malformed' ||
+			message === 'jwt must be provided'
+		) {
+			await deleteTokensStorage()
+		}
+		throw error
+	}
 }

@@ -81,8 +81,7 @@ const Welcome: FC = () => {
 			googleLogin({
 				socialId: result.data.idToken
 			})
-		} catch (error) {
-			console.error(error)
+		} catch {
 			errorToast('Something went wrong')
 		}
 	}

@@ -16,7 +16,7 @@ export const useAuthorize = () => {
 		if (user && authType === 'login')
 			//  Matter to prevent error with nested navigation
 			navigate('Featured')
-		if (user && authType === 'register') navigate('Welcome')
+		if (user && authType === 'register') navigate('UpdateRecommendation')
 	}, [user, authType])
 
 	return {

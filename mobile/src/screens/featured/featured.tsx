@@ -43,6 +43,7 @@ const Featured = () => {
 			</Header.Head>
 			{featured ? (
 				<ScrollLayout
+					edges={['left', 'right']}
 					refreshControl={
 						<RefreshControl
 							refreshing={false}
@@ -78,7 +79,10 @@ const Featured = () => {
 								svgUri={genre.icon}
 								title={genre.name}
 								onPress={() =>
-									navigate('Genre', { slug: genre.slug, name: genre.name })
+									navigate('Genre', {
+										slug: genre.id,
+										name: genre.name
+									})
 								}
 							/>
 						)}

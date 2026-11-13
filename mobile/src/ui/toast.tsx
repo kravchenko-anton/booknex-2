@@ -2,52 +2,42 @@ import { fontSettings } from '@/ui/title/settings'
 import { Color } from '@/shared/colors'
 import { OkHandEmoji, ThumbDownEmoji } from '@/shared/icons/react-native'
 import type { FC } from 'react'
-import RnToast, { BaseToast } from 'react-native-toast-message'
+import { Text, View } from 'react-native'
+import RnToast, { type ToastConfigParams } from 'react-native-toast-message'
 
-const options = () => ({
-	style: {
-		backgroundColor: Color.muted,
-		alignItems: 'center' as const,
-		borderRadius: 10,
-		height: 35,
-		width: 260,
-		borderColor: Color.bordered,
-
-		borderWidth: 1.5,
-		borderLeftWidth: 1.5,
-		shadowColor: Color.transparent
-	},
-	text1Style: {
-		color: Color.white,
-		marginLeft: -25,
-		width: 210,
-		fontSize: 14,
-		fontFamily: fontSettings.regular
-	}
-})
+const ToastCard = ({
+	text1,
+	icon: Icon
+}: {
+	text1?: string
+	icon: FC<{ width: number; height: number }>
+}) => (
+	<View className='bg-muted border-bordered h-9 w-64 flex-row items-center justify-center gap-2 rounded-[10px] border'>
+		<Icon width={20} height={20} />
+		<Text
+			numberOfLines={1}
+			style={{
+				color: Color.white,
+				fontSize: 14,
+				fontFamily: fontSettings.regular,
+				maxWidth: 210
+			}}>
+			{text1}
+		</Text>
+	</View>
+)
 
 const Toast: FC = () => (
 	<RnToast
 		config={{
-			success: properties => (
-				<BaseToast
-					text1NumberOfLines={1}
-					renderLeadingIcon={() => (
-						<OkHandEmoji className='ml-2 mr-2' width={20} height={20} />
-					)}
-					{...properties}
-					{...options()}
-				/>
+			success: ({ text1 }: ToastConfigParams<unknown>) => (
+				<ToastCard text1={text1} icon={OkHandEmoji} />
 			),
-			error: properties => (
-				<BaseToast
-					text1NumberOfLines={1}
-					renderLeadingIcon={() => (
-						<ThumbDownEmoji className='ml-2' width={20} height={20} />
-					)}
-					{...properties}
-					{...options()}
-				/>
+			error: ({ text1 }: ToastConfigParams<unknown>) => (
+				<ToastCard text1={text1} icon={ThumbDownEmoji} />
+			),
+			info: ({ text1 }: ToastConfigParams<unknown>) => (
+				<ToastCard text1={text1} icon={OkHandEmoji} />
 			)
 		}}
 	/>

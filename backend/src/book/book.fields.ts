@@ -5,6 +5,7 @@ import { slugify } from '../shared/helpers/slugify.js'
 
 export const infoBySlug = validator<Prisma.BookSelect>()({
 	title: true,
+	slug: true,
 	isPublic: true,
 	id: true,
 	chapters: true,

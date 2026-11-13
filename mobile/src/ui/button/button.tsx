@@ -20,7 +20,7 @@ const Button = ({
 	<AnimatedPress
 		disabled={disabled || isLoading}
 		className={cn(
-			'flex-row items-center justify-center rounded-lg',
+			'flex-row items-center justify-center gap-2 rounded-lg',
 			settings.padding[size],
 
 			settings.colors[variant],
@@ -41,7 +41,6 @@ const Button = ({
 
 		{!!Icon && !isLoading && (
 			<Icon
-				className='mr-2 mt-1'
 				color={InnerColor[variant]}
 				width={settings.iconSize[size]}
 				height={settings.iconSize[size]}

@@ -35,6 +35,7 @@ const Book: FC = () => {
 	const { navigate, goBack } = useTypedNavigation()
 
 	if (!book) return <Loader />
+	const slug = book.slug || params.slug
 	return (
 		<ScrollLayout>
 			<View className='z-50 items-center justify-between overflow-hidden rounded-b-none rounded-t-2xl px-2 pb-4 pt-2'>
@@ -84,8 +85,8 @@ const Book: FC = () => {
 			</View>
 
 			<View className='flex-row justify-between px-1 pt-4'>
-				<ReadingButton slug={book.slug} />
-				<SaveButton slug={book.slug} />
+				<ReadingButton slug={slug} />
+				<SaveButton slug={slug} />
 			</View>
 			<Title size='xl' weight='bold' className='mt-4 px-2'>
 				What is it about?
@@ -101,7 +102,7 @@ const Book: FC = () => {
 						svgUri={genre.icon}
 						title={genre.name}
 						onPress={() =>
-							navigate('Genre', { slug: genre.slug, name: genre.name })
+							navigate('Genre', { slug: genre.id, name: genre.name })
 						}
 					/>
 				)}
@@ -120,7 +121,7 @@ const Book: FC = () => {
 						image={{
 							uri: book.picture
 						}}
-						onPress={() => navigate('Book', { slug: book.slug })}
+						onPress={() => navigate('Book', { slug: book.slug || book.id })}
 					/>
 				)}
 			/>

@@ -28,12 +28,15 @@ const ReadingButton: FC<BookReadingButtonProperties> = ({ slug }) => {
 		})
 
 	const startReadingBook = async () => {
-		await startReading(slug)
-		await queryClient
-			.invalidateQueries({
+		try {
+			await startReading(slug)
+			await queryClient.invalidateQueries({
 				queryKey: QueryKeys.library
 			})
-			.then(() => navigate('Reader', { slug, initialScrollPosition: 0 }))
+			navigate('Reader', { slug, initialScrollPosition: 0 })
+		} catch {
+			// Error toast is already shown by the API interceptor.
+		}
 	}
 
 	return (

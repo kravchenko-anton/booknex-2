@@ -147,9 +147,10 @@ export class AuthService {
 	issueToken(userId: string) {
 		const data = { id: userId }
 		return {
+			// Keep access tokens usable; 10s "dev" expiry made every action 401
+			// when Railway also runs with NODE_ENV=development.
 			accessToken: this.jwt.sign(data, {
-				expiresIn:
-					this.configService.get('NODE_ENV') === 'development' ? '10s' : '15m'
+				expiresIn: '15m'
 			}),
 			refreshToken: this.jwt.sign(data, {
 				expiresIn: '10d'

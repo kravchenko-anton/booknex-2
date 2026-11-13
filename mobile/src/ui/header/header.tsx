@@ -9,22 +9,28 @@ import { appName } from '@/shared/utils'
 import { ArrowLeft } from '@/shared/icons/react-native'
 import type { FC, PropsWithChildren } from 'react'
 import { Pressable, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Title } from '../../ui'
 
 export const Head: FC<PropsWithChildren<ViewDefaultProperties>> = ({
 	children,
 	className,
+	style,
 	...properties
-}) => (
-	<View
-		className={cn(
-			'bg-background  border-bordered z-50 w-full flex-row items-center justify-between border-b-[1px]',
-			className
-		)}
-		{...properties}>
-		{children}
-	</View>
-)
+}) => {
+	const { top } = useSafeAreaInsets()
+	return (
+		<View
+			className={cn(
+				'bg-background border-bordered z-50 w-full flex-row items-center justify-between border-b-[1px]',
+				className
+			)}
+			style={[{ paddingTop: top }, style]}
+			{...properties}>
+			{children}
+		</View>
+	)
+}
 
 export const BackButton: FC<PressableDefaultProperties> = ({
 	className,

@@ -35,7 +35,7 @@ const ManageRecommendationMenu: FC<ManageRecommendationProperties> = ({
 						size='sm'
 						altEmoji={genre.emoji}
 						className='mr-2'
-						key={genre.slug}
+						key={genre.id}
 						svgUri={genre.icon}
 						title={genre.name}
 					/>

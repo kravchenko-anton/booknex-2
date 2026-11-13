@@ -12,54 +12,54 @@ export const instance = axios.create({
 		'Content-Type': 'application/json'
 	}
 })
+
 export const axiosRequestInstance = async (
 	config: InternalAxiosRequestConfig<any>
 ) => {
 	const accessToken = await getAccessToken()
-	console.log('config')
-	if (config.headers && accessToken)
+	if (config.headers && accessToken) {
 		config.headers.Authorization = `Bearer ${accessToken}`
-
+	}
 	return config
 }
+
 export const axiosResponseInstance = async (error: any) => {
 	const originalRequest = error.config
-	console.log('error in intercept or', error, originalRequest)
-	console.log(error.config._isRetry)
-	if (error.response.status === 403) await deleteTokensStorage()
-	if (
-		(error.response.status === 401 ||
-			errorCatch(error) === 'jwt expired' ||
-			errorCatch(error) === 'jwt malformed' ||
-			errorCatch(error) === 'jwt must be provided') &&
-		error.config &&
-		!error.config._isRetry
-	) {
-		originalRequest._isRetry = true
-		try {
-			await getNewTokens()
-			return await axios.request({
-				...originalRequest,
-				headers: {
-					...originalRequest.headers,
-					Authorization: `Bearer ${await getAccessToken()}`
-				}
-			})
-		} catch (error) {
-			if (
-				errorCatch(error) === 'jwt expired' ||
-				errorCatch(error) === 'jwt must be provided' ||
-				errorCatch(error) === 'jwt malformed'
-			) {
-				return deleteTokensStorage()
-			}
-			errorToast(error)
-			return Promise.reject(error)
-		}
+	if (!error.response) {
+		errorToast(error)
+		return Promise.reject(error)
 	}
 
-	errorToast(error)
-	throw error
+	const message = errorCatch(error)
+	const shouldRefresh =
+		(error.response.status === 401 ||
+			message === 'jwt expired' ||
+			message === 'jwt malformed' ||
+			message === 'jwt must be provided') &&
+		originalRequest &&
+		!originalRequest._isRetry
+
+	if (!shouldRefresh) {
+		errorToast(error)
+		return Promise.reject(error)
+	}
+
+	originalRequest._isRetry = true
+	try {
+		await getNewTokens()
+		const accessToken = await getAccessToken()
+		return await axios.request({
+			...originalRequest,
+			headers: {
+				...originalRequest.headers,
+				Authorization: accessToken ? `Bearer ${accessToken}` : undefined
+			}
+		})
+	} catch (refreshError) {
+		await deleteTokensStorage()
+		errorToast(refreshError)
+		return Promise.reject(refreshError)
+	}
 }
 
 instance.interceptors.request.use(axiosRequestInstance)

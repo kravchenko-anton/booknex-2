@@ -48,7 +48,11 @@ const SaveButton: FC<SaveButtonProperties> = ({ slug }) => {
 			size='md'
 			className='ml-3'
 			fill={!!isSaved}
-			onPress={() => toggleSave(slug)}
+			onPress={() => {
+				void toggleSave(slug).catch(() => {
+					// Error toast is already shown by the API interceptor.
+				})
+			}}
 		/>
 	)
 }

@@ -17,7 +17,7 @@ const Settings = () => {
 				<Header.BackWithTitle title='Settings' />
 			</Header.Head>
 
-			<View className='h-full'>
+			<View className='flex-1'>
 				<View className='pt-4'>
 					<List.Item
 						title='Contact support'

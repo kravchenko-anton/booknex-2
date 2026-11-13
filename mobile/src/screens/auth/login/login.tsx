@@ -34,7 +34,7 @@ const Login = () => {
 					Sign up
 				</Header.Button>
 			</Header.Head>
-			<ScrollLayout className='px-2 py-4'>
+			<ScrollLayout edges={['left', 'right']} className='px-2 py-4'>
 				<Field
 					icon={Mail}
 					control={control}

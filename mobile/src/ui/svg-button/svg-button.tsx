@@ -1,4 +1,4 @@
-import { storage } from '@/App'
+import { storage } from '@/utils/storage'
 import { AnimatedPress } from '@/ui'
 import { settings } from '@/ui/button/settings'
 import type { ButtonProperties } from '@/ui/button/types'

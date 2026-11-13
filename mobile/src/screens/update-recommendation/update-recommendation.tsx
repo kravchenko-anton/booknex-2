@@ -64,19 +64,19 @@ const UpdateRecommendation = () => {
 							altEmoji={genre.emoji}
 							title={genre.name}
 							svgUri={genre.icon}
-							key={genre.slug}
+							key={genre.id}
 							size='md'
 							className='mb-2.5 mr-2.5'
 							variant={
-								selectedGenres.includes(genre.slug) ? 'primary' : 'muted'
+								selectedGenres.includes(genre.id) ? 'primary' : 'muted'
 							}
 							onPress={() => {
-								selectedGenres.includes(genre.slug)
+								selectedGenres.includes(genre.id)
 									? setSelectedGenres(
-											selectedGenres.filter(g => g !== genre.slug)
+											selectedGenres.filter(g => g !== genre.id)
 										)
 									: selectedGenres.length < 3 &&
-										setSelectedGenres([...selectedGenres, genre.slug])
+										setSelectedGenres([...selectedGenres, genre.id])
 							}}
 						/>
 					))}

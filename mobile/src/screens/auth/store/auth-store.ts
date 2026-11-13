@@ -36,92 +36,88 @@ export const useAuthStore = create<AuthStoreStateType & AuthStoreActionsType>()(
 				set({
 					isLoading: 'mail-login'
 				})
-				api.auth
-					.mailLogin({ email, password })
-					.then(({ data: loginResponse }) => {
-						if (!loginResponse.accessToken)
-							throw new Error(globalErrors.somethingWrong)
-						saveTokensStorage({
-							accessToken: loginResponse.accessToken,
-							refreshToken: loginResponse.refreshToken
-						})
-						set({
-							isLoading: false,
-							user: loginResponse.user,
-							authType: 'login'
-						})
-						trackMetric('mail-login')
+				try {
+					const { data: loginResponse } = await api.auth.mailLogin({
+						email,
+						password
 					})
-					.catch(error => {
-						console.log(JSON.stringify(error))
-						errorToast(globalErrors.somethingWrong)
-						set({
-							isLoading: false,
-							user: null,
-							authType: null
-						})
+					if (!loginResponse.accessToken || !loginResponse.refreshToken)
+						throw new Error(globalErrors.somethingWrong)
+					await saveTokensStorage({
+						accessToken: loginResponse.accessToken,
+						refreshToken: loginResponse.refreshToken
 					})
+					set({
+						isLoading: false,
+						user: loginResponse.user,
+						authType: 'login'
+					})
+					trackMetric('mail-login')
+				} catch {
+					errorToast(globalErrors.somethingWrong)
+					set({
+						isLoading: false,
+						user: null,
+						authType: null
+					})
+				}
 			},
 			mailRegister: async ({ email, password }) => {
 				set({
 					isLoading: 'mail-register'
 				})
-				api.auth
-					.mailRegister({ email, password })
-					.then(({ data: registerResponse }) => {
-						if (!registerResponse.accessToken)
-							throw new Error(globalErrors.somethingWrong)
-						saveTokensStorage({
-							accessToken: registerResponse.accessToken,
-							refreshToken: registerResponse.refreshToken
-						})
-						set({
-							isLoading: false,
-							user: registerResponse.user,
-							authType: 'register'
-						})
-						trackMetric('mail-register')
+				try {
+					const { data: registerResponse } = await api.auth.mailRegister({
+						email,
+						password
 					})
-					.catch(error => {
-						console.error(JSON.stringify(error))
-						errorToast(globalErrors.somethingWrong)
-						set({
-							isLoading: false,
-							user: null,
-							authType: null
-						})
+					if (!registerResponse.accessToken || !registerResponse.refreshToken)
+						throw new Error(globalErrors.somethingWrong)
+					await saveTokensStorage({
+						accessToken: registerResponse.accessToken,
+						refreshToken: registerResponse.refreshToken
 					})
+					set({
+						isLoading: false,
+						user: registerResponse.user,
+						authType: 'register'
+					})
+					trackMetric('mail-register')
+				} catch {
+					errorToast(globalErrors.somethingWrong)
+					set({
+						isLoading: false,
+						user: null,
+						authType: null
+					})
+				}
 			},
 			googleLogin: async socialId => {
 				set({
 					isLoading: 'google'
 				})
-				api.auth
-					.googleSign(socialId)
-					.then(({ data: loginResponse }) => {
-						if (!loginResponse.accessToken)
-							throw new Error(globalErrors.somethingWrong)
-						saveTokensStorage({
-							accessToken: loginResponse.accessToken,
-							refreshToken: loginResponse.refreshToken
-						})
-						set({
-							isLoading: false,
-							user: loginResponse.user,
-							authType: loginResponse.type as 'register' | 'login'
-						})
-						trackMetric('google-login')
+				try {
+					const { data: loginResponse } = await api.auth.googleSign(socialId)
+					if (!loginResponse.accessToken || !loginResponse.refreshToken)
+						throw new Error(globalErrors.somethingWrong)
+					await saveTokensStorage({
+						accessToken: loginResponse.accessToken,
+						refreshToken: loginResponse.refreshToken
 					})
-					.catch(error => {
-						console.error(JSON.stringify(error))
-
-						errorToast(globalErrors.somethingWrong)
-						set({
-							isLoading: false,
-							user: null,
-							authType: null
-						})
+					set({
+						isLoading: false,
+						user: loginResponse.user,
+						authType: loginResponse.type as 'register' | 'login'
 					})
+					trackMetric('google-login')
+				} catch {
+					errorToast(globalErrors.somethingWrong)
+					set({
+						isLoading: false,
+						user: null,
+						authType: null
+					})
+				}
 			},
 			logout: () => {
 				set({

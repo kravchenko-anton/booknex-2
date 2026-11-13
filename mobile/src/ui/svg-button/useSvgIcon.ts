@@ -1,4 +1,4 @@
-import { storage } from '@/App'
+import { storage } from '@/utils/storage'
 import { getFileUrl } from '@/shared/api-config'
 import { useLayoutEffect, useState } from 'react'
 

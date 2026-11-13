@@ -1,4 +1,4 @@
-import { storage } from '@/App'
+import { storage } from '@/utils/storage'
 import type { StateStorage } from 'zustand/middleware/persist'
 
 export const zustandStorage: StateStorage = {

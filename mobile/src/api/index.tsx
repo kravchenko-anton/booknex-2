@@ -11,6 +11,7 @@ import {
 	UserApi
 } from '@/shared/api-client'
 import { env } from '@/env-config'
+import axios from 'axios'
 import { instance } from './interceptors'
 
 const mobileInstance: any = instance
@@ -19,7 +20,11 @@ const baseParameters = {
 	basePath: serverUrl,
 	isJsonMime: () => true
 }
-const auth = new AuthApi(baseParameters, serverUrl, undefined)
+// Auth uses a bare axios client (no interceptors) so login/refresh never recurse.
+const authAxios = axios.create({
+	headers: { 'Content-Type': 'application/json' }
+})
+const auth = new AuthApi(baseParameters, serverUrl, authAxios)
 
 const book = new BookApi(baseParameters, serverUrl, mobileInstance)
 

@@ -46,12 +46,12 @@ const Navigation: FC = () => {
 	const latestHistory = historyByLatestSorting(initialHistory).find(
 		h => h.startFromReadingScreen
 	)
-	const { user, logout } = useAuthStore(
+	const { user } = useAuthStore(
 		useShallow(state => ({
-			user: state.user,
-			logout: state.logout
+			user: state.user
 		}))
 	)
+	const [hydrated, setHydrated] = useState(useAuthStore.persist.hasHydrated())
 	const { mutateAsync: syncHistory } = useMutation({
 		mutationKey: MutationKeys.user.syncHistory,
 		mutationFn: (dto: ReadingHistory[]) => api.user.syncHistory(dto)
@@ -66,10 +66,20 @@ const Navigation: FC = () => {
 	const checkRefreshToken = async (
 		route: keyof TypeRootStackParameterListType
 	) => {
+		if (!useAuthStore.persist.hasHydrated()) return
 		if (!route || !authRequiredRoutes.has(route)) return
 		const refreshToken = await getRefreshToken()
-		if (!refreshToken && user) logout()
+		const currentUser = useAuthStore.getState().user
+		if (!refreshToken && currentUser) useAuthStore.getState().logout()
 	}
+
+	useEffect(() => {
+		if (useAuthStore.persist.hasHydrated()) {
+			setHydrated(true)
+			return
+		}
+		return useAuthStore.persist.onFinishHydration(() => setHydrated(true))
+	}, [])
 
 	useEffect(() => {
 		const listener = navReference.addListener('state', () => {
@@ -82,6 +92,8 @@ const Navigation: FC = () => {
 
 		return () => navReference.removeListener('state', listener)
 	}, [])
+
+	if (!hydrated) return null
 
 	return (
 		<SafeAreaProvider
@@ -104,6 +116,7 @@ const Navigation: FC = () => {
 					}}>
 					<Stack.Navigator
 						id='root'
+						key={user ? 'user' : 'auth'}
 						screenOptions={{
 							animation: 'fade',
 							headerShown: false

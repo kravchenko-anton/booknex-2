@@ -45,6 +45,7 @@ const config: ExpoConfig = {
 		favicon: './assets/favicon.png'
 	},
 	plugins: [
+		'expo-font',
 		'expo-secure-store',
 		[
 			'expo-splash-screen',

@@ -44,6 +44,7 @@ const Library = () => {
 					/>
 				) : (
 					<ScrollLayout
+						edges={['left', 'right']}
 						refreshControl={
 							<RefreshControl
 								refreshing={false}

@@ -28,6 +28,7 @@ const Profile = () => {
 			</Header.Head>
 			{statistic ? (
 				<ScrollLayout
+					edges={['left', 'right']}
 					className='px-2'
 					refreshControl={
 						<RefreshControl

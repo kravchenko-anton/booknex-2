@@ -25,44 +25,46 @@ const Field = <T extends Record<string, any>>({
 		render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
 			<>
 				<View
-					style={style}
+					style={[{ minHeight: isArea ? undefined : 56 }, style]}
 					className={cn(
-						'relative my-1 flex w-full justify-center rounded-md border-[1px] border-transparent px-2',
+						'relative my-1.5 w-full justify-center rounded-lg border-[1px] border-transparent px-3',
 						error && 'border-danger',
-						Icon && 'pl-9',
+						Icon && 'pl-12',
 						settings.colors[variant],
 						className
 					)}>
 					<TextInput
 						renderToHardwareTextureAndroid
-						className='text-lg'
 						autoCapitalize='none'
 						placeholderTextColor={placeholderTextColor}
 						defaultValue={properties.defaultValue}
 						value={value}
 						keyboardAppearance='dark'
 						multiline={isArea}
-						style={[
-							{
-								fontFamily: fontSettings.bold,
-								color: InnerColor[variant]
-							},
-							isArea && {
-								height: 140,
-								textAlignVertical: 'top'
-							}
-						]}
+						style={{
+							fontFamily: fontSettings.bold,
+							color: InnerColor[variant],
+							fontSize: 17,
+							height: isArea ? 140 : 56,
+							paddingVertical: isArea ? 14 : 0,
+							textAlignVertical: isArea ? 'top' : 'center'
+						}}
 						onBlur={onBlur}
 						onChangeText={onChange}
 						{...properties}
 					/>
 					{Icon ? (
-						<Icon
-							width={20}
-							color={Color.gray}
-							height={20}
-							className='absolute left-2.5'
-						/>
+						<View
+							pointerEvents='none'
+							style={{
+								position: 'absolute',
+								left: 14,
+								top: 0,
+								bottom: 0,
+								justifyContent: 'center'
+							}}>
+							<Icon width={22} color={Color.gray} height={22} />
+						</View>
 					) : null}
 				</View>
 				{error ? (
