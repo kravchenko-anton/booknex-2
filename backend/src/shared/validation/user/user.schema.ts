@@ -100,3 +100,21 @@ export const UserStatisticsSchema = z.object({
 	userSteak: z.number(),
 	focusStats: FocusStatsSummarySchema.optional()
 })
+
+export const PrivacySettingsSchema = z.object({
+	trackingEnabled: z.boolean()
+})
+
+export const UpdateTrackingSchema = z.object({
+	trackingEnabled: z.boolean()
+})
+
+export const DeleteAccountSchema = z.object({
+	/** Fresh Sign in with Apple authorization code, used to revoke the Apple grant. */
+	authorizationCode: z.string().optional()
+})
+
+export const DeleteAccountOutputSchema = z.object({
+	deleted: z.boolean(),
+	appleTokenRevoked: z.boolean()
+})

@@ -1,34 +1,88 @@
+import api from '@/api'
 import { useTypedNavigation } from '@/hooks'
-import { useTabBarInset } from '@/navigation/use-tab-bar-inset'
 import { useAuthStore } from '@/screens/auth/store/auth-store'
 import { useOTAVersion } from '@/screens/settings/getAppVersion'
-import { Title } from '@/ui'
+import { mailLink } from '@/shared/utils'
+import { ScrollLayout, Title } from '@/ui'
 import Header from '@/ui/header/header'
 import { haptics, useHapticsStore } from '@/utils/haptics'
 import { openExternalUrl } from '@/utils/linking'
-import { mailLink } from '@/shared/utils'
+import { applyTrackingPreference, identifyUser } from '@/utils/posthog'
+import { usePrivacyStore } from '@/utils/privacy-store'
+import { errorToast } from '@/utils/toast'
+import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import * as List from './settings-list'
 
 const Settings = () => {
 	const { navigate } = useTypedNavigation()
-	const tabInset = useTabBarInset()
 	const user = useAuthStore(state => state.user)
+	const lastAuthProvider = useAuthStore(state => state.lastAuthProvider)
+	const authType = useAuthStore(state => state.authType)
 	const { hapticsEnabled, setHapticsEnabled } = useHapticsStore(
 		useShallow(state => ({
 			hapticsEnabled: state.enabled,
 			setHapticsEnabled: state.setEnabled
 		}))
 	)
+	const trackingEnabled = usePrivacyStore(state => state.trackingEnabled)
+	const [isUpdatingTracking, setIsUpdatingTracking] = useState(false)
 	const { appVersion } = useOTAVersion()
+
+	useEffect(() => {
+		if (!user) return
+		let active = true
+		void api.user
+			.getPrivacy()
+			.then(({ data }) => {
+				if (active && typeof data?.trackingEnabled === 'boolean') {
+					applyTrackingPreference(data.trackingEnabled)
+				}
+			})
+			.catch(() => {
+				// Keep cached local preference when offline.
+			})
+		return () => {
+			active = false
+		}
+	}, [user])
+
+	const handleToggleTracking = async (next: boolean) => {
+		if (isUpdatingTracking) return
+		const previous = trackingEnabled
+		applyTrackingPreference(next)
+		if (next) {
+			haptics.selection()
+			if (user?.email) {
+				identifyUser(user, {
+					authProvider: lastAuthProvider,
+					authType
+				})
+			}
+		}
+		if (!user) return
+		setIsUpdatingTracking(true)
+		try {
+			await api.user.updateTracking({ trackingEnabled: next })
+		} catch (error) {
+			applyTrackingPreference(previous)
+			errorToast(error, {
+				scope: 'settings:update-tracking',
+				action: 'Update Analytics & Tracking'
+			})
+		} finally {
+			setIsUpdatingTracking(false)
+		}
+	}
+
 	return (
 		<>
 			<Header.Head>
 				<Header.BackWithTitle title='Settings' />
 			</Header.Head>
 
-			<View className='flex-1' style={{ paddingBottom: tabInset }}>
+			<ScrollLayout>
 				<View className='pt-4'>
 					<List.ToggleItem
 						title='Haptic feedback'
@@ -37,6 +91,14 @@ const Settings = () => {
 						onValueChange={next => {
 							setHapticsEnabled(next)
 							if (next) haptics.selection()
+						}}
+					/>
+					<List.ToggleItem
+						title='Analytics & Tracking'
+						description='Product analytics and diagnostics linked to your account'
+						value={trackingEnabled}
+						onValueChange={next => {
+							void handleToggleTracking(next)
 						}}
 					/>
 					<List.Item
@@ -69,8 +131,8 @@ const Settings = () => {
 						}
 					/>
 					<List.Item
-						title={`Donate`}
-						description={`Support the development of the app`}
+						title='Donate'
+						description='Support the development of the app'
 						onPress={() =>
 							openExternalUrl(
 								'https://boosty.to/booknex-app/donate',
@@ -80,14 +142,19 @@ const Settings = () => {
 					/>
 					<List.Item
 						description={user?.email}
-						title={`Sign out`}
+						title='Sign out'
 						onPress={() => navigate('Logout')}
 					/>
+					<List.Item
+						title='Delete account'
+						description='Permanently delete your account and all reading data'
+						onPress={() => navigate('DeleteAccount')}
+					/>
 				</View>
-				<Title size='sm' center className='mb-4 mt-auto w-full text-center'>
+				<Title size='sm' center className='mb-6 mt-6 w-full text-center'>
 					Version: {appVersion}
 				</Title>
-			</View>
+			</ScrollLayout>
 		</>
 	)
 }

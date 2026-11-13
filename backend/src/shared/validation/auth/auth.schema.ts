@@ -17,12 +17,15 @@ export const GoogleAuthSchema = z.object({
 })
 
 export const AppleAuthSchema = z.object({
-	socialId: z.string()
+	socialId: z.string(),
+	/** Short-lived Apple authorization code, exchanged for a revocable refresh token. */
+	authorizationCode: z.string().optional()
 })
 
 export const AuthUserSchema = z.object({
 	email: z.string().email(),
-	role: z.nativeEnum(Role)
+	role: z.nativeEnum(Role),
+	trackingEnabled: z.boolean().optional()
 })
 export const AuthOutputSchema = z.object({
 	accessToken: z.string(),

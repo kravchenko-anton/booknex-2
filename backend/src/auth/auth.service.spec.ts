@@ -97,7 +97,12 @@ describe('AuthService', () => {
 		})
 		expect(result).toEqual({
 			type: 'login',
-			user: { id: 'user-1', email: 'reader@example.com', role: Role.user },
+			user: {
+				id: 'user-1',
+				email: 'reader@example.com',
+				role: Role.user,
+				trackingEnabled: true
+			},
 			accessToken: 'mock-access',
 			refreshToken: 'mock-refresh'
 		})
@@ -226,7 +231,12 @@ describe('AuthService', () => {
 
 		expect(result).toEqual({
 			type: 'register',
-			user: { id: 'created-1', email: 'newbie@example.com', role: Role.user },
+			user: {
+				id: 'created-1',
+				email: 'newbie@example.com',
+				role: Role.user,
+				trackingEnabled: true
+			},
 			accessToken: 'mock-access',
 			refreshToken: 'mock-refresh'
 		})

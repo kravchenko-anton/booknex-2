@@ -1,7 +1,9 @@
 import {
 	deleteTokensStorage,
 	getAccessToken,
-	getNewTokens
+	getNewTokens,
+	isSessionInvalidError,
+	MissingRefreshTokenError
 } from '@/screens/auth/store/auth-helper'
 import { errorCatch } from '@/shared/helpers/catch-error'
 import {
@@ -15,11 +17,21 @@ import {
 	type InternalAxiosRequestConfig
 } from 'axios'
 import { getPostHogTracingHeaders } from '@/utils/posthog'
+import { isTrackingEnabled } from '@/utils/privacy-store'
 import { errorToast } from '@/utils/toast'
 
 interface TimedRequestConfig<D = unknown> extends InternalAxiosRequestConfig<D> {
 	_startedAt?: number
 	_isRetry?: boolean
+}
+
+let sessionExpiredHandler: ((reason?: string) => void) | null = null
+
+/** Registers a callback invoked once token refresh fails unrecoverably, avoiding a require cycle with auth-store. */
+export const registerSessionExpiredHandler = (
+	handler: (reason?: string) => void
+) => {
+	sessionExpiredHandler = handler
 }
 
 export const instance = create({
@@ -33,11 +45,20 @@ export const markRequestStart = <D = unknown>(
 ) => {
 	config._startedAt = Date.now()
 	if (config.headers) {
-		const tracingHeaders = getPostHogTracingHeaders()
-		for (const [key, value] of Object.entries(tracingHeaders)) {
+		const setHeader = (key: string, value: string) => {
 			config.headers.set?.(key, value)
 			if (!config.headers.set) {
 				;(config.headers as Record<string, string>)[key] = value
+			}
+		}
+		if (!isTrackingEnabled()) {
+			setHeader('X-Tracking-Enabled', 'false')
+			setHeader('DNT', '1')
+		} else {
+			setHeader('X-Tracking-Enabled', 'true')
+			const tracingHeaders = getPostHogTracingHeaders()
+			for (const [key, value] of Object.entries(tracingHeaders)) {
+				setHeader(key, value)
 			}
 		}
 	}
@@ -133,23 +154,36 @@ export const axiosResponseInstance = async (error: any) => {
 	originalRequest._isRetry = true
 	try {
 		await getNewTokens()
-		const accessToken = await getAccessToken()
-		return await instance.request({
-			...originalRequest,
-			headers: {
-				...originalRequest.headers,
-				Authorization: accessToken ? `Bearer ${accessToken}` : undefined
-			}
-		})
 	} catch (refreshError) {
 		enrichAxiosError(refreshError)
-		await deleteTokensStorage()
+		markErrorHandled(error)
+
+		if (isSessionInvalidError(refreshError)) {
+			markErrorHandled(refreshError)
+			await deleteTokensStorage()
+			sessionExpiredHandler?.(
+				refreshError instanceof MissingRefreshTokenError
+					? 'missing_refresh_token'
+					: 'invalid_refresh_token'
+			)
+			return Promise.reject(refreshError)
+		}
+
 		errorToast(refreshError, {
 			scope: 'api:token-refresh',
 			action: 'Refresh session token'
 		})
 		return Promise.reject(refreshError)
 	}
+
+	const accessToken = await getAccessToken()
+	return await instance.request({
+		...originalRequest,
+		headers: {
+			...originalRequest.headers,
+			Authorization: accessToken ? `Bearer ${accessToken}` : undefined
+		}
+	})
 }
 
 instance.interceptors.request.use(axiosRequestInstance)

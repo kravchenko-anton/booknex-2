@@ -1,5 +1,6 @@
 import { env } from '@/env-config'
 import { globalErrors } from '@/shared/errors'
+import { isTrackingEnabled } from '@/utils/privacy-store'
 import * as Sentry from '@sentry/react-native'
 import { MutationCache, QueryCache } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
@@ -107,7 +108,7 @@ export const trackUserAction = (
 		? (sanitizeValue(extra) as Record<string, unknown>)
 		: undefined
 
-	if (env.SENTRY_DNC) {
+	if (env.SENTRY_DNC && isTrackingEnabled()) {
 		try {
 			Sentry.addBreadcrumb({
 				category: 'ui.action',
@@ -525,7 +526,7 @@ export const reportError = (
 
 	const resolvedError = toSentryError(error, record)
 
-	if (env.SENTRY_DNC && !context.skipSentry) {
+	if (env.SENTRY_DNC && !context.skipSentry && isTrackingEnabled()) {
 		try {
 			Sentry.withScope(scope => {
 				scope.setLevel(record.level)

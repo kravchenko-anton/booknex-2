@@ -334,7 +334,11 @@ export const useReadingProgressStore = create<
 				}))
 			},
 			clearHistory: () =>
-				set(({ history, ...state }) => ({ ...state, history: [] })),
+				set(({ history, ...state }) => ({
+					...state,
+					history: [],
+					focusStatsCache: emptyFocusStatsCache()
+				})),
 			clearSyncedHistory: (ids: string[]) => {
 				if (ids.length === 0) return
 				const syncedIds = new Set(ids)

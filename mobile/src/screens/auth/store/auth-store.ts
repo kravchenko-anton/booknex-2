@@ -1,4 +1,5 @@
 import api from '@/api'
+import { registerSessionExpiredHandler } from '@/api/interceptors'
 import type { AuthOutput } from '@/shared/api-client'
 import { reportError } from '@/utils/error-tracking'
 import { haptics } from '@/utils/haptics'
@@ -7,12 +8,15 @@ import { zustandStorage } from '@/utils/mmkv-wrapper'
 import {
 	type AuthFlowType,
 	type AuthProvider,
+	applyTrackingPreference,
 	flushAnalytics,
 	identifyUser,
 	resetAnalytics,
 	trackEvent
 } from '@/utils/posthog'
-import { errorToast } from '@/utils/toast'
+import { clearAllCachedEbooks } from '@/screens/reader/functions/load-ebook'
+import { useReadingProgressStore } from '@/screens/reader/functions/useReadingProgress/progress-store'
+import { errorToast, infoToast, successToast } from '@/utils/toast'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { deleteTokensStorage, saveTokensStorage } from './auth-helper'
@@ -25,8 +29,13 @@ export interface AuthStoreStateType {
 }
 export interface AuthStoreActionsType {
 	googleLogin: (payload: { socialId: string }) => Promise<boolean>
-	appleLogin: (payload: { socialId: string }) => Promise<boolean>
+	appleLogin: (payload: {
+		socialId: string
+		authorizationCode?: string
+	}) => Promise<boolean>
 	logout: () => void
+	deleteAccount: (authorizationCode?: string) => Promise<boolean>
+	expireSession: (reason?: string) => void
 }
 
 export const initialState: AuthStoreStateType = {
@@ -49,6 +58,9 @@ const applyAuthSuccess = (
 		'login'
 	const userWithId = loginResponse.user as AuthOutput['user'] & {
 		id?: string | null
+	}
+	if (typeof userWithId.trackingEnabled === 'boolean') {
+		applyTrackingPreference(userWithId.trackingEnabled)
 	}
 	set({
 		isLoading: false,
@@ -80,7 +92,7 @@ type SocialProvider = AuthProvider
 const performSocialLogin = async (
 	set: (partial: Partial<AuthStoreStateType>) => void,
 	provider: SocialProvider,
-	socialId: { socialId: string }
+	socialId: { socialId: string; authorizationCode?: string }
 ): Promise<boolean> => {
 	const isGoogle = provider === 'google'
 	set({ isLoading: provider })
@@ -131,6 +143,29 @@ const performSocialLogin = async (
 	}
 }
 
+const clearAuthSession = (
+	set: (partial: Partial<AuthStoreStateType>) => void,
+	scope: 'auth:logout' | 'auth:session-expired',
+	action: string
+) => {
+	set({
+		isLoading: false,
+		user: null,
+		authType: null,
+		lastAuthProvider: null
+	})
+	void deleteTokensStorage().catch(error => {
+		reportError(error, {
+			scope,
+			action,
+			level: 'warning'
+		})
+	})
+	void flushAnalytics().finally(() => {
+		resetAnalytics()
+	})
+}
+
 export const useAuthStore = create<AuthStoreStateType & AuthStoreActionsType>()(
 	persist(
 		(set, get) => ({
@@ -144,23 +179,40 @@ export const useAuthStore = create<AuthStoreStateType & AuthStoreActionsType>()(
 					...(lastAuthProvider ? { provider: lastAuthProvider } : {})
 				})
 				trackMetric('logout', 1, undefined, { skipPostHog: true })
-				set({
-					isLoading: false,
-					user: null,
-					authType: null,
-					lastAuthProvider: null
-				})
-				void deleteTokensStorage().catch(error => {
-					reportError(error, {
-						scope: 'auth:logout',
-						action: 'Clear stored auth tokens',
-						level: 'warning'
-					})
-				})
-				void flushAnalytics().finally(() => {
-					resetAnalytics()
-				})
+				clearAuthSession(set, 'auth:logout', 'Clear stored auth tokens')
 				haptics.medium()
+			},
+			deleteAccount: async (authorizationCode?: string) => {
+				try {
+					await api.user.deleteAccount(
+						authorizationCode ? { authorizationCode } : {}
+					)
+					useReadingProgressStore.getState().clearHistory()
+					void clearAllCachedEbooks()
+					clearAuthSession(set, 'auth:logout', 'Delete account cleanup')
+					haptics.success()
+					successToast('Your account and data have been permanently deleted.')
+					return true
+				} catch (error) {
+					errorToast(error, {
+						scope: 'auth:delete-account',
+						action: 'Delete account'
+					})
+					return false
+				}
+			},
+			expireSession: (reason = 'session_expired') => {
+				const { user, lastAuthProvider } = get()
+				if (!user) return
+				trackEvent('auth_session_expired', {
+					reason,
+					...(lastAuthProvider ? { provider: lastAuthProvider } : {})
+				})
+				clearAuthSession(
+					set,
+					'auth:session-expired',
+					'Clear expired auth tokens'
+				)
 			}
 		}),
 		{
@@ -169,3 +221,11 @@ export const useAuthStore = create<AuthStoreStateType & AuthStoreActionsType>()(
 		}
 	)
 )
+
+registerSessionExpiredHandler(reason => {
+	const hadUser = Boolean(useAuthStore.getState().user)
+	useAuthStore.getState().expireSession(reason)
+	if (hadUser) {
+		infoToast('Session expired. Please sign in again.')
+	}
+})

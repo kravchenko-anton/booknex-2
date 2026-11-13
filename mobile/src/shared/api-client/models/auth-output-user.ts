@@ -32,6 +32,7 @@ export interface AuthOutputUser {
      * @memberof AuthOutputUser
      */
     'role'?: RoleEnum;
+    'trackingEnabled'?: boolean;
 }
 
 export const RoleEnum = {

@@ -16,6 +16,7 @@ export type TypeRootStackParameterListType = {
 	Search: undefined
 	Settings: undefined
 	Logout: undefined
+	DeleteAccount: undefined
 }
 
 export type RouteProperties = {

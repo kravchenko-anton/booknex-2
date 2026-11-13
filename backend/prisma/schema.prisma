@@ -112,8 +112,8 @@ model Reaction {
   xpath       String
   startOffset Int
   endOffset   Int
-  user        User     @relation(fields: [userId], references: [id])
-  book        Book     @relation(fields: [bookId], references: [id])
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book        Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
   userId      String
   bookId      String
 
@@ -143,6 +143,10 @@ model User {
   socialId       String?          @unique
   password       String?
   authType       AuthType         @default(email)
+  /// Product analytics & error-tracking consent (Settings → Analytics & Tracking).
+  trackingEnabled   Boolean       @default(true)
+  /// Sign in with Apple refresh token, used only to revoke access on account deletion.
+  appleRefreshToken String?
   selectedGenres Genre[]
   reactions      Reaction[]
   impressions    Impression[]
@@ -174,8 +178,8 @@ model ReadingHistory {
   startProgress   Float
   endProgress     Float
   progressDelta   Float
-  book            Book     @relation(fields: [bookId], references: [id])
-  user            User     @relation(fields: [userId], references: [id])
+  book            Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   bookId          String
   userId          String
 
@@ -189,8 +193,8 @@ model Impression {
   rating    Int
   tags      String[]
   comment   String?
-  user      User     @relation(fields: [userId], references: [id])
-  book      Book     @relation(fields: [bookId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
   userId    String
   bookId    String
 

@@ -14,6 +14,7 @@ import { useCustomizationStore } from '@/screens/reader/components/reader-custom
 import { useFocusStore } from '@/screens/reader/functions/focus-store'
 import { useReadingProgressStore } from '@/screens/reader/functions/useReadingProgress/progress-store'
 import {
+	applyTrackingPreference,
 	flushAnalytics,
 	identifyUser,
 	posthog,
@@ -21,6 +22,7 @@ import {
 	syncPersonProperties,
 	trackEvent
 } from '@/utils/posthog'
+import { isTrackingEnabled, usePrivacyStore } from '@/utils/privacy-store'
 import { infoToast } from '@/utils/toast'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import NetInfo, { useNetInfo } from '@react-native-community/netinfo'
@@ -79,7 +81,9 @@ Sentry.init({
 	dsn: env.SENTRY_DNC,
 	environment: __DEV__ ? 'development' : 'production',
 	attachStacktrace: true,
-	tracesSampleRate: 1
+	tracesSampleRate: 1,
+	beforeSend: event => (isTrackingEnabled() ? event : null),
+	beforeSendTransaction: event => (isTrackingEnabled() ? event : null)
 })
 
 export const clientPersister: any = createSyncStoragePersister({
@@ -113,12 +117,17 @@ const AnalyticsLifecycleSync = () => {
 				!useAuthStore.persist.hasHydrated() ||
 				!useCustomizationStore.persist.hasHydrated() ||
 				!useFocusStore.persist.hasHydrated() ||
-				!useReadingProgressStore.persist.hasHydrated()
+				!useReadingProgressStore.persist.hasHydrated() ||
+				!usePrivacyStore.persist.hasHydrated()
 			) {
 				return
 			}
 
 			syncedStartupRef.current = true
+			if (!isTrackingEnabled()) {
+				applyTrackingPreference(false)
+				return
+			}
 			const authState = useAuthStore.getState()
 			const customization = useCustomizationStore.getState()
 			const focus = useFocusStore.getState()
@@ -184,7 +193,8 @@ const AnalyticsLifecycleSync = () => {
 			useAuthStore.persist.onFinishHydration(trySyncStartup),
 			useCustomizationStore.persist.onFinishHydration(trySyncStartup),
 			useFocusStore.persist.onFinishHydration(trySyncStartup),
-			useReadingProgressStore.persist.onFinishHydration(trySyncStartup)
+			useReadingProgressStore.persist.onFinishHydration(trySyncStartup),
+			usePrivacyStore.persist.onFinishHydration(trySyncStartup)
 		]
 
 		return () => {

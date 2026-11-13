@@ -1,6 +1,7 @@
 import { env } from '@/env-config'
 import { reportError } from '@/utils/error-tracking'
 import { posthog, sanitizeAnalyticsProperties } from '@/utils/posthog'
+import { isTrackingEnabled } from '@/utils/privacy-store'
 import * as Sentry from '@sentry/react-native'
 
 type MetricAttributes = Record<string, unknown>
@@ -32,6 +33,7 @@ export function trackMetric(
 	attributes?: MetricAttributes,
 	options?: TrackMetricOptions
 ) {
+	if (!isTrackingEnabled()) return
 	const cleanedSentryAttributes = sanitizeMetricAttributes(attributes)
 
 	if (env.SENTRY_DNC) {

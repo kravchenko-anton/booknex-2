@@ -3,6 +3,7 @@ import {
 	Controller,
 	Delete,
 	Get,
+	HttpCode,
 	Param,
 	Patch,
 	Post,
@@ -12,7 +13,11 @@ import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger'
 import { Auth } from '../auth/decorators/auth.decorator.js'
 import { CurrentUser } from '../auth/decorators/user.decorator.js'
 import {
+	DeleteAccountDto,
+	DeleteAccountOutput,
+	PrivacySettingsOutput,
 	ReadingHistory,
+	UpdateTrackingDto,
 	UserCatalogOutput,
 	UserLibraryOutput,
 	UserStatistics
@@ -114,6 +119,38 @@ export class UserController {
 		@Param('slug') slug: string
 	) {
 		return this.usersService.isSaved(userId, slug)
+	}
+
+	@Auth()
+	@Get('/privacy')
+	@ApiOkResponse({ type: PrivacySettingsOutput })
+	async getPrivacy(
+		@CurrentUser('id') userId: string
+	): Promise<PrivacySettingsOutput> {
+		return this.usersService.getPrivacy(userId)
+	}
+
+	@Auth()
+	@Patch('/tracking')
+	@ApiBody({ type: UpdateTrackingDto })
+	@ApiOkResponse({ type: PrivacySettingsOutput })
+	async updateTracking(
+		@CurrentUser('id') userId: string,
+		@Body() dto: UpdateTrackingDto
+	): Promise<PrivacySettingsOutput> {
+		return this.usersService.updateTracking(userId, dto.trackingEnabled)
+	}
+
+	@Auth()
+	@Post('/delete-account')
+	@HttpCode(200)
+	@ApiBody({ type: DeleteAccountDto, required: false })
+	@ApiOkResponse({ type: DeleteAccountOutput })
+	async deleteAccount(
+		@CurrentUser('id') userId: string,
+		@Body() dto: DeleteAccountDto
+	): Promise<DeleteAccountOutput> {
+		return this.usersService.deleteAccount(userId, dto?.authorizationCode)
 	}
 
 	// admin

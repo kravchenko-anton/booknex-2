@@ -1,7 +1,41 @@
 import { env } from '@/env-config'
 import { errorCatch } from '@/shared/helpers/catch-error'
-import axios from 'axios'
+import axios, { isAxiosError } from 'axios'
 import * as SecureStore from 'expo-secure-store'
+
+export class MissingRefreshTokenError extends Error {
+	constructor(message = 'No refresh token') {
+		super(message)
+		this.name = 'MissingRefreshTokenError'
+	}
+}
+
+export const isSessionInvalidError = (error: unknown): boolean => {
+	if (
+		error instanceof MissingRefreshTokenError ||
+		(typeof error === 'object' &&
+			error !== null &&
+			'name' in error &&
+			error.name === 'MissingRefreshTokenError')
+	) {
+		return true
+	}
+
+	if (isAxiosError(error)) {
+		const status = error.response?.status
+		if (status === 400 || status === 401) {
+			return true
+		}
+	}
+
+	const message = errorCatch(error)
+	return (
+		message === 'No refresh token' ||
+		message === 'jwt expired' ||
+		message === 'jwt malformed' ||
+		message === 'jwt must be provided'
+	)
+}
 
 export const getAccessToken = async () => {
 	const accessToken = await SecureStore.getItemAsync('accessToken')
@@ -26,39 +60,48 @@ export const deleteTokensStorage = async () => {
 	await SecureStore.deleteItemAsync('refreshToken')
 }
 
+interface RefreshTokensResponse {
+	accessToken: string
+	refreshToken: string
+}
+
+let inFlightRefresh: Promise<RefreshTokensResponse> | null = null
+
 // Use plain axios (not `@/api`) to avoid the require cycle:
 // api → interceptors → auth-helper → api
 export const getNewTokens = async () => {
-	const refreshToken = await getRefreshToken()
-	if (!refreshToken) throw new Error('No refresh token')
+	if (inFlightRefresh) return inFlightRefresh
+
+	inFlightRefresh = (async () => {
+		const refreshToken = await getRefreshToken()
+		if (!refreshToken) throw new MissingRefreshTokenError()
+
+		try {
+			const { data: response } = await axios.post<RefreshTokensResponse>(
+				`${env.SERVER_URL}/auth/refresh`,
+				{ refreshToken },
+				{ headers: { 'Content-Type': 'application/json' } }
+			)
+
+			if (!response?.accessToken) throw new Error('No access token')
+
+			await saveTokensStorage({
+				accessToken: response.accessToken,
+				refreshToken: response.refreshToken
+			})
+
+			return response
+		} catch (error) {
+			if (isSessionInvalidError(error)) {
+				await deleteTokensStorage()
+			}
+			throw error
+		}
+	})()
 
 	try {
-		const { data: response } = await axios.post<{
-			accessToken: string
-			refreshToken: string
-		}>(
-			`${env.SERVER_URL}/auth/refresh`,
-			{ refreshToken },
-			{ headers: { 'Content-Type': 'application/json' } }
-		)
-
-		if (!response?.accessToken) throw new Error('No access token')
-
-		await saveTokensStorage({
-			accessToken: response.accessToken,
-			refreshToken: response.refreshToken
-		})
-
-		return response
-	} catch (error) {
-		const message = errorCatch(error)
-		if (
-			message === 'jwt expired' ||
-			message === 'jwt malformed' ||
-			message === 'jwt must be provided'
-		) {
-			await deleteTokensStorage()
-		}
-		throw error
+		return await inFlightRefresh
+	} finally {
+		inFlightRefresh = null
 	}
 }

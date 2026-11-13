@@ -26,4 +26,5 @@ export interface AppleAuthDto {
      * @memberof AppleAuthDto
      */
     'socialId': string;
+    'authorizationCode'?: string;
 }

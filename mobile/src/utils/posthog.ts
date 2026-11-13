@@ -1,5 +1,9 @@
 import { env } from '@/env-config'
 import { registerAnalyticsErrorSink, reportError } from '@/utils/error-tracking'
+import {
+	isTrackingEnabled,
+	setTrackingEnabledLocally
+} from '@/utils/privacy-store'
 import type { JsonType } from '@posthog/core'
 import type { PostHogEventProperties } from '@posthog/core'
 import * as Sentry from '@sentry/react-native'
@@ -168,6 +172,7 @@ export const posthog =
 					}
 				},
 				before_send: captureEvent => {
+					if (!isTrackingEnabled()) return null
 					const props = captureEvent.properties
 					if (!props) return captureEvent
 
@@ -195,6 +200,9 @@ export const posthog =
 		: null
 
 if (posthog) {
+	if (!isTrackingEnabled()) {
+		void posthog.optOut()
+	}
 	const language = resolveAppLanguage()
 	if (language) {
 		posthog.setAppLanguage(language)
@@ -208,6 +216,7 @@ if (posthog) {
 
 	registerAnalyticsErrorSink({
 		captureError: (record, resolvedError) => {
+			if (!isTrackingEnabled()) return
 			try {
 				const errorObj =
 					resolvedError ??
@@ -272,6 +281,7 @@ if (posthog) {
 			}
 		},
 		addBreadcrumb: (action, data) => {
+			if (!isTrackingEnabled()) return
 			try {
 				posthog.addExceptionStep(
 					action,
@@ -288,7 +298,7 @@ export function trackEvent(
 	eventName: string,
 	properties?: Record<string, unknown>
 ) {
-	if (!posthog) return
+	if (!posthog || !isTrackingEnabled()) return
 	try {
 		posthog.capture(eventName, sanitizeAnalyticsProperties(properties))
 	} catch (error) {
@@ -304,7 +314,7 @@ export function addAnalyticsBreadcrumb(
 	message: string,
 	properties?: Record<string, unknown>
 ) {
-	if (!posthog || !message.trim()) return
+	if (!posthog || !isTrackingEnabled() || !message.trim()) return
 	try {
 		posthog.addExceptionStep(message, sanitizeAnalyticsProperties(properties))
 	} catch {
@@ -313,7 +323,7 @@ export function addAnalyticsBreadcrumb(
 }
 
 export function trackScreen(routeName: string, params?: unknown) {
-	if (!posthog || !routeName) return
+	if (!posthog || !isTrackingEnabled() || !routeName) return
 	try {
 		const screenName = normalizeScreenName(routeName)
 		const props = extractScreenProperties(routeName, params)
@@ -329,7 +339,7 @@ export function trackScreen(routeName: string, params?: unknown) {
 }
 
 export function registerSuperProperties(properties: Record<string, unknown>) {
-	if (!posthog) return
+	if (!posthog || !isTrackingEnabled()) return
 	const cleaned = sanitizeAnalyticsProperties(properties)
 	if (!cleaned) return
 	try {
@@ -343,7 +353,7 @@ export function syncPersonProperties(
 	propertiesToSet?: Record<string, unknown>,
 	propertiesToSetOnce?: Record<string, unknown>
 ) {
-	if (!posthog) return
+	if (!posthog || !isTrackingEnabled()) return
 	const setProps = sanitizeAnalyticsProperties(propertiesToSet)
 	const setOnceProps = sanitizeAnalyticsProperties(propertiesToSetOnce)
 	if (!setProps && !setOnceProps) return
@@ -369,6 +379,7 @@ export function identifyUser(
 	user: IdentifyUserInput,
 	context?: IdentifyUserContext
 ) {
+	if (!isTrackingEnabled()) return
 	if (env.SENTRY_DNC && user.email) {
 		try {
 			Sentry.setUser({
@@ -430,7 +441,7 @@ export function identifyUser(
 }
 
 export function getPostHogTracingHeaders(): Record<string, string> {
-	if (!posthog) return {}
+	if (!posthog || !isTrackingEnabled()) return {}
 	const headers: Record<string, string> = {}
 	try {
 		const distinctId = posthog.getDistinctId()
@@ -481,5 +492,27 @@ export function resetAnalytics() {
 			action: 'Reset PostHog user',
 			level: 'warning'
 		})
+	}
+}
+
+/**
+ * Applies the user's analytics & tracking preference on the device and
+ * synchronizes PostHog / Sentry state immediately.
+ */
+export function applyTrackingPreference(enabled: boolean) {
+	setTrackingEnabledLocally(enabled)
+	if (!enabled) {
+		resetAnalytics()
+		try {
+			void posthog?.optOut()
+		} catch {
+			// Ignore opt-out errors.
+		}
+		return
+	}
+	try {
+		void posthog?.optIn()
+	} catch {
+		// Ignore opt-in errors.
 	}
 }

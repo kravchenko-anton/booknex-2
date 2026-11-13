@@ -6,12 +6,14 @@ import { getJwtConfig } from '../utils/config/jwt.config.js'
 import { PrismaService } from '../utils/services/prisma.service.js'
 import { AuthController } from './auth.controller.js'
 import { AuthService } from './auth.service.js'
+import { AppleTokenService } from './apple-token.service.js'
 import { JwtStrategy } from './strategy/jwt.stategy.js'
 
 @Module({
 	controllers: [AuthController],
 	providers: [
 		AuthService,
+		AppleTokenService,
 		PrismaService,
 		JwtStrategy,
 		UserService,

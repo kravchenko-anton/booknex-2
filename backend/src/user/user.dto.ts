@@ -1,7 +1,11 @@
 import { createZodDto } from '../utils/validation/zod.js'
 import { extendZodWithOpenApi } from '@anatine/zod-openapi'
 import {
+	DeleteAccountOutputSchema,
+	DeleteAccountSchema,
 	HistorySchema,
+	PrivacySettingsSchema,
+	UpdateTrackingSchema,
 	UserCatalogOutputSchema,
 	UserLibraryOutputSchema,
 	UserSchema,
@@ -18,3 +22,10 @@ export class UserStatistics extends createZodDto(UserStatisticsSchema) {}
 export class UserCatalogOutput extends createZodDto(UserCatalogOutputSchema) {}
 
 export class UserLibraryOutput extends createZodDto(UserLibraryOutputSchema) {}
+
+export class PrivacySettingsOutput extends createZodDto(PrivacySettingsSchema) {}
+export class UpdateTrackingDto extends createZodDto(UpdateTrackingSchema) {}
+export class DeleteAccountDto extends createZodDto(DeleteAccountSchema) {}
+export class DeleteAccountOutput extends createZodDto(
+	DeleteAccountOutputSchema
+) {}

@@ -37,6 +37,7 @@ async function main() {
 
 	try {
 		const users = await prisma.user.findMany({
+			where: { trackingEnabled: true },
 			orderBy: { createdAt: 'asc' },
 			select: {
 				id: true,

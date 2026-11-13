@@ -11,6 +11,9 @@ import {
 import { statisticReduce } from '../utils/services/statisticReduce.service.js'
 import { HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { PosthogService } from '../posthog/posthog.service.js'
+import { suppressTrackingInContext } from '../posthog/tracking-context.js'
+import { StorageService } from '../storage/storage.service.js'
+import { AppleTokenService } from '../auth/apple-token.service.js'
 import type { Prisma } from '../generated/prisma/client.js'
 import { createRequire } from 'node:module'
 import dayjs from 'dayjs'
@@ -28,7 +31,9 @@ import { returnUserObject } from './return.user.object.js'
 export class UserService {
 	constructor(
 		private readonly prisma: PrismaService,
-		@Optional() private readonly posthog?: PosthogService
+		@Optional() private readonly posthog?: PosthogService,
+		@Optional() private readonly storage?: StorageService,
+		@Optional() private readonly appleTokens?: AppleTokenService
 	) {}
 
 	async getUserById(id: string, selectObject: Prisma.UserSelect = {}) {
@@ -252,10 +257,102 @@ export class UserService {
 	}
 
 	async remove(id: string) {
-		const user = await this.getUserById(id)
-		await this.prisma.user.delete({
-			where: { id: user.id }
+		await this.deleteAccount(id)
+	}
+
+	/** Returns the user's analytics & tracking preference. */
+	async getPrivacy(userId: string) {
+		const user = await this.prisma.user.findUnique({
+			where: { id: userId },
+			select: { trackingEnabled: true }
 		})
+		if (!user)
+			throw serverError(HttpStatus.BAD_REQUEST, globalErrors.somethingWrong)
+		return { trackingEnabled: user.trackingEnabled }
+	}
+
+	/**
+	 * Enables or disables all user-linked analytics and error tracking.
+	 * When disabled, the backend stops sending PostHog events, person
+	 * properties and Sentry reports for this user.
+	 */
+	async updateTracking(userId: string, trackingEnabled: boolean) {
+		const user = await this.prisma.user.update({
+			where: { id: userId },
+			data: { trackingEnabled },
+			select: { email: true, trackingEnabled: true }
+		})
+		this.posthog?.setUserTrackingPreference(user.email, trackingEnabled)
+		if (!trackingEnabled) suppressTrackingInContext()
+		return { trackingEnabled: user.trackingEnabled }
+	}
+
+	/**
+	 * Permanently deletes the account and everything linked to it:
+	 * reading history, highlights, impressions, private uploaded books
+	 * (database rows and files) and the Sign in with Apple grant.
+	 * Apple revocation failures never block deletion.
+	 */
+	async deleteAccount(userId: string, authorizationCode?: string) {
+		const user = await this.prisma.user.findUnique({
+			where: { id: userId },
+			select: {
+				id: true,
+				email: true,
+				authType: true,
+				appleRefreshToken: true,
+				ownedBooks: { select: { id: true, ebook: true, picture: true } }
+			}
+		})
+		if (!user)
+			throw serverError(HttpStatus.BAD_REQUEST, globalErrors.somethingWrong)
+
+		this.posthog?.setUserTrackingPreference(user.email, false)
+		suppressTrackingInContext()
+
+		const appleTokenRevoked =
+			user.authType === 'apple' || user.appleRefreshToken || authorizationCode
+				? ((await this.appleTokens?.revokeUserGrant({
+						refreshToken: user.appleRefreshToken,
+						authorizationCode
+					})) ?? false)
+				: false
+
+		const ownedBookIds = user.ownedBooks.map(book => book.id)
+		await this.prisma.$transaction([
+			this.prisma.readingHistory.deleteMany({
+				where: { OR: [{ userId }, { bookId: { in: ownedBookIds } }] }
+			}),
+			this.prisma.reaction.deleteMany({
+				where: { OR: [{ userId }, { bookId: { in: ownedBookIds } }] }
+			}),
+			this.prisma.impression.deleteMany({
+				where: { OR: [{ userId }, { bookId: { in: ownedBookIds } }] }
+			}),
+			this.prisma.book.deleteMany({ where: { id: { in: ownedBookIds } } }),
+			this.prisma.user.delete({ where: { id: userId } })
+		])
+
+		await this.removeUnreferencedFiles(
+			user.ownedBooks.flatMap(book => [book.ebook, book.picture])
+		)
+
+		return { deleted: true, appleTokenRevoked }
+	}
+
+	/** Deletes uploaded files that no remaining book or author references. */
+	private async removeUnreferencedFiles(files: (string | null)[]) {
+		if (!this.storage) return
+		const candidates = [...new Set(files.filter((f): f is string => !!f))]
+		for (const file of candidates) {
+			const [bookRefs, authorRefs] = await Promise.all([
+				this.prisma.book.count({
+					where: { OR: [{ ebook: file }, { picture: file }] }
+				}),
+				this.prisma.author.count({ where: { picture: file } })
+			])
+			if (bookRefs === 0 && authorRefs === 0) await this.storage.remove(file)
+		}
 	}
 
 	async startReading(userId: string, slug: string) {
@@ -287,11 +384,19 @@ export class UserService {
 	async removeFromLibrary(userId: string, slug: string) {
 		const book = await this.checkBookExist(slug, userId)
 		if (book.ownerId === userId) {
+			const files = await this.prisma.book.findUnique({
+				where: { id: book.id },
+				select: { ebook: true, picture: true }
+			})
 			await this.prisma.$transaction([
 				this.prisma.readingHistory.deleteMany({ where: { bookId: book.id } }),
 				this.prisma.reaction.deleteMany({ where: { bookId: book.id } }),
 				this.prisma.impression.deleteMany({ where: { bookId: book.id } }),
 				this.prisma.book.delete({ where: { id: book.id } })
+			])
+			await this.removeUnreferencedFiles([
+				files?.ebook ?? null,
+				files?.picture ?? null
 			])
 			this.posthog?.capture({
 				event: 'book_removed_from_library_server',

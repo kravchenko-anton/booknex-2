@@ -18,6 +18,19 @@ export const envConfigSchema = z.object({
 		.string()
 		.default('com.booknex.app')
 		.transform(v => v.trim()),
+	/** Sign in with Apple REST API credentials (token exchange & revocation). */
+	APPLE_TEAM_ID: z
+		.string()
+		.optional()
+		.transform(v => v?.trim() || undefined),
+	APPLE_KEY_ID: z
+		.string()
+		.optional()
+		.transform(v => v?.trim() || undefined),
+	APPLE_PRIVATE_KEY: z
+		.string()
+		.optional()
+		.transform(v => v?.trim().replaceAll(String.raw`\n`, '\n') || undefined),
 	NODE_ENV: z.string(),
 	SENTRY_DSN: z.string(),
 	MAX_UPLOAD_SIZE: z.string().transform(v => parseInt(v)),

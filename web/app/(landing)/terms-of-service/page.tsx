@@ -5,7 +5,7 @@ import {
 } from '@/components/legal/legal-document'
 import { appName, mailLink } from '@/shared/utils'
 
-const CONTACT_EMAIL = 'booknex.company@gmail.com'
+const CONTACT_EMAIL = 'antkra3@st.amu.edu.pl'
 const EFFECTIVE_DATE = 'November 13, 2026'
 
 export const metadata: Metadata = {
@@ -254,7 +254,7 @@ const sections: LegalSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				text: `You may stop using ${appName} at any time or request deletion of your account and uploaded data by writing to ${CONTACT_EMAIL}. We may suspend or terminate accounts that materially violate these Terms, abuse service infrastructure, or fail to resolve valid intellectual property complaints.`
+				text: `You may stop using ${appName} at any time, opt out of product analytics via Settings → Analytics & Tracking, or permanently delete your account and uploaded data directly inside the app via Settings → Delete account (or by writing to ${CONTACT_EMAIL}). We may suspend or terminate accounts that materially violate these Terms, abuse service infrastructure, or fail to resolve valid intellectual property complaints.`
 			},
 			{
 				type: 'paragraph',

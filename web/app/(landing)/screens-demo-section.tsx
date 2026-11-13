@@ -7,16 +7,14 @@ export const ScreensDemoSection = () => (
 	<div>
 		<div className='py-16'>
 			<div
-				id='subscription'
+				id='catalog'
 				className='items-center justify-between px-2 py-6 md:mx-auto md:flex md:w-2/3 md:px-0 md:py-16'>
 				<div className='md:w-1/2'>
-					<h1 className='text-xl md:text-3xl'>
-						Hundreds of books by subscription
-					</h1>
+					<h1 className='text-xl md:text-3xl'>Free public-domain classics</h1>
 					<p className='text-md mt-4 md:text-xl'>
-						Subscription A subscription to {appName} gives you access to
-						hundreds of books from all genres. You can read as many books as you
-						want for a single monthly fee.
+						{appName} is free to use. The catalog is built from open-source,
+						public-domain EPUB editions by Standard Ebooks, and you can add your
+						own .epub files from your device.
 					</p>
 				</div>
 				<div className='mt-4 md:mt-0 md:w-1/2'>
@@ -34,7 +32,7 @@ export const ScreensDemoSection = () => (
 		</div>
 		<div className='py-16'>
 			<div
-				id='subscription'
+				id='customization'
 				className='items-center justify-between px-2 py-6 md:mx-auto md:flex md:w-2/3 md:px-0 md:py-16'>
 				<div className='mt-4 md:mt-0 md:w-1/2'>
 					<Image
@@ -49,12 +47,11 @@ export const ScreensDemoSection = () => (
 				</div>
 				<div className='md:w-1/2'>
 					<h1 className='text-xl md:text-3xl'>
-						More than 20 themes, fonts and colors
+						Themes, fonts and Focus Mode
 					</h1>
 					<p className='text-md mt-4 md:text-xl'>
-						You can customize the reading interface to your liking. Choose from
-						over 20 themes, fonts, and colors to make your reading experience
-						more enjoyable.
+						Customize the reader with 8 themes and 5 fonts, then switch on Focus
+						Mode to read without distractions.
 					</p>
 				</div>
 			</div>

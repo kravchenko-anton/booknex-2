@@ -6,10 +6,14 @@ import * as Sentry from '@sentry/node'
 import express from 'express'
 import helmet from 'helmet'
 import { OpenApiNestFactory } from 'nest-openapi-tools'
-import { PostHogInterceptor } from 'posthog-node/nestjs'
 import { PrismaClientExceptionFilter } from './utils/common/prisma-exception.filter.js'
 import { AppModule } from './app.module.js'
 import { PosthogService } from './posthog/posthog.service.js'
+import { isTrackingSuppressed } from './posthog/tracking-context.js'
+import {
+	TrackingAwareInterceptor,
+	trackingContextMiddleware
+} from './posthog/tracking.interceptor.js'
 import { HttpExceptionFilter } from './utils/common/http-exception.filter.js'
 import { SentryFilter } from './utils/common/sentry.js'
 import {
@@ -30,15 +34,9 @@ async function bootstrap() {
 	}
 	const posthogService = app.get(PosthogService)
 	app.enableShutdownHooks()
+	app.use(trackingContextMiddleware)
 	app.useGlobalFilters(new HttpExceptionFilter(posthogService))
-	if (posthogService.client) {
-		app.useGlobalInterceptors(
-			new PostHogInterceptor(posthogService.client, {
-				captureExceptions: { minStatusToCapture: 500 },
-				getDistinctId: (req: { user?: { email?: string } }) => req?.user?.email
-			})
-		)
-	}
+	app.useGlobalInterceptors(new TrackingAwareInterceptor(posthogService.client))
 	app.enableCors({})
 	app.use(helmet())
 	app.useGlobalPipes(new ZodValidationPipe())
@@ -47,10 +45,12 @@ async function bootstrap() {
 		dsn: process.env.SENTRY_DSN,
 		environment: process.env.NODE_ENV || 'development',
 		tracesSampleRate: 1,
-
 		// Set sampling rate for profiling
 		// This is relative to tracesSampleRate
-		profileSessionSampleRate: 1
+		profileSessionSampleRate: 1,
+		// Drop events for users who disabled Analytics & Tracking or sent DNT/GPC.
+		beforeSend: event => (isTrackingSuppressed() ? null : event),
+		beforeSendTransaction: event => (isTrackingSuppressed() ? null : event)
 	}) // Sentry configuration
 	app.useGlobalFilters(new SentryFilter(httpAdapter))
 	app.useGlobalFilters(new PrismaClientExceptionFilter(httpAdapter))
@@ -60,4 +60,4 @@ async function bootstrap() {
 
 // run yarn add sharp --ignore-engines
 // eslint-disable-next-line unicorn/prefer-top-level-await
-bootstrap()
+void bootstrap()

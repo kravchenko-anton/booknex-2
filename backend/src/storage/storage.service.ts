@@ -7,8 +7,8 @@ import {
 	storageFolder,
 	type StorageFolderType
 } from '../shared/helpers/storage-types.js'
-import { mkdir, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { mkdir, unlink, writeFile } from 'node:fs/promises'
+import { dirname, join, resolve, sep } from 'node:path'
 import sharp from 'sharp'
 import { serverError } from '../utils/helpers/server-error.js'
 import { optimizeFilename } from '../utils/helpers/string.functions.js'
@@ -57,6 +57,30 @@ export class StorageService {
 		)
 		return {
 			name: optimizedFileName
+		}
+	}
+
+	/**
+	 * Deletes a previously uploaded file (e.g. `ebooks/123-book.epub`).
+	 * Ignores empty names, missing files and paths outside STORAGE_PATH.
+	 * Returns true when a file was removed.
+	 */
+	async remove(fileName?: string | null): Promise<boolean> {
+		if (!fileName?.trim()) return false
+		const storagePath = resolve(this.configService.getOrThrow('STORAGE_PATH'))
+		const fullPath = resolve(storagePath, fileName.trim())
+		if (!fullPath.startsWith(storagePath + sep)) return false
+		try {
+			await unlink(fullPath)
+			return true
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+				Logger.warn(
+					`Failed to delete ${fileName}: ${error instanceof Error ? error.message : String(error)}`,
+					StorageService.name
+				)
+			}
+			return false
 		}
 	}
 }

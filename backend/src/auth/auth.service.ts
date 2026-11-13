@@ -6,12 +6,14 @@ import { createRemoteJWKSet, jwtVerify } from 'jose'
 import { Role, type User } from '../generated/prisma/client.js'
 import { ReturnGenreObject } from '../genre/return.genre.object.js'
 import { PosthogService } from '../posthog/posthog.service.js'
+import { suppressTrackingInContext } from '../posthog/tracking-context.js'
 import { authErrors, globalErrors } from '../shared/errors.js'
 import { UserService } from '../user/user.service.js'
 import type { EnvConfig } from '../utils/config/env-config.js'
 import { serverError } from '../utils/helpers/server-error.js'
 import { PrismaService } from '../utils/services/prisma.service.js'
 import type { AppleAuthDto, GoogleAuthDto } from './auth.dto.js'
+import { AppleTokenService } from './apple-token.service.js'
 
 const appleJwks = createRemoteJWKSet(
 	new URL('https://appleid.apple.com/auth/keys')
@@ -27,6 +29,7 @@ interface SocialProfile {
 	fullName?: string
 	picture?: string
 	location?: string
+	appleRefreshToken?: string
 }
 
 @Injectable()
@@ -40,7 +43,8 @@ export class AuthService {
 		private readonly jwt: JwtService,
 		private readonly usersService: UserService,
 		private readonly configService: ConfigService<EnvConfig>,
-		@Optional() private readonly posthog?: PosthogService
+		@Optional() private readonly posthog?: PosthogService,
+		@Optional() private readonly appleTokens?: AppleTokenService
 	) {
 		const rawClientIds = [
 			configService.getOrThrow('GOOGLE_CLIENT_ID'),
@@ -146,12 +150,16 @@ export class AuthService {
 			typeof payload.email === 'string' ? payload.email : undefined
 		const emailVerified =
 			payload.email_verified === true || payload.email_verified === 'true'
+		const appleRefreshToken = dto.authorizationCode
+			? await this.appleTokens?.exchangeAuthorizationCode(dto.authorizationCode)
+			: null
 
 		return this.signWithSocialProfile({
 			provider: 'apple',
 			socialId: sub,
 			email,
-			emailVerified
+			emailVerified,
+			appleRefreshToken: appleRefreshToken ?? undefined
 		})
 	}
 
@@ -161,6 +169,11 @@ export class AuthService {
 		provider: SocialProvider,
 		linkedLegacyAccount = false
 	) {
+		if (user.trackingEnabled === false) {
+			this.posthog?.setUserTrackingPreference(user.email, false)
+			suppressTrackingInContext()
+			return
+		}
 		this.posthog?.identifyUser({
 			distinctId: user.email,
 			userId: user.id,
@@ -195,11 +208,17 @@ export class AuthService {
 			where: { socialId: profile.socialId }
 		})
 		if (existingBySocial) {
-			this.trackAuthSuccess(existingBySocial, 'login', profile.provider)
+			const user = profile.appleRefreshToken
+				? await this.prisma.user.update({
+						where: { id: existingBySocial.id },
+						data: { appleRefreshToken: profile.appleRefreshToken }
+					})
+				: existingBySocial
+			this.trackAuthSuccess(user, 'login', profile.provider)
 			return {
 				type: 'login' as const,
-				user: this.userFields(existingBySocial),
-				...this.issueToken(existingBySocial.id)
+				user: this.userFields(user),
+				...this.issueToken(user.id)
 			}
 		}
 
@@ -227,7 +246,10 @@ export class AuthService {
 					where: { id: existingByEmail.id },
 					data: {
 						socialId: profile.socialId,
-						authType: profile.provider
+						authType: profile.provider,
+						...(profile.appleRefreshToken
+							? { appleRefreshToken: profile.appleRefreshToken }
+							: {})
 					}
 				})
 				this.logger.log(
@@ -280,6 +302,7 @@ export class AuthService {
 				email: profile.email,
 				socialId: profile.socialId,
 				authType: profile.provider,
+				appleRefreshToken: profile.appleRefreshToken ?? null,
 				goalMinutes: 10,
 				selectedGenres: {
 					connect: popularGenres.map(genre => ({
@@ -355,11 +378,15 @@ export class AuthService {
 		if (user) throw serverError(HttpStatus.BAD_REQUEST, authErrors.userExist)
 	}
 
-	userFields(user: Pick<User, 'id' | 'email' | 'role'>) {
+	userFields(
+		user: Pick<User, 'id' | 'email' | 'role'> &
+			Partial<Pick<User, 'trackingEnabled'>>
+	) {
 		return {
 			id: user.id,
 			email: user.email,
-			role: user.role
+			role: user.role,
+			trackingEnabled: user.trackingEnabled ?? true
 		}
 	}
 }

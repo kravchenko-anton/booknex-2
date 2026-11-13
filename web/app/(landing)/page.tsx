@@ -19,8 +19,8 @@ const Index = async () => {
 						The easiest way to enjoy books
 					</h1>
 					<p className='text-sm md:text-xl'>
-						{appName} is a mobile reading app that’s filled with thousands of
-						books.
+						{appName} is a free, focused mobile reading app with public-domain
+						classics and your own EPUB files.
 					</p>
 					<Link href={installAppLink}>
 						<Button variant='primary' className='mx-auto mt-4' size={'md'}>

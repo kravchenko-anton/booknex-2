@@ -427,3 +427,17 @@ export async function prefetchEbook(
 		// Background prefetch must stay silent.
 	}
 }
+
+/** Clears all in-memory and on-device cached EPUB files and parsed HTML. */
+export async function clearAllCachedEbooks(): Promise<void> {
+	memoryEbookCache.clear()
+	inflightEbookLoads.clear()
+	inflightRevalidations.clear()
+	lastRevalidatedAt.clear()
+	try {
+		const dir = getBaseEpubDir()
+		await deleteAsync(dir, { idempotent: true })
+	} catch {
+		// Ignore cleanup errors if directory does not exist.
+	}
+}

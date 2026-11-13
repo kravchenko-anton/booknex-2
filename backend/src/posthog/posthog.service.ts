@@ -2,6 +2,7 @@ import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { PostHog } from 'posthog-node'
 import type { EnvConfig } from '../utils/config/env-config.js'
+import { isTrackingSuppressed } from './tracking-context.js'
 
 export interface IdentifyUserInput {
 	distinctId: string
@@ -66,8 +67,30 @@ export class PosthogService implements OnModuleDestroy {
 		return undefined
 	}
 
+	/**
+	 * Distinct IDs (emails) of users who opted out during this process lifetime.
+	 * Covers background work that runs outside a request tracking context.
+	 */
+	private readonly optedOutDistinctIds = new Set<string>()
+
+	/** Records a user's analytics preference so no further events are sent for them. */
+	setUserTrackingPreference(distinctId: string, enabled: boolean) {
+		const key = distinctId.trim()
+		if (!key) return
+		if (enabled) this.optedOutDistinctIds.delete(key)
+		else this.optedOutDistinctIds.add(key)
+	}
+
+	/** True when analytics must not be sent for this event. */
+	isSuppressed(distinctId?: string): boolean {
+		if (!this.client || isTrackingSuppressed()) return true
+		const resolved = this.resolveDistinctId(distinctId)
+		return resolved ? this.optedOutDistinctIds.has(resolved) : false
+	}
+
 	identifyUser(input: IdentifyUserInput) {
-		if (!this.client || !input.distinctId.trim()) return
+		if (!input.distinctId.trim() || this.isSuppressed(input.distinctId)) return
+		if (!this.client) return
 		const distinctId = input.distinctId.trim()
 		const setProps: Record<string, unknown> = {
 			email: input.email ?? distinctId,
@@ -112,7 +135,7 @@ export class PosthogService implements OnModuleDestroy {
 		propertiesOnce?: Record<string, unknown>
 	) {
 		const resolved = this.resolveDistinctId(distinctId)
-		if (!this.client || !resolved) return
+		if (!this.client || !resolved || this.isSuppressed(resolved)) return
 		this.client.setPersonProperties({
 			distinctId: resolved,
 			properties,
@@ -121,7 +144,7 @@ export class PosthogService implements OnModuleDestroy {
 	}
 
 	capture({ distinctId, event, properties, timestamp }: CaptureEventInput) {
-		if (!this.client) return
+		if (!this.client || this.isSuppressed(distinctId)) return
 		const resolvedDistinctId = this.resolveDistinctId(distinctId) ?? 'server'
 		this.client.capture({
 			distinctId: resolvedDistinctId,
@@ -139,7 +162,7 @@ export class PosthogService implements OnModuleDestroy {
 		distinctId?: string,
 		properties?: Record<string, unknown>
 	) {
-		if (!this.client) return
+		if (!this.client || this.isSuppressed(distinctId)) return
 		const resolvedDistinctId = this.resolveDistinctId(distinctId)
 		this.client.captureException(error, resolvedDistinctId, {
 			environment: this.configService.get('NODE_ENV') || 'development',

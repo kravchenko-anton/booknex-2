@@ -5,7 +5,7 @@ import {
 } from '@/components/legal/legal-document'
 import { appName, mailLink } from '@/shared/utils'
 
-const CONTACT_EMAIL = 'booknex.company@gmail.com'
+const CONTACT_EMAIL = 'antkra3@st.amu.edu.pl'
 const EFFECTIVE_DATE = 'November 13, 2026'
 
 export const metadata: Metadata = {
@@ -213,12 +213,16 @@ const sections: LegalSection[] = [
 				type: 'list',
 				items: [
 					{
+						title: 'Analytics & Tracking Opt-Out (Stop Tracking)',
+						text: 'You can disable all product analytics and user-linked diagnostics at any time via Settings → Analytics & Tracking inside the mobile app (or by sending standard HTTP privacy signals such as X-Tracking-Enabled: false, DNT: 1, or Sec-GPC: 1). Turning off Analytics & Tracking immediately opts out PostHog on your device, clears your active PostHog and Sentry user identity, and stops the Booknex backend from recording PostHog events, person properties, or Sentry diagnostics for your account.'
+					},
+					{
 						title: 'Signing Out and Uninstalling',
 						text: 'Signing out clears local authentication tokens from secure device storage and resets your active user identity in PostHog and Sentry. Uninstalling the app deletes local MMKV preferences and cached EPUB files.'
 					},
 					{
-						title: 'Permanent Account Deletion',
-						text: `You may request permanent deletion of your Booknex account and all associated server-side personal data (including profile details, reading history, Focus logs, highlights, impressions, and private uploaded EPUB files) by emailing ${CONTACT_EMAIL} from your registered email address (or using in-app deletion controls where provided in your app version). After ownership verification, we delete or irreversibly anonymize your account records within 30 days, subject to routine backup expiration or legal obligations.`
+						title: 'Permanent Account Deletion (In-App & Email)',
+						text: `You can permanently delete your Booknex account at any time directly inside the app via Settings → Delete account (in compliance with Apple App Store Review Guideline 5.1.1(v)) or by emailing ${CONTACT_EMAIL}. In-app account deletion immediately revokes your Sign in with Apple token via Apple's REST API (where applicable) and permanently deletes your profile, reading history, Focus logs, highlights, impressions, and private uploaded EPUB files from our database and storage.`
 					}
 				]
 			}
@@ -234,7 +238,7 @@ const sections: LegalSection[] = [
 			},
 			{
 				type: 'paragraph',
-				text: 'Subject to applicable law (such as EEA/UK GDPR or California CCPA/CPRA), you have the right to request access to your personal data, correction of inaccurate data, export of portable reading records, restriction or objection to certain processing (including requesting analytics opt-out), and deletion of your account. To exercise any right without discrimination, contact us at booknex.company@gmail.com.'
+				text: `Subject to applicable law (such as EEA/UK GDPR or California CCPA/CPRA), you have the right to request access to your personal data, correction of inaccurate data, export of portable reading records, restriction or objection to certain processing (including toggling off Analytics & Tracking in Settings), and deletion of your account. To exercise any right without discrimination, use the in-app privacy controls or contact us at ${CONTACT_EMAIL}.`
 			}
 		]
 	},

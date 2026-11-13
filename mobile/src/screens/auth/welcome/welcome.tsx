@@ -280,7 +280,8 @@ const Welcome: FC = () => {
 				)
 			}
 			await appleLogin({
-				socialId: credential.identityToken
+				socialId: credential.identityToken,
+				authorizationCode: credential.authorizationCode ?? undefined
 			})
 		} catch (error) {
 			const code =

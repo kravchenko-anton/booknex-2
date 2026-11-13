@@ -3,10 +3,12 @@ import { authRoutes } from '@/navigation/auth-routes'
 import MainTabs from '@/navigation/main-tabs'
 import { fullScreenModalRoutes, modalRoutes } from '@/navigation/modal-routes'
 import type { TypeRootStackParameterListType } from '@/navigation/navigation-types'
+import { tabHomeByRoot } from '@/navigation/tab-homes'
 import { routes } from '@/navigation/user-routes'
 import { getRefreshToken } from '@/screens/auth/store/auth-helper'
 import { useAuthStore } from '@/screens/auth/store/auth-store'
 import { normalizeScreenName, trackScreen } from '@/utils/posthog'
+import { infoToast } from '@/utils/toast'
 import { useShallow } from 'zustand/react/shallow'
 import {
 	asReadingHistory,
@@ -32,7 +34,11 @@ import {
 } from 'react-native-safe-area-context'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 
-const authRequiredRoutes = new Set(routes.map(route => route.name))
+const authRequiredRoutes = new Set<string>([
+	...routes.map(route => route.name),
+	...Object.values(tabHomeByRoot),
+	'Main'
+])
 
 type AppStackParams = TypeRootStackParameterListType & {
 	Main: undefined
@@ -56,6 +62,10 @@ const Navigation: FC = () => {
 		}))
 	)
 	const [hydrated, setHydrated] = useState(useAuthStore.persist.hasHydrated())
+	const [bootSessionVerified, setBootSessionVerified] = useState(
+		() =>
+			useAuthStore.persist.hasHydrated() && !useAuthStore.getState().user
+	)
 	const queryClient = useQueryClient()
 	const clearSyncedHistory = useReadingProgressStore(
 		state => state.clearSyncedHistory
@@ -97,14 +107,15 @@ const Navigation: FC = () => {
 		)
 	}, [navReference])
 
-	const checkRefreshToken = async (
-		route: keyof TypeRootStackParameterListType
-	) => {
+	const checkRefreshToken = async (route?: string) => {
 		if (!useAuthStore.persist.hasHydrated()) return
 		if (!route || !authRequiredRoutes.has(route)) return
 		const refreshToken = await getRefreshToken()
 		const currentUser = useAuthStore.getState().user
-		if (!refreshToken && currentUser) useAuthStore.getState().logout()
+		if (!refreshToken && currentUser) {
+			useAuthStore.getState().expireSession('missing_refresh_token_on_route')
+			infoToast('Session expired. Please sign in again.')
+		}
 	}
 
 	useEffect(() => {
@@ -116,25 +127,52 @@ const Navigation: FC = () => {
 	}, [])
 
 	useEffect(() => {
-		const unsubscribe = navReference.addListener('state', () => {
-			const route = navReference.getCurrentRoute()
-				?.name as keyof TypeRootStackParameterListType
+		if (!hydrated || bootSessionVerified) return
+		let cancelled = false
 
-			if (route) checkRefreshToken(route)
+		const verifyInitialSession = async () => {
+			try {
+				const currentUser = useAuthStore.getState().user
+				if (currentUser) {
+					const refreshToken = await getRefreshToken()
+					if (!refreshToken && !cancelled) {
+						useAuthStore
+							.getState()
+							.expireSession('missing_refresh_token_on_boot')
+					}
+				}
+			} catch {
+				// Let active API requests handle transient SecureStore access errors.
+			} finally {
+				if (!cancelled) setBootSessionVerified(true)
+			}
+		}
+
+		void verifyInitialSession()
+		return () => {
+			cancelled = true
+		}
+	}, [hydrated, bootSessionVerified])
+
+	useEffect(() => {
+		const unsubscribe = navReference.addListener('state', () => {
+			const route = navReference.getCurrentRoute()?.name
+
+			if (route) void checkRefreshToken(route)
 		})
 
 		return unsubscribe
 	}, [])
 
 	useEffect(() => {
-		if (!hydrated) return
+		if (!hydrated || !bootSessionVerified) return
 		const frame = requestAnimationFrame(() => {
 			syncCurrentScreen()
 		})
 		return () => cancelAnimationFrame(frame)
-	}, [hydrated, syncCurrentScreen, user])
+	}, [bootSessionVerified, hydrated, syncCurrentScreen, user])
 
-	if (!hydrated) return null
+	if (!hydrated || !bootSessionVerified) return null
 
 	return (
 		<SafeAreaProvider

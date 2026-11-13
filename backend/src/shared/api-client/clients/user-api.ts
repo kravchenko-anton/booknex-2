@@ -29,6 +29,8 @@ import { UserCatalogOutput } from '../models/index.js';
 import { UserLibraryOutput } from '../models/index.js';
 // @ts-ignore
 import { UserStatistics } from '../models/index.js';
+// @ts-ignore
+import { DeleteAccountDto, DeleteAccountOutput, PrivacySettingsOutput, UpdateTrackingDto } from '../models/index.js';
 /**
  * UserApi - axios parameter creator
  * @export
@@ -461,6 +463,62 @@ export const UserApiAxiosParamCreator = function (configuration?: Configuration)
                 options: localVarRequestOptions,
             };
         },
+        getPrivacy: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/user/privacy`;
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options };
+            const localVarHeaderParameter = {} as any;
+            await setBearerAuthToObject(localVarHeaderParameter, configuration);
+            const headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = { ...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers };
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        updateTracking: async (updateTrackingDto: UpdateTrackingDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            assertParamExists('updateTracking', 'updateTrackingDto', updateTrackingDto);
+            const localVarPath = `/user/tracking`;
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options };
+            const localVarHeaderParameter = {} as any;
+            await setBearerAuthToObject(localVarHeaderParameter, configuration);
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            const headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = { ...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers };
+            localVarRequestOptions.data = serializeDataIfNeeded(updateTrackingDto, localVarRequestOptions, configuration);
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        deleteAccount: async (deleteAccountDto: DeleteAccountDto = {}, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/user/delete-account`;
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options };
+            const localVarHeaderParameter = {} as any;
+            await setBearerAuthToObject(localVarHeaderParameter, configuration);
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            const headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = { ...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers };
+            localVarRequestOptions.data = serializeDataIfNeeded(deleteAccountDto, localVarRequestOptions, configuration);
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -604,6 +662,24 @@ export const UserApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['UserApi.toggleSave']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        async getPrivacy(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PrivacySettingsOutput>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getPrivacy(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UserApi.getPrivacy']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        async updateTracking(updateTrackingDto: UpdateTrackingDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PrivacySettingsOutput>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateTracking(updateTrackingDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UserApi.updateTracking']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        async deleteAccount(deleteAccountDto: DeleteAccountDto = {}, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DeleteAccountOutput>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteAccount(deleteAccountDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UserApi.deleteAccount']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -713,6 +789,15 @@ export const UserApiFactory = function (configuration?: Configuration, basePath?
          */
         toggleSave(slug: string, options?: any): AxiosPromise<boolean> {
             return localVarFp.toggleSave(slug, options).then((request) => request(axios, basePath));
+        },
+        getPrivacy(options?: any): AxiosPromise<PrivacySettingsOutput> {
+            return localVarFp.getPrivacy(options).then((request) => request(axios, basePath));
+        },
+        updateTracking(updateTrackingDto: UpdateTrackingDto, options?: any): AxiosPromise<PrivacySettingsOutput> {
+            return localVarFp.updateTracking(updateTrackingDto, options).then((request) => request(axios, basePath));
+        },
+        deleteAccount(deleteAccountDto: DeleteAccountDto = {}, options?: any): AxiosPromise<DeleteAccountOutput> {
+            return localVarFp.deleteAccount(deleteAccountDto, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -844,6 +929,18 @@ export class UserApi extends BaseAPI {
      */
     public toggleSave(slug: string, options?: RawAxiosRequestConfig) {
         return UserApiFp(this.configuration).toggleSave(slug, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    public getPrivacy(options?: RawAxiosRequestConfig) {
+        return UserApiFp(this.configuration).getPrivacy(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    public updateTracking(updateTrackingDto: UpdateTrackingDto, options?: RawAxiosRequestConfig) {
+        return UserApiFp(this.configuration).updateTracking(updateTrackingDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    public deleteAccount(deleteAccountDto: DeleteAccountDto = {}, options?: RawAxiosRequestConfig) {
+        return UserApiFp(this.configuration).deleteAccount(deleteAccountDto, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
