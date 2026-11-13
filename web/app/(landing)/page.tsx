@@ -1,26 +1,14 @@
 import { ScreensDemoSection } from '@/app/(landing)/screens-demo-section'
 import { ShowcaseSection } from '@/app/(landing)/showcase-section'
 import { Button } from '@/components/ui'
-import api from '@/services/api'
+import { getPicksOfTheWeek } from '@/lib/catalog'
 import { appName, installAppLink } from '@/shared/utils'
 import Link from 'next/link'
 
-const getData = async () => {
-	try {
-		const { data } = await api.catalog.picksOfTheWeek()
-		return {
-			picksOfTheWeek: data
-		}
-	} catch {
-		return {
-			picksOfTheWeek: []
-		}
-	}
-}
 export const revalidate = 3600
 
 const Index = async () => {
-	const { picksOfTheWeek } = await getData()
+	const picksOfTheWeek = await getPicksOfTheWeek()
 	return (
 		<div>
 			<div

@@ -1,3 +1,4 @@
+export * from './apple-auth-dto';
 export * from './auth-dto';
 export * from './auth-output';
 export * from './auth-output-user';

@@ -1,3 +1,4 @@
+export { default as Apple } from '../apple.svg'
 export { default as ArrowLeft } from '../arrow-left.svg'
 export { default as Bookmarked } from '../book-marked.svg'
 export { default as Book } from '../book-open-text.svg'

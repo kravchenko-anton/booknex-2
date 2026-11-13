@@ -8,7 +8,9 @@ const environmentSchema = z.object({
 	GOOGLE_IOS_CLIENT_ID: z
 		.string()
 		.optional()
-		.transform(value => (value && value.length >= 5 ? value : undefined))
+		.transform(value => (value && value.length >= 5 ? value : undefined)),
+	POSTHOG_API_KEY: z.string().default(''),
+	POSTHOG_HOST: z.string().default('https://us.i.posthog.com')
 })
 
 const extra = Constants.expoConfig?.extra as
@@ -17,6 +19,8 @@ const extra = Constants.expoConfig?.extra as
 			serverUrl?: string
 			googleWebClientId?: string
 			googleIosClientId?: string
+			posthogApiKey?: string
+			posthogHost?: string
 	  }
 	| undefined
 
@@ -38,5 +42,15 @@ export const env = environmentSchema.parse({
 		process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ??
 		extra?.googleWebClientId ??
 		process.env.GOOGLE_WEB_CLIENT_ID,
-	GOOGLE_IOS_CLIENT_ID: rawIosClientId || undefined
+	GOOGLE_IOS_CLIENT_ID: rawIosClientId || undefined,
+	POSTHOG_API_KEY:
+		process.env.EXPO_PUBLIC_POSTHOG_API_KEY ??
+		extra?.posthogApiKey ??
+		process.env.POSTHOG_API_KEY ??
+		'',
+	POSTHOG_HOST:
+		process.env.EXPO_PUBLIC_POSTHOG_HOST ??
+		extra?.posthogHost ??
+		process.env.POSTHOG_HOST ??
+		'https://us.i.posthog.com'
 })

@@ -41,7 +41,6 @@ const nextConfig: NextConfig = {
 		remotePatterns: storagePatterns
 	},
 	env: {
-		CLIENT_ID: process.env.CLIENT_ID,
 		SERVER_URL: process.env.SERVER_URL,
 		STORAGE_URL: process.env.STORAGE_URL
 	},

@@ -16,6 +16,10 @@ export const GoogleAuthSchema = z.object({
 	socialId: z.string()
 })
 
+export const AppleAuthSchema = z.object({
+	socialId: z.string()
+})
+
 export const AuthUserSchema = z.object({
 	email: z.string().email(),
 	role: z.nativeEnum(Role)

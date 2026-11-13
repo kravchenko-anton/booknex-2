@@ -186,4 +186,5 @@ enum StorageFolderEnum {
 enum AuthType {
   email
   google
+  apple
 }

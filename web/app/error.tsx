@@ -1,11 +1,11 @@
-'use client' // Error components must be Client Components
+'use client'
 
 import { Button } from '@/components/ui'
 import { Color } from '@/shared/colors'
 import type { FunctionType } from '@/shared/types'
 import { NothingFound } from '@/shared/illustrations/react'
 import { useEffect } from 'react'
-//TODO: сделать с показом полной ошибки
+
 const Error = ({
 	error,
 	reset

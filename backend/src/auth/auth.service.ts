@@ -4,13 +4,18 @@ import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { Role, type User } from '../generated/prisma/client.js'
 import { hash, verify } from 'argon2'
+import { createRemoteJWKSet, jwtVerify } from 'jose'
 import { authErrors, globalErrors } from '../shared/errors.js'
 import { OAuth2Client } from 'google-auth-library'
 import { ReturnGenreObject } from '../genre/return.genre.object.js'
 import { UserService } from '../user/user.service.js'
 import { serverError } from '../utils/helpers/server-error.js'
 import { PrismaService } from '../utils/services/prisma.service.js'
-import type { AuthDto, GoogleAuthDto } from './auth.dto.js'
+import type { AppleAuthDto, AuthDto, GoogleAuthDto } from './auth.dto.js'
+
+const appleJwks = createRemoteJWKSet(
+	new URL('https://appleid.apple.com/auth/keys')
+)
 
 @Injectable()
 export class AuthService {
@@ -78,11 +83,10 @@ export class AuthService {
 
 		const user = await this.prisma.user.findUnique({
 			where: {
-				socialId: data?.sub
+				socialId: data.sub
 			}
 		})
 		if (user) {
-			console.log('User exist and i just logged in')
 			const tokens = this.issueToken(user.id)
 
 			return {
@@ -92,7 +96,7 @@ export class AuthService {
 			}
 		}
 
-		if (!data?.email)
+		if (!data.email)
 			throw serverError(HttpStatus.BAD_REQUEST, authErrors.invalidGoogleToken)
 		await this.checkEmailExist(data.email)
 		const popularGenres = await this.getPopular()
@@ -100,6 +104,7 @@ export class AuthService {
 			data: {
 				email: data.email,
 				socialId: data.sub,
+				authType: 'google',
 				goalMinutes: 10,
 				selectedGenres: {
 					connect: popularGenres.map(genre => ({
@@ -110,9 +115,71 @@ export class AuthService {
 				fullName:
 					data.given_name && data.family_name
 						? `${data.given_name} ${data.family_name}`
-						: data?.email?.split('@')[0],
+						: data.email.split('@')[0],
 				picture: data.picture || 'fallback.png',
 				location: data.locale || 'unknown'
+			}
+		})
+
+		const newTokens = this.issueToken(newUser.id)
+		return {
+			type: 'register',
+			user: this.userFields(newUser),
+			...newTokens
+		}
+	}
+
+	async appleSign(dto: AppleAuthDto) {
+		const audience = this.configService.getOrThrow('APPLE_CLIENT_ID')
+		const payload = await jwtVerify(dto.socialId, appleJwks, {
+			issuer: 'https://appleid.apple.com',
+			audience
+		})
+			.then(result => result.payload)
+			.catch(() => {
+				throw serverError(HttpStatus.BAD_REQUEST, authErrors.invalidAppleToken)
+			})
+
+		const sub = typeof payload.sub === 'string' ? payload.sub : null
+		if (!sub)
+			throw serverError(HttpStatus.BAD_REQUEST, authErrors.invalidAppleToken)
+
+		const user = await this.prisma.user.findUnique({
+			where: {
+				socialId: sub
+			}
+		})
+		if (user) {
+			const tokens = this.issueToken(user.id)
+			return {
+				type: 'login',
+				user: this.userFields(user),
+				...tokens
+			}
+		}
+
+		const email =
+			typeof payload.email === 'string' ? payload.email : undefined
+		if (!email)
+			throw serverError(HttpStatus.BAD_REQUEST, authErrors.invalidAppleToken)
+
+		await this.checkEmailExist(email)
+		const popularGenres = await this.getPopular()
+		const newUser = await this.prisma.user.create({
+			data: {
+				email,
+				socialId: sub,
+				authType: 'apple',
+				goalMinutes: 10,
+				selectedGenres: {
+					connect: popularGenres.map(genre => ({
+						id: genre.id
+					}))
+				},
+				role: Role.user,
+				fullName: email.split('@')[0],
+				picture: 'fallback.png',
+				location: 'unknown'
 			}
 		})
 

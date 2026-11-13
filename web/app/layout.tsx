@@ -1,8 +1,5 @@
-// Import env need for zod validation all env set up
-
 import '../env-config'
 
-import Providers from '@/providers/app-provider'
 import { appName } from '@/shared/utils'
 import { Space_Grotesk } from 'next/font/google'
 import type { ReactNode } from 'react'
@@ -14,15 +11,14 @@ export const metadata = {
 }
 
 const font = Space_Grotesk({ subsets: ['latin'] })
+
 const RootLayout = ({ children }: { children: ReactNode }) => (
 	<html lang='en'>
 		<head>
 			<link rel='icon' href='/favicon.png' />
 			<meta charSet='utf-8' />
 		</head>
-		<body style={{ ...font.style }}>
-			<Providers>{children}</Providers>
-		</body>
+		<body style={{ ...font.style }}>{children}</body>
 	</html>
 )
 

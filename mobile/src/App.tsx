@@ -1,6 +1,7 @@
 import Navigation from '@/navigation/navigation'
 import Toast from '@/ui/toast'
 import { clientStorage } from '@/utils/mmkv-wrapper'
+import { posthog } from '@/utils/posthog'
 import { infoToast } from '@/utils/toast'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import NetInfo, { useNetInfo } from '@react-native-community/netinfo'
@@ -16,9 +17,10 @@ import {
 	SpaceGrotesk_700Bold
 } from '@expo-google-fonts/space-grotesk'
 import { loadAsync } from 'expo-font'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { StatusBar } from 'expo-status-bar'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { PostHogProvider } from 'posthog-react-native'
 import { env } from '@/env-config'
 
 const queryClient = new QueryClient({
@@ -62,6 +64,20 @@ const spaceGrotesk = {
 	'SpaceGrotesk-Bold': SpaceGrotesk_700Bold
 }
 
+const AnalyticsProvider = ({ children }: { children: ReactNode }) => {
+	if (!posthog) return children
+	return (
+		<PostHogProvider
+			client={posthog}
+			autocapture={{
+				captureScreens: false,
+				captureTouches: false
+			}}>
+			{children}
+		</PostHogProvider>
+	)
+}
+
 const App = () => {
 	const { isConnected } = useNetInfo()
 	const [fontsLoaded, setFontsLoaded] = useState(false)
@@ -86,29 +102,31 @@ const App = () => {
 	}, [isConnected])
 	if (!fontsLoaded) return null
 	return (
-		<PersistQueryClientProvider
-			client={queryClient}
-			persistOptions={{
-				persister: clientPersister,
-				dehydrateOptions: {
-					// Paused mutations without mutationFn defaults hang forever after rehydrate.
-					shouldDehydrateMutation: () => false
-				}
-			}}
-			onSuccess={() => {
-				void queryClient.resumePausedMutations()
-			}}>
-			<GestureHandlerRootView
-				style={{
-					flex: 1
+		<AnalyticsProvider>
+			<PersistQueryClientProvider
+				client={queryClient}
+				persistOptions={{
+					persister: clientPersister,
+					dehydrateOptions: {
+						// Paused mutations without mutationFn defaults hang forever after rehydrate.
+						shouldDehydrateMutation: () => false
+					}
+				}}
+				onSuccess={() => {
+					void queryClient.resumePausedMutations()
 				}}>
-				<BottomSheetModalProvider>
-					<Navigation />
-				</BottomSheetModalProvider>
-			</GestureHandlerRootView>
-			<Toast />
-			<StatusBar style='light' />
-		</PersistQueryClientProvider>
+				<GestureHandlerRootView
+					style={{
+						flex: 1
+					}}>
+					<BottomSheetModalProvider>
+						<Navigation />
+					</BottomSheetModalProvider>
+				</GestureHandlerRootView>
+				<Toast />
+				<StatusBar style='light' />
+			</PersistQueryClientProvider>
+		</AnalyticsProvider>
 	)
 }
 

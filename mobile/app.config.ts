@@ -28,9 +28,16 @@ const config: ExpoConfig = {
 	orientation: 'portrait',
 	icon: './assets/icon.png',
 	userInterfaceStyle: 'dark',
+	runtimeVersion: {
+		policy: 'appVersion'
+	},
+	updates: {
+		url: 'https://u.expo.dev/aa363a49-823b-4b2e-828f-8204d270294c'
+	},
 	ios: {
 		supportsTablet: true,
-		bundleIdentifier: 'com.booknex.app'
+		bundleIdentifier: 'com.booknex.app',
+		usesAppleSignIn: true
 	},
 	android: {
 		package: 'com.booknex.app',
@@ -48,6 +55,8 @@ const config: ExpoConfig = {
 		'expo-font',
 		'react-native-bottom-tabs',
 		'expo-secure-store',
+		'expo-localization',
+		'expo-apple-authentication',
 		[
 			'expo-splash-screen',
 			{
@@ -67,7 +76,13 @@ const config: ExpoConfig = {
 		storageUrl:
 			process.env.EXPO_PUBLIC_STORAGE_URL ?? process.env.STORAGE_URL,
 		googleWebClientId,
-		googleIosClientId
+		googleIosClientId,
+		posthogApiKey:
+			process.env.EXPO_PUBLIC_POSTHOG_API_KEY ?? process.env.POSTHOG_API_KEY,
+		posthogHost:
+			process.env.EXPO_PUBLIC_POSTHOG_HOST ??
+			process.env.POSTHOG_HOST ??
+			'https://us.i.posthog.com'
 	}
 }
 

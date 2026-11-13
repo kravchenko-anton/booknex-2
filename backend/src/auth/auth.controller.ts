@@ -1,6 +1,12 @@
 import { Body, Controller, Post } from '@nestjs/common'
 import { ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger'
-import { AuthDto, AuthOutput, GoogleAuthDto, RefreshDto } from './auth.dto.js'
+import {
+	AppleAuthDto,
+	AuthDto,
+	AuthOutput,
+	GoogleAuthDto,
+	RefreshDto
+} from './auth.dto.js'
 import { AuthService } from './auth.service.js'
 
 @ApiTags('🔐 auth')
@@ -19,6 +25,19 @@ export class AuthController {
 	})
 	async googleSign(@Body() dto: GoogleAuthDto): Promise<AuthOutput> {
 		return this.authService.googleSign(dto)
+	}
+
+	@Post('/apple-sign')
+	@ApiOkResponse({
+		description: 'Return access and refresh token',
+		type: AuthOutput
+	})
+	@ApiBody({
+		type: AppleAuthDto,
+		description: 'Sign in with Apple account'
+	})
+	async appleSign(@Body() dto: AppleAuthDto): Promise<AuthOutput> {
+		return this.authService.appleSign(dto)
 	}
 
 	@Post('/mail-register')

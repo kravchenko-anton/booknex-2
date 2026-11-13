@@ -4,11 +4,11 @@ import { Button, ScrollLayout, Title } from '@/ui'
 import { errorToast } from '@/utils/toast'
 import { Color } from '@/shared/colors'
 import { appName } from '@/shared/utils'
-import { Book, Google, Mail } from '@/shared/icons/react-native'
+import { Apple, Book, Google, Mail } from '@/shared/icons/react-native'
 import { Login as LoginIllustration } from '@/shared/illustrations/react-native'
 import { env } from '@/env-config'
 import Constants from 'expo-constants'
-import { useLayoutEffect, type FC } from 'react'
+import { useEffect, useLayoutEffect, useState, type FC } from 'react'
 import { Linking, NativeModules, Platform, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 
@@ -28,9 +28,10 @@ const isGoogleNativeAvailable = () => {
 }
 
 const Welcome: FC = () => {
-	const { googleLogin } = useAuthStore(
+	const { googleLogin, appleLogin } = useAuthStore(
 		useShallow(state => ({
-			googleLogin: state.googleLogin
+			googleLogin: state.googleLogin,
+			appleLogin: state.appleLogin
 		}))
 	)
 	const {
@@ -38,6 +39,7 @@ const Welcome: FC = () => {
 		onCreateAccount,
 		onContinueWithMail
 	} = useAuthorize()
+	const [appleAvailable, setAppleAvailable] = useState(false)
 
 	useLayoutEffect(() => {
 		if (!isGoogleNativeAvailable()) return
@@ -53,6 +55,13 @@ const Welcome: FC = () => {
 				})
 			}
 		)
+	}, [])
+
+	useEffect(() => {
+		if (Platform.OS !== 'ios') return
+		void import('expo-apple-authentication').then(AppleAuthentication => {
+			void AppleAuthentication.isAvailableAsync().then(setAppleAvailable)
+		})
 	}, [])
 
 	const signIn = async () => {
@@ -82,6 +91,31 @@ const Welcome: FC = () => {
 				socialId: result.data.idToken
 			})
 		} catch {
+			errorToast('Something went wrong')
+		}
+	}
+
+	const signInWithApple = async () => {
+		try {
+			const AppleAuthentication = await import('expo-apple-authentication')
+			const credential = await AppleAuthentication.signInAsync({
+				requestedScopes: [
+					AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+					AppleAuthentication.AppleAuthenticationScope.EMAIL
+				]
+			})
+			if (!credential.identityToken) {
+				return errorToast('Something went wrong')
+			}
+			appleLogin({
+				socialId: credential.identityToken
+			})
+		} catch (error) {
+			const code =
+				error && typeof error === 'object' && 'code' in error
+					? String((error as { code?: string }).code)
+					: ''
+			if (code === 'ERR_REQUEST_CANCELED') return
 			errorToast('Something went wrong')
 		}
 	}
@@ -118,6 +152,17 @@ const Welcome: FC = () => {
 					onPress={signIn}>
 					Continue with Google
 				</Button>
+				{appleAvailable ? (
+					<Button
+						size='md'
+						isLoading={authLoading === 'apple'}
+						className='mb-3 py-2'
+						icon={Apple}
+						variant='muted'
+						onPress={signInWithApple}>
+						Continue with Apple
+					</Button>
+				) : null}
 				<Button
 					size='md'
 					variant='muted'

@@ -22,6 +22,8 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base.js';
 // @ts-ignore
+import { AppleAuthDto } from '../models/index.js';
+// @ts-ignore
 import { AuthDto } from '../models/index.js';
 // @ts-ignore
 import { AuthOutput } from '../models/index.js';
@@ -64,6 +66,37 @@ export const AuthApiAxiosParamCreator = function (configuration?: Configuration)
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(googleAuthDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {AppleAuthDto} appleAuthDto Sign in with Apple account
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        appleSign: async (appleAuthDto: AppleAuthDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            assertParamExists('appleSign', 'appleAuthDto', appleAuthDto)
+            const localVarPath = `/auth/apple-sign`;
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(appleAuthDto, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -199,6 +232,18 @@ export const AuthApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @param {AppleAuthDto} appleAuthDto Sign in with Apple account
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async appleSign(appleAuthDto: AppleAuthDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthOutput>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.appleSign(appleAuthDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthApi.appleSign']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @param {AuthDto} authDto Login user
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -254,6 +299,15 @@ export const AuthApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
+         * @param {AppleAuthDto} appleAuthDto Sign in with Apple account
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        appleSign(appleAuthDto: AppleAuthDto, options?: any): AxiosPromise<AuthOutput> {
+            return localVarFp.appleSign(appleAuthDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @param {AuthDto} authDto Login user
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -298,6 +352,17 @@ export class AuthApi extends BaseAPI {
      */
     public googleSign(googleAuthDto: GoogleAuthDto, options?: RawAxiosRequestConfig) {
         return AuthApiFp(this.configuration).googleSign(googleAuthDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {AppleAuthDto} appleAuthDto Sign in with Apple account
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AuthApi
+     */
+    public appleSign(appleAuthDto: AppleAuthDto, options?: RawAxiosRequestConfig) {
+        return AuthApiFp(this.configuration).appleSign(appleAuthDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -6,6 +6,7 @@ import type { TypeRootStackParameterListType } from '@/navigation/navigation-typ
 import { routes } from '@/navigation/user-routes'
 import { getRefreshToken } from '@/screens/auth/store/auth-helper'
 import { useAuthStore } from '@/screens/auth/store/auth-store'
+import { posthog } from '@/utils/posthog'
 import { useShallow } from 'zustand/react/shallow'
 import {
 	asReadingHistory,
@@ -104,7 +105,13 @@ const Navigation: FC = () => {
 				<NavigationContainer
 					ref={navReference}
 					fallback={<Loader />}
+					onStateChange={() => {
+						const route = navReference.getCurrentRoute()
+						if (route?.name) posthog?.screen(route.name)
+					}}
 					onReady={() => {
+						const route = navReference.getCurrentRoute()
+						if (route?.name) posthog?.screen(route.name)
 						if (user && latestHistory?.bookSlug)
 							navReference.navigate('Reader', {
 								slug: latestHistory.bookSlug,

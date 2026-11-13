@@ -1,1 +1,0 @@
-export { useClickAway } from './useOutsideClick'
