@@ -27,6 +27,6 @@ export const useSearchForm = () => {
 			control,
 			clearSearch
 		}),
-		[searchTerm, searchTerm]
+		[searchTerm, debounceTerm, control]
 	)
 }

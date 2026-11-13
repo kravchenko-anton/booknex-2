@@ -3,7 +3,6 @@ import { HttpStatus, Injectable } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { Role, type User } from '../generated/prisma/client.js'
-import { hash, verify } from 'argon2'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import { authErrors, globalErrors } from '../shared/errors.js'
 import { OAuth2Client } from 'google-auth-library'
@@ -11,7 +10,7 @@ import { ReturnGenreObject } from '../genre/return.genre.object.js'
 import { UserService } from '../user/user.service.js'
 import { serverError } from '../utils/helpers/server-error.js'
 import { PrismaService } from '../utils/services/prisma.service.js'
-import type { AppleAuthDto, AuthDto, GoogleAuthDto } from './auth.dto.js'
+import type { AppleAuthDto, GoogleAuthDto } from './auth.dto.js'
 
 const appleJwks = createRemoteJWKSet(
 	new URL('https://appleid.apple.com/auth/keys')
@@ -31,40 +30,6 @@ export class AuthService {
 			configService.get('GOOGLE_CLIENT_ID'),
 			configService.get('GOOGLE_CLIENT_SECRET')
 		)
-	}
-
-	async login(dto: AuthDto) {
-		const user = await this.validateUser(dto)
-		const tokens = this.issueToken(user.id)
-
-		return {
-			user: this.userFields(user),
-			...tokens
-		}
-	}
-
-	async register(dto: AuthDto) {
-		await this.checkEmailExist(dto.email)
-		const popularGenres = await this.getPopular()
-		const user = await this.prisma.user.create({
-			data: {
-				email: dto.email,
-				authType: 'email',
-				password: await hash(dto.password),
-				goalMinutes: 10,
-				selectedGenres: {
-					connect: popularGenres.map(genre => ({
-						id: genre.id
-					}))
-				}
-			}
-		})
-
-		const tokens = this.issueToken(user.id)
-		return {
-			user: this.userFields(user),
-			...tokens
-		}
 	}
 
 	async googleSign(dto: GoogleAuthDto) {
@@ -224,34 +189,6 @@ export class AuthService {
 			})
 		}
 	}
-	async validateUser(dto: AuthDto) {
-		const user = await this.prisma.user.findUnique({
-			where: {
-				email: dto.email
-			},
-			select: {
-				password: true,
-				id: true,
-				role: true,
-				email: true
-			}
-		})
-		console.log(user)
-		if (!user?.password)
-			throw serverError(
-				HttpStatus.BAD_REQUEST,
-				authErrors.passwordOrEmailInvalid
-			)
-		const isPasswordValid = await verify(user.password, dto.password)
-		if (!isPasswordValid)
-			throw serverError(
-				HttpStatus.BAD_REQUEST,
-				authErrors.passwordOrEmailInvalid
-			)
-
-		return user
-	}
-
 	async getPopular() {
 		return this.prisma.genre.findMany({
 			take: 3,

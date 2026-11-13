@@ -1,5 +1,6 @@
 import type { UpdateReaction } from './reaction.dto.js'
 import { serverError } from '../utils/helpers/server-error.js'
+import { resolveBookId } from '../utils/helpers/resolve-book-id.js'
 import { PrismaService } from '../utils/services/prisma.service.js'
 import { HttpStatus, Injectable } from '@nestjs/common'
 import type { CreateReaction } from '../shared/api-client/index.js'
@@ -10,15 +11,14 @@ export class ReactionService {
 	constructor(private readonly prisma: PrismaService) {}
 
 	async create(userId: string, createReactionDto: CreateReaction) {
-		// Find all reactions in the same xpath
+		const bookId = await resolveBookId(this.prisma, createReactionDto.bookId)
 		const reactionsInXpath = await this.prisma.reaction.findMany({
 			where: {
 				userId,
 				xpath: createReactionDto.xpath,
-				bookId: createReactionDto.bookId
+				bookId
 			}
 		})
-		// Check if reaction already exists in the same offset range and not create inside already created reaction other reaction
 		for (const reaction of reactionsInXpath) {
 			if (
 				(reaction.startOffset <= createReactionDto.startOffset &&
@@ -36,7 +36,8 @@ export class ReactionService {
 		return this.prisma.reaction.create({
 			data: {
 				userId,
-				...createReactionDto
+				...createReactionDto,
+				bookId
 			}
 		})
 	}
@@ -57,10 +58,11 @@ export class ReactionService {
 		})
 	}
 
-	async reactionByBook(booId: string, userId: string) {
+	async reactionByBook(slugOrId: string, userId: string) {
+		const bookId = await resolveBookId(this.prisma, slugOrId)
 		return this.prisma.reaction.findMany({
 			where: {
-				id: booId,
+				bookId,
 				userId,
 				book: {
 					isPublic: true
@@ -96,29 +98,39 @@ export class ReactionService {
 				}
 			}
 		})
-		const booIds = reactionsCount.map(reaction => reaction.bookId)
+		const bookIds = reactionsCount.map(reaction => reaction.bookId)
 		const books = await this.prisma.book.findMany({
 			where: {
-				slug: {
-					in: booIds
+				id: {
+					in: bookIds
 				},
 				isPublic: true
 			},
 			select: {
+				id: true,
 				picture: true,
 				title: true,
 				slug: true,
-				author: true
+				author: {
+					select: {
+						name: true
+					}
+				}
 			}
 		})
-		return reactionsCount.map(reaction => {
-			const book = books.find(book => book.slug === reaction.bookId)
-			if (!book) return
-			return {
-				...book,
-				count: reaction._count.id
-			}
-		})
+		return reactionsCount
+			.map(reaction => {
+				const book = books.find(item => item.id === reaction.bookId)
+				if (!book) return null
+				return {
+					picture: book.picture,
+					title: book.title,
+					slug: book.slug,
+					author: book.author.name,
+					count: reaction._count.id
+				}
+			})
+			.filter(Boolean)
 	}
 
 	async remove(id: string, userId: string) {

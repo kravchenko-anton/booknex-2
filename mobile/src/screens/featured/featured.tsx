@@ -111,6 +111,8 @@ const Featured = () => {
 						renderItem={({ item: book }) => (
 							<BookCard
 								size='md'
+								title={book.title}
+								author={authorName(book.author)}
 								image={{
 									uri: book.picture
 								}}
@@ -118,14 +120,15 @@ const Featured = () => {
 							/>
 						)}
 					/>
-					{featured.booksBySelectedGenres.map(({ genre, books }) => (
+					{(featured.booksBySelectedGenres ?? []).map(({ genre, books }) => (
 						<BannerList
-							key={ Math.random()}
+							key={genre.id}
 							className='mb-4'
-							title={"genre.name"}
+							title={genre.name}
 							data={books}
 							renderItem={({ item: book }) => (
 								<BookCard
+									title={book.title}
 									author={authorName(book.author)}
 									size='md'
 									image={{

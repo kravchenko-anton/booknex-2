@@ -82,14 +82,14 @@ const Navigation: FC = () => {
 	}, [])
 
 	useEffect(() => {
-		const listener = navReference.addListener('state', () => {
+		const unsubscribe = navReference.addListener('state', () => {
 			const route = navReference.getCurrentRoute()
 				?.name as keyof TypeRootStackParameterListType
 
 			if (route) checkRefreshToken(route)
 		})
 
-		return () => navReference.removeListener('state', listener)
+		return unsubscribe
 	}, [])
 
 	if (!hydrated) return null

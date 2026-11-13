@@ -8,7 +8,7 @@ import { useNetInfo } from '@react-native-community/netinfo'
 import { useIsFocused } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { QueryKeys } from '@/shared/utils/query-keys'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
 export const useLibraryWithSync = () => {
@@ -20,6 +20,7 @@ export const useLibraryWithSync = () => {
 			clearHistory: state.clearHistory
 		}))
 	)
+	const pendingClear = useRef(false)
 	const {
 		data: library,
 		isLoading,
@@ -27,7 +28,10 @@ export const useLibraryWithSync = () => {
 		isSuccess
 	} = useQuery({
 		queryKey: QueryKeys.library,
-		queryFn: () => api.user.library(asReadingHistory(history)),
+		queryFn: () => {
+			pendingClear.current = history.length > 0
+			return api.user.library(asReadingHistory(history))
+		},
 		select: data => data.data,
 		staleTime: 0,
 		refetchOnMount: history.length > 0,
@@ -35,8 +39,10 @@ export const useLibraryWithSync = () => {
 	})
 
 	useEffect(() => {
-		isFocus && clearHistory()
-	}, [isSuccess])
+		if (!isSuccess || !isFocus || !pendingClear.current) return
+		pendingClear.current = false
+		clearHistory()
+	}, [isSuccess, isFocus, clearHistory])
 
 	useEffect(() => {
 		if (isConnected && isFocus) refetch()

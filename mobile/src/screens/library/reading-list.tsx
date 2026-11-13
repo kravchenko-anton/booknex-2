@@ -53,12 +53,7 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 	return (
 		<View className='bg-foreground border-bordered mb-0 ml-2 mt-4 rounded-[14px] rounded-r-none border-[1px] border-r-0 p-3 px-0'>
 			<View className='px-4'>
-				<Title
-					weight='bold'
-					color={Color.white}
-					onPress={() => {
-						throw new Error('Check the error.')
-					}}>
+				<Title weight='bold' color={Color.white}>
 					Reading now
 				</Title>
 				<Title weight='regular' className='mb-4' size={'sm'} color={Color.gray}>
@@ -178,7 +173,7 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 							onPress={() => {
 								shareBookWithAuthor(
 									String(activeBookModalContent?.title),
-									String(activeBookModalContent?.author)
+									authorName(activeBookModalContent?.author)
 								)
 								sheetReference.current?.dismiss()
 							}}

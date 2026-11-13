@@ -7,7 +7,7 @@ import { useNetInfo } from '@react-native-community/netinfo'
 import { useIsFocused } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { QueryKeys } from '@/shared/utils/query-keys'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
 export const useStatisticsWithSync = () => {
@@ -19,6 +19,7 @@ export const useStatisticsWithSync = () => {
 			clearHistory: state.clearHistory
 		}))
 	)
+	const pendingClear = useRef(false)
 	const {
 		data: statistics,
 		isLoading,
@@ -26,7 +27,10 @@ export const useStatisticsWithSync = () => {
 		isSuccess
 	} = useQuery({
 		queryKey: QueryKeys.userStatistics,
-		queryFn: () => api.user.statistics(asReadingHistory(history)),
+		queryFn: () => {
+			pendingClear.current = history.length > 0
+			return api.user.statistics(asReadingHistory(history))
+		},
 		select: data => data.data,
 		staleTime: 0,
 		refetchOnWindowFocus: true,
@@ -35,11 +39,10 @@ export const useStatisticsWithSync = () => {
 	})
 
 	useEffect(() => {
-		if (isSuccess) {
-			console.log('sync success, clear history', history)
-			clearHistory()
-		}
-	}, [isSuccess])
+		if (!isSuccess || !pendingClear.current) return
+		pendingClear.current = false
+		clearHistory()
+	}, [isSuccess, clearHistory])
 	useEffect(() => {
 		if (isConnected && isFocus) refetch()
 	}, [])

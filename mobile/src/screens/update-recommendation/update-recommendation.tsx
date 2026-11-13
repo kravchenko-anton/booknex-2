@@ -9,7 +9,7 @@ import { SvgButton } from '@/ui/svg-button/svg-button'
 import { Color } from '@/shared/colors'
 import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
 import { Close } from '@/shared/icons/react-native'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -18,11 +18,23 @@ const UpdateRecommendation = () => {
 	const { bottom } = useSafeAreaInsets()
 	const tabInset = useTabBarInset()
 	const [selectedGenres, setSelectedGenres] = useState<string[]>([])
+	const [prefilled, setPrefilled] = useState(false)
 	const { data: genres } = useQuery({
 		queryKey: QueryKeys.genres.key,
 		queryFn: () => api.genre.catalog(),
 		select: data => data.data
 	})
+	const { data: currentGenres, isLoading: currentLoading } = useQuery({
+		queryKey: QueryKeys.recommendationGenres,
+		queryFn: () => api.recommendation.currentRecommendation(),
+		select: data => data.data
+	})
+
+	useEffect(() => {
+		if (prefilled || !currentGenres) return
+		setSelectedGenres(currentGenres.map(genre => genre.id))
+		setPrefilled(true)
+	}, [currentGenres, prefilled])
 
 	const { mutateAsync: update, isPending: updateLoading } = useMutation({
 		mutationKey: MutationKeys.recommendation.update,
@@ -38,7 +50,7 @@ const UpdateRecommendation = () => {
 	const { navigate } = useTypedNavigation()
 	const footerOffset = Math.max(tabInset, bottom + 12)
 
-	if (!genres) return <Loader />
+	if (!genres || currentLoading) return <Loader />
 	return (
 		<View className='flex-1'>
 			<ScrollLayout

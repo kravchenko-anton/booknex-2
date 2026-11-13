@@ -4,7 +4,7 @@ import { Button, ScrollLayout, Title } from '@/ui'
 import { errorToast } from '@/utils/toast'
 import { Color } from '@/shared/colors'
 import { appName } from '@/shared/utils'
-import { Apple, Book, Google, Mail } from '@/shared/icons/react-native'
+import { Apple, Google } from '@/shared/icons/react-native'
 import { Login as LoginIllustration } from '@/shared/illustrations/react-native'
 import { env } from '@/env-config'
 import Constants from 'expo-constants'
@@ -34,11 +34,7 @@ const Welcome: FC = () => {
 			appleLogin: state.appleLogin
 		}))
 	)
-	const {
-		isLoading: authLoading,
-		onCreateAccount,
-		onContinueWithMail
-	} = useAuthorize()
+	const { isLoading: authLoading } = useAuthorize()
 	const [appleAvailable, setAppleAvailable] = useState(false)
 
 	useLayoutEffect(() => {
@@ -163,34 +159,6 @@ const Welcome: FC = () => {
 						Continue with Apple
 					</Button>
 				) : null}
-				<Button
-					size='md'
-					variant='muted'
-					isLoading={authLoading === 'mail-login'}
-					className='mb-2 py-2'
-					icon={Mail}
-					onPress={onContinueWithMail}>
-					Continue with Email
-				</Button>
-				<View className='border-bordered flex-row items-center justify-center border-b-2 border-b-2'>
-					<Title
-						center
-						weight='bold'
-						size='md'
-						className='bg-background overflow-50 -mb-[11px] mt-2 w-[50px]'>
-						Or
-					</Title>
-				</View>
-				<View className='mt-4'>
-					<Button
-						size='md'
-						className='mb-2 py-2'
-						variant='foreground'
-						icon={Book}
-						onPress={() => onCreateAccount()}>
-						Create account
-					</Button>
-				</View>
 				<Title className='mt-2' color={Color.gray} numberOfLines={4}>
 					By continuing, you agree to our{' '}
 					<Title

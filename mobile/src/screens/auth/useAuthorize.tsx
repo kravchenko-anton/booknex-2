@@ -20,8 +20,6 @@ export const useAuthorize = () => {
 	}, [user, authType])
 
 	return {
-		isLoading,
-		onContinueWithMail: () => navigate('Login'),
-		onCreateAccount: () => navigate('Register')
+		isLoading
 	}
 }

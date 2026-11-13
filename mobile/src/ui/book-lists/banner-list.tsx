@@ -19,12 +19,7 @@ const BannerList = <T,>({
 			style={style}
 			className='bg-foreground border-bordered mb-2 ml-2 mt-4 rounded-[16px] rounded-r-none border-[1px] border-r-0 p-3 px-0'>
 			<View className='px-4'>
-				<Title
-					weight='bold'
-					color={Color.white}
-					onPress={() => {
-						throw new Error('Check the error.')
-					}}>
+				<Title weight='bold' color={Color.white}>
 					{title}
 				</Title>
 				<Title weight='regular' className='mb-4' size={'sm'} color={Color.gray}>

@@ -1,5 +1,9 @@
 import Navigation from '@/navigation/navigation'
 import Toast from '@/ui/toast'
+import {
+	createDevQueryCaches,
+	installDevErrorLogging
+} from '@/utils/dev-error-logging'
 import { clientStorage } from '@/utils/mmkv-wrapper'
 import { posthog } from '@/utils/posthog'
 import { infoToast } from '@/utils/toast'
@@ -17,13 +21,19 @@ import {
 	SpaceGrotesk_700Bold
 } from '@expo-google-fonts/space-grotesk'
 import { loadAsync } from 'expo-font'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { StatusBar } from 'expo-status-bar'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { PostHogProvider } from 'posthog-react-native'
 import { env } from '@/env-config'
 
+installDevErrorLogging()
+
+const { queryCache, mutationCache } = createDevQueryCaches()
+
 const queryClient = new QueryClient({
+	queryCache,
+	mutationCache,
 	defaultOptions: {
 		queries: {
 			networkMode: 'offlineFirst',
@@ -80,6 +90,7 @@ const AnalyticsProvider = ({ children }: { children: ReactNode }) => {
 
 const App = () => {
 	const { isConnected } = useNetInfo()
+	const previousConnected = useRef<boolean | null>(null)
 	const [fontsLoaded, setFontsLoaded] = useState(false)
 	useEffect(() => {
 		let active = true
@@ -96,7 +107,10 @@ const App = () => {
 		}
 	}, [])
 	useEffect(() => {
-		if (isConnected === false) {
+		if (isConnected == null) return
+		const wasConnected = previousConnected.current
+		previousConnected.current = isConnected
+		if (wasConnected === true && isConnected === false) {
 			infoToast('You are offline, some features may not work')
 		}
 	}, [isConnected])

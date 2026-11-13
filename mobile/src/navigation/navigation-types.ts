@@ -8,8 +8,6 @@ export type TypeRootStackParameterListType = {
 	BookImpression: { slug: string }
 	Genre: { slug: string; name: string }
 	Library: undefined
-	Login: undefined
-	Register: undefined
 	Profile: undefined
 	Reactions: { slug: string }
 	Welcome: undefined

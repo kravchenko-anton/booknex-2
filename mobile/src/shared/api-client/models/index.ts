@@ -24,6 +24,7 @@ export * from './full-book-statistics-inner';
 export * from './google-auth-dto';
 export * from './gpt-explain';
 export * from './info-by-slug';
+export * from './impression-dto';
 export * from './parser-dto';
 export * from './reaction-by-book-output';
 export * from './reaction-list-output';

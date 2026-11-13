@@ -13,6 +13,7 @@ import { EbookModule } from './book/ebook/ebook.module.js'
 import { CatalogModule } from './catalog/catalog.module.js'
 import { GenreModule } from './genre/genre.module.js'
 import { HealthModule } from './health/health.module.js'
+import { ImpressionModule } from './impression/impression.module.js'
 import { ParserModule } from './parser/parser.module.js'
 import { ReactionModule } from './reaction/reaction.module.js'
 import { RecommendationModule } from './recommendation/recommendation.module.js'
@@ -52,6 +53,7 @@ import { ReadingModule } from './reading/reading.module.js';
 		HealthModule,
 		EbookModule,
 		ReactionModule,
+		ImpressionModule,
 		ReadingModule
 	],
 	controllers: [AppController],

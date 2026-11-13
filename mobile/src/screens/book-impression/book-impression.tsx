@@ -2,12 +2,16 @@ import { useTypedNavigation, useTypedRoute } from '@/hooks'
 import { RatingSelect } from '@/screens/book-impression/rating-select'
 import { TagsSelect } from '@/screens/book-impression/tags-select'
 
-import { useAuthStore } from '@/screens/auth/store/auth-store'
+import api from '@/api'
 import { Button, Field, Icon, ScrollView, Title } from '@/ui'
 import { errorToast, successToast } from '@/utils/toast'
-import { ImpressionBookSchema, type ReviewBookType } from '@/shared/validation/impression/impression.book.schema'
+import type { ImpressionDto } from '@/shared/api-client'
+import {
+	ImpressionBookSchema,
+	type ReviewBookType
+} from '@/shared/validation/impression/impression.book.schema'
 import { zodResolver } from '@hookform/resolvers/zod'
-import * as Sentry from '@sentry/react-native'
+import { useMutation } from '@tanstack/react-query'
 import { Color } from '@/shared/colors'
 
 import { Close } from '@/shared/icons/react-native'
@@ -15,30 +19,34 @@ import { FinishBook } from '@/shared/illustrations/react-native'
 import type { FC } from 'react'
 import { useForm } from 'react-hook-form'
 import { View } from 'react-native'
-//TODO: проверить эту страницу
 
 const BookImpression: FC = () => {
 	const { params } = useTypedRoute<'BookImpression'>()
 	const { navigate } = useTypedNavigation()
-	const user = useAuthStore(state => state.user)
 
 	const { control, handleSubmit, watch } = useForm<ReviewBookType>({
 		mode: 'onSubmit',
 		resolver: zodResolver(ImpressionBookSchema)
 	})
 
+	const { mutateAsync: submitImpression, isPending } = useMutation({
+		mutationFn: (data: ImpressionDto) =>
+			api.impression.impression(params.slug, data)
+	})
+
 	const rating = watch('rating')
-	const submitReview = async data => {
-		Sentry.captureFeedback({
-			message: `Tags: ${data.tags?.join(', ') ?? ''}
-Rating: ${data.rating} stars
-Comment: ${data.comment ?? 'No comment'}
-Slug: ${params.slug}`,
-			email: user?.email,
-			name: user?.email ?? 'reader'
-		})
-		successToast('Thanks for your feedback!')
-		navigate('Library')
+	const submitReview = async (data: ReviewBookType) => {
+		try {
+			await submitImpression({
+				rating: data.rating,
+				tags: data.tags,
+				comment: data.comment
+			})
+			successToast('Thanks for your feedback!')
+			navigate('Library')
+		} catch {
+			errorToast('Failed to submit feedback')
+		}
 	}
 	return (
 		<ScrollView className='h-full px-2'>
@@ -81,6 +89,7 @@ Slug: ${params.slug}`,
 						size='lg'
 						variant='primary'
 						className='mb-4 w-full'
+						isLoading={isPending}
 						onPress={handleSubmit(submitReview)}>
 						Submit
 					</Button>

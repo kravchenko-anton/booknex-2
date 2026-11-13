@@ -62,6 +62,7 @@ model Book {
   readingBy      User[]           @relation("ReadingBooks")
   readingHistory ReadingHistory[]
   reactions      Reaction[]
+  impressions    Impression[]
   // серия книги может быть одна но не обязательно
   bookSeries     BookSeries?      @relation(fields: [bookSeriesId], references: [id])
   Collections    Collection[]
@@ -141,6 +142,7 @@ model User {
   authType       AuthType         @default(email)
   selectedGenres Genre[]
   reactions      Reaction[]
+  impressions    Impression[]
   picture        String           @default("fallback.png")
   fullName       String           @default("unknown")
   location       String           @default("unknown")
@@ -171,6 +173,23 @@ model ReadingHistory {
   userId         String
 
   @@index([userId], name: "reading_history_user_id_index")
+}
+
+model Impression {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  rating    Int
+  tags      String[]
+  comment   String?
+  user      User     @relation(fields: [userId], references: [id])
+  book      Book     @relation(fields: [bookId], references: [id])
+  userId    String
+  bookId    String
+
+  @@unique([userId, bookId])
+  @@index([userId], name: "impression_user_id_index")
+  @@index([bookId], name: "impression_book_id_index")
 }
 
 enum Role {

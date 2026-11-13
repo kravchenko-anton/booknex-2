@@ -4,6 +4,7 @@ import {
 	CatalogApi,
 	EbookApi,
 	GenreApi,
+	ImpressionApi,
 	ParserApi,
 	ReactionApi,
 	RecommendationApi,
@@ -46,6 +47,7 @@ const storage = new StorageApi(baseParameters, serverUrl, mobileInstance)
 
 const user = new UserApi(baseParameters, serverUrl, mobileInstance)
 const reaction = new ReactionApi(baseParameters, serverUrl, mobileInstance)
+const impression = new ImpressionApi(baseParameters, serverUrl, mobileInstance)
 
 export default {
 	auth,
@@ -53,6 +55,7 @@ export default {
 	catalog,
 	ebook,
 	genre,
+	impression,
 	parser,
 	reaction,
 	recommendation,

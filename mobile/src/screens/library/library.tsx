@@ -33,9 +33,9 @@ const Library = () => {
 			</Header.Head>
 
 			{library ? (
-				library?.readingBooks.length === 0 &&
-				library?.savedBooks.length === 0 &&
-				library?.finishedBooks.length === 0 ? (
+				(library.readingBooks?.length ?? 0) === 0 &&
+				(library.savedBooks?.length ?? 0) === 0 &&
+				(library.finishedBooks?.length ?? 0) === 0 ? (
 					<NothingFount
 						text={
 							'You haven’t saved any books yet. \n' +
@@ -64,9 +64,12 @@ const Library = () => {
 							renderItem={({ item: book }) => (
 								<BookCard
 									size='sm'
+									title={book.title}
 									image={{ uri: book.picture }}
 									author={authorName(book.author)}
-									onPress={() => navigate('Book', { slug: book.slug })}
+									onPress={() =>
+										navigate('Book', { slug: book.slug || book.id })
+									}
 								/>
 							)}
 						/>
@@ -79,9 +82,12 @@ const Library = () => {
 							renderItem={({ item: book }) => (
 								<BookCard
 									size='sm'
+									title={book.title}
 									image={{ uri: book.picture }}
 									author={authorName(book.author)}
-									onPress={() => navigate('Book', { slug: book.slug })}
+									onPress={() =>
+										navigate('Book', { slug: book.slug || book.id })
+									}
 								/>
 							)}
 						/>
@@ -89,9 +95,9 @@ const Library = () => {
 							<Flatlist
 								mt={5}
 								className='mb-4'
-								title='Reations'
+								title='Reactions'
 								scrollEnabled={false}
-								data={userReactionsList}
+								data={userReactionsList.filter(Boolean)}
 								renderItem={({ item: reaction, index }) => (
 									<AnimatedPressable
 										entering={FadeIn.duration(1000).delay(100 * index)}
