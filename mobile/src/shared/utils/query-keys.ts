@@ -77,7 +77,8 @@ export const MutationKeys = {
 		finishReading: ['finish-reading'],
 		removeFromLibrary: ['remove-from-library'],
 		removeBook: ['remove-book'],
-		createBook: ['create-book']
+		createBook: ['create-book'],
+		uploadEpub: ['upload-epub']
 	},
 	review: {
 		sendReview: ['send-impression']

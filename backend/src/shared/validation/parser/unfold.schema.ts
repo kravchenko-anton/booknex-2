@@ -15,5 +15,13 @@ export const UnfoldOutputSchema = z.object({
 			mimeType: z.string(),
 			data: z.string()
 		})
-	)
+	),
+	metadata: z
+		.object({
+			title: z.string().optional(),
+			creator: z.string().optional(),
+			description: z.string().optional(),
+			cover: z.string().optional()
+		})
+		.optional()
 })

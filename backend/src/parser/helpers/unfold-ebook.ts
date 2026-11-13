@@ -14,6 +14,12 @@ const EPub = ((epubModule as { default?: unknown }).default ??
 	chapterRoot: string
 ) => {
 	flow: Array<{ id?: string; title?: string }>
+	metadata: {
+		title?: string
+		creator?: string
+		description?: string
+		cover?: string
+	}
 	listImage: () => Array<{
 		id?: string
 		href?: string
@@ -190,8 +196,14 @@ export const getEbook = async (buffer: Buffer) =>
 					}))
 					resolve({
 						images: finalAnswer.images.filter(img => img.id !== 'cover'),
-						chapters: finalAnswer.chapters
-					}) // Resolve the promise with the finalAnswer object
+						chapters: finalAnswer.chapters,
+						metadata: {
+							title: epub.metadata?.title,
+							creator: epub.metadata?.creator,
+							description: epub.metadata?.description,
+							cover: epub.metadata?.cover
+						}
+					})
 				})
 				.catch(() =>
 					serverError(HttpStatus.BAD_REQUEST, globalErrors.somethingWrong)

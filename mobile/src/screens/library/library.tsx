@@ -2,20 +2,23 @@ import api from '@/api'
 import { useTypedNavigation } from '@/hooks'
 import { ReadingList } from '@/screens/library/reading-list'
 import { useLibraryWithSync } from '@/screens/library/useLibraryWithSync'
-import { BookCard, Flatlist, Image, Loader, ScrollLayout, Title } from '@/ui'
+import { useUploadEpub } from '@/screens/library/useUploadEpub'
+import { BookCard, Button, Flatlist, Image, Loader, ScrollLayout, Title } from '@/ui'
 import { AnimatedPressable } from '@/ui/animated-components'
 import Header from '@/ui/header/header'
 import NothingFount from '@/ui/nothing-fount'
 import { authorName } from '@/utils/author-name'
 import { useQuery } from '@tanstack/react-query'
 import { Color } from '@/shared/colors'
+import { Plus } from '@/shared/icons/react-native'
 import { QueryKeys } from '@/shared/utils/query-keys'
-import { RefreshControl, View } from 'react-native'
+import { ActivityIndicator, RefreshControl, View } from 'react-native'
 import { FadeIn } from 'react-native-reanimated'
 
 const Library = () => {
 	const { navigate } = useTypedNavigation()
 	const { library, refetch, readingList } = useLibraryWithSync()
+	const { pickAndUpload, isUploading } = useUploadEpub()
 	const { data: userReactionsList = [], refetch: userReactionsListRefetch } =
 		useQuery({
 			queryKey: QueryKeys.reaction.list,
@@ -26,22 +29,42 @@ const Library = () => {
 			refetchOnWindowFocus: true
 		})
 
+	const isEmpty =
+		(library?.readingBooks?.length ?? 0) === 0 &&
+		(library?.savedBooks?.length ?? 0) === 0 &&
+		(library?.finishedBooks?.length ?? 0) === 0
+
 	return (
 		<>
 			<Header.Head>
 				<Header.BackWithTitle title='Library' />
+				{isUploading ? (
+					<ActivityIndicator color={Color.white} className='mr-3' />
+				) : (
+					<Header.Icon
+						icon={Plus}
+						className='px-3'
+						onPress={pickAndUpload}
+					/>
+				)}
 			</Header.Head>
 
 			{library ? (
-				(library.readingBooks?.length ?? 0) === 0 &&
-				(library.savedBooks?.length ?? 0) === 0 &&
-				(library.finishedBooks?.length ?? 0) === 0 ? (
+				isEmpty ? (
 					<NothingFount
 						text={
-							'You haven’t saved any books yet. \n' +
-							'Go to the catalog and find something to read.'
-						}
-					/>
+							'You haven’t saved any books yet.\n' +
+							'Upload an EPUB or find something in the catalog.'
+						}>
+						<Button
+							className='mt-4'
+							size='md'
+							variant='primary'
+							isLoading={isUploading}
+							onPress={pickAndUpload}>
+							Upload EPUB
+						</Button>
+					</NothingFount>
 				) : (
 					<ScrollLayout
 						edges={['left', 'right']}

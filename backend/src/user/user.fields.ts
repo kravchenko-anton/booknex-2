@@ -4,6 +4,10 @@ import { returnUserObject } from './return.user.object.js'
 import { Prisma } from '../generated/prisma/client.js'
 import { validator } from '../utils/validation/validator.js'
 
+const libraryBookVisibility = (userId: string): Prisma.BookWhereInput => ({
+	OR: [{ isPublic: true }, { ownerId: userId }]
+})
+
 export const userLibraryFields = (userId: string) =>
 	({
 		where: { id: userId },
@@ -24,21 +28,15 @@ export const userLibraryFields = (userId: string) =>
 						take: 1
 					}
 				},
-				where: {
-					isPublic: true
-				}
+				where: libraryBookVisibility(userId)
 			},
 			finishedBooks: {
 				select: returnBookObject,
-				where: {
-					isPublic: true
-				}
+				where: libraryBookVisibility(userId)
 			},
 			savedBooks: {
 				select: returnBookObject,
-				where: {
-					isPublic: true
-				}
+				where: libraryBookVisibility(userId)
 			}
 		})
 	}) as const

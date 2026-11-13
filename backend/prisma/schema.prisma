@@ -38,7 +38,7 @@ model Book {
   id        String   @id @default(uuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  title     String   @unique
+  title     String
   slug      String   @unique
 
   description   String
@@ -68,11 +68,14 @@ model Book {
   Collections    Collection[]
   keyPoints      String
   author         Author           @relation(fields: [authorId], references: [id])
+  owner          User?            @relation("OwnedBooks", fields: [ownerId], references: [id], onDelete: Cascade)
 
   authorId     String
+  ownerId      String?
   bookSeriesId String?
 
   @@index([id], name: "book_index")
+  @@index([ownerId], name: "book_owner_id_index")
 }
 
 // модель серии книг
@@ -150,6 +153,7 @@ model User {
   savedBooks     Book[]           @relation("SavedBooks")
   finishedBooks  Book[]           @relation("FinishedBooks")
   readingBooks   Book[]           @relation("ReadingBooks")
+  ownedBooks     Book[]           @relation("OwnedBooks")
   readingHistory ReadingHistory[]
 
   @@index([id], name: "user_id_index")

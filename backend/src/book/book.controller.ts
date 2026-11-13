@@ -3,20 +3,36 @@ import {
 	CreateBookDto,
 	FullBook,
 	InfoBySlug,
-	UpdateBookDto
+	UpdateBookDto,
+	UploadEpubOutput
 } from './book.dto.js'
 import {
 	Body,
 	Controller,
 	Delete,
 	Get,
+	MaxFileSizeValidator,
 	Param,
+	ParseFilePipe,
 	Post,
 	Put,
-	Query
+	Query,
+	UploadedFile,
+	UseGuards,
+	UseInterceptors
 } from '@nestjs/common'
-import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger'
+import { FileInterceptor } from '@nestjs/platform-express'
+import type { UploadedFile as UploadedFileType } from '../types/uploaded-file.js'
+import {
+	ApiBearerAuth,
+	ApiBody,
+	ApiConsumes,
+	ApiOkResponse,
+	ApiTags
+} from '@nestjs/swagger'
 import { Auth } from '../auth/decorators/auth.decorator.js'
+import { CurrentUser } from '../auth/decorators/user.decorator.js'
+import { OptionalJwtGuard } from '../utils/guards/optional-jwt.guard.js'
 import { BookService } from './book.service.js'
 
 @ApiTags('📙 book')
@@ -25,10 +41,46 @@ import { BookService } from './book.service.js'
 export class BookController {
 	constructor(private readonly bookService: BookService) {}
 
+	@UseGuards(OptionalJwtGuard)
 	@Get('/info/by-slug/:slug')
 	@ApiOkResponse({ type: InfoBySlug })
-	async infoBySlug(@Param('slug') bookSlug: string): Promise<InfoBySlug> {
-		return this.bookService.infoBySlug(bookSlug)
+	async infoBySlug(
+		@Param('slug') bookSlug: string,
+		@CurrentUser('id') userId?: string
+	): Promise<InfoBySlug> {
+		return this.bookService.infoBySlug(bookSlug, userId)
+	}
+
+	@Auth()
+	@Post('/upload-epub')
+	@ApiOkResponse({ type: UploadEpubOutput })
+	@ApiConsumes('multipart/form-data')
+	@ApiBody({
+		schema: {
+			type: 'object',
+			properties: {
+				file: {
+					type: 'string',
+					format: 'binary'
+				}
+			}
+		}
+	})
+	@UseInterceptors(FileInterceptor('file'))
+	async uploadEpub(
+		@CurrentUser('id') userId: string,
+		@UploadedFile(
+			new ParseFilePipe({
+				validators: [
+					new MaxFileSizeValidator({
+						maxSize: 50_000_000
+					})
+				]
+			})
+		)
+		file: UploadedFileType
+	): Promise<UploadEpubOutput> {
+		return this.bookService.uploadEpub(userId, file)
 	}
 
 	@Auth('admin')

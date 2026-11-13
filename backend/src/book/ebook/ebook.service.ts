@@ -41,7 +41,7 @@ export class EbookService {
 		return ebook
 	}
 
-	async ebookBySlug(slug: string) {
+	async ebookBySlug(slug: string, userId?: string | null) {
 		//TODO: сделать получение твоих цытат и сразу проверку на существование + gold цытаты
 		const book = await this.prisma.book.findUnique({
 			where: { slug },
@@ -49,10 +49,15 @@ export class EbookService {
 				id: true,
 				title: true,
 				ebook: true,
-				picture: true
+				picture: true,
+				ownerId: true,
+				isPublic: true
 			}
 		})
 		if (!book) {
+			throw serverError(HttpStatus.BAD_REQUEST, globalErrors.unknownError)
+		}
+		if (book.ownerId && book.ownerId !== userId) {
 			throw serverError(HttpStatus.BAD_REQUEST, globalErrors.unknownError)
 		}
 		const ebook = await this.storedEbook(slug)
@@ -85,9 +90,10 @@ export class EbookService {
 		}
 
 		const file = dom.window.document.documentElement.outerHTML.toString()
+		const { ownerId: _ownerId, isPublic: _isPublic, ...publicBook } = book
 
 		return {
-			...book,
+			...publicBook,
 			file: wrapEbookInLogic(file, book.picture, book.title),
 			chapters: ebook.map(({ title, chapters }) => ({
 				title,

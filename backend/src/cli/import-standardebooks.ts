@@ -269,13 +269,13 @@ async function importOneBook({
 	allGenres: Array<{ id: string; name: string }>
 }) {
 	let title = meta.title
-	const existingTitle = await prisma.book.findUnique({
+	const existingTitle = await prisma.book.findFirst({
 		where: { title },
 		select: { id: true }
 	})
 	if (existingTitle) {
 		title = `${meta.title} — ${meta.author}`
-		const stillExists = await prisma.book.findUnique({
+		const stillExists = await prisma.book.findFirst({
 			where: { title },
 			select: { id: true }
 		})
