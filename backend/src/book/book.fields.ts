@@ -83,6 +83,7 @@ export const bookCatalogFields = ({
 			author: true,
 			chapters: true,
 			title: true,
+			slug: true,
 			picture: true,
 			id: true,
 			genres: { select: ReturnGenreObject },
