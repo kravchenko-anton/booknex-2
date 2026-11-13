@@ -24,6 +24,7 @@ import { loadAsync } from 'expo-font'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { StatusBar } from 'expo-status-bar'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated'
 import { PostHogProvider } from 'posthog-react-native'
 import { env } from '@/env-config'
 
@@ -135,6 +136,7 @@ const App = () => {
 					style={{
 						flex: 1
 					}}>
+					<ReducedMotionConfig mode={ReduceMotion.Never} />
 					<BottomSheetModalProvider>
 						<Navigation />
 					</BottomSheetModalProvider>

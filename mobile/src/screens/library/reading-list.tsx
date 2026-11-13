@@ -17,7 +17,8 @@ import { Color } from '@/shared/colors'
 import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
 import { Check, Download, MoreHorizontal, Share, Trash } from '@/shared/icons/react-native'
 import React, { type FC, useRef, useState } from 'react'
-import { View } from 'react-native'
+import { Pressable, View } from 'react-native'
+import { ReduceMotion } from 'react-native-reanimated'
 import Animated, { JumpingTransition } from 'react-native-reanimated'
 
 interface ReadingListProperties {
@@ -81,8 +82,8 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 							width: settings.width.md
 						}}>
 						<View className='relative'>
-							<View
-								onTouchEnd={() => {
+							<Pressable
+								onPress={() => {
 									navigate('Reader', {
 										slug: book.slug,
 										initialScrollPosition: book.scrollPosition
@@ -94,7 +95,7 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 									url={book.picture}
 									className='mb-2'
 								/>
-							</View>
+							</Pressable>
 
 							<View className='absolute bottom-3 right-2'>
 								<AnimatedIcon
@@ -123,6 +124,8 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 			/>
 
 			<BottomSheetModal
+				overrideReduceMotion={ReduceMotion.Never}
+				enableDynamicSizing={false}
 				enableContentPanningGesture
 				enableHandlePanningGesture
 				enablePanDownToClose

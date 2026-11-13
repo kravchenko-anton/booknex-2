@@ -1,3 +1,4 @@
+import './src/configure-reanimated-logger'
 import 'react-native-gesture-handler'
 import './global.css'
 import { cssInterop } from 'nativewind'

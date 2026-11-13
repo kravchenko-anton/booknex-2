@@ -18,6 +18,9 @@ import type { TranslateRequest } from '@/screens/reader/components/translator/tr
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type WebView from 'react-native-webview'
 
+const reactionsScript = (reactions: unknown) =>
+	`if (typeof wrapReactionsInMarkTag === 'function') { wrapReactionsInMarkTag(${JSON.stringify(reactions)}); }`
+
 export const useReader = (slug: string, initialScrollPosition: number) => {
 	const { setOptions } = useTypedNavigation()
 	const [readerLoading, setReaderLoading] = useState(true)
@@ -83,9 +86,7 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		onContentLoadEnd: () => {
 			setReaderLoading(false)
 			injectJavaScript(injectStyle(styleTagRef.current))
-			injectJavaScript(
-				`wrapReactionsInMarkTag(${JSON.stringify(reactionBookList)})`
-			)
+			injectJavaScript(reactionsScript(reactionBookList))
 		},
 		onToggleChrome: () =>
 			setReaderHeaderVisible(visible => !visible),
@@ -129,9 +130,7 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 
 	useEffect(() => {
 		if (readerLoading) return
-		injectJavaScript(
-			`wrapReactionsInMarkTag(${JSON.stringify(reactionBookList)})`
-		)
+		injectJavaScript(reactionsScript(reactionBookList))
 	}, [injectJavaScript, reactionBookList, readerLoading])
 
 	return {

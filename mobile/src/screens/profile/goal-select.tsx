@@ -6,6 +6,7 @@ import { Color } from '@/shared/colors'
 import { MutationKeys } from '@/shared/utils/query-keys'
 import type { FC, RefObject } from 'react'
 import { View } from 'react-native'
+import { ReduceMotion } from 'react-native-reanimated'
 import { FlatList } from 'react-native-gesture-handler'
 
 interface GoalSelectModalProperties {
@@ -32,6 +33,8 @@ export const GoalSelectModal: FC<GoalSelectModalProperties> = ({
 	)
 	return (
 		<BottomSheetModal
+			overrideReduceMotion={ReduceMotion.Never}
+			enableDynamicSizing={false}
 			enableContentPanningGesture
 			enableHandlePanningGesture
 			enablePanDownToClose

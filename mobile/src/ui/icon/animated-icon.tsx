@@ -1,4 +1,4 @@
-import { AnimatedPress } from '@/ui'
+import AnimatedPress from '@/ui/animated-press/animated-press'
 import { cn } from '@/utils'
 import { InnerColor } from '@/shared/colors'
 import type { FC } from 'react'

@@ -5,6 +5,9 @@ module.exports = function (api) {
 			['babel-preset-expo', { jsxImportSource: 'nativewind' }],
 			'nativewind/babel'
 		],
-		plugins: ['react-native-reanimated/plugin']
+		plugins: [
+			'./babel/strip-reanimated-native-deps.js',
+			'react-native-reanimated/plugin'
+		]
 	}
 }

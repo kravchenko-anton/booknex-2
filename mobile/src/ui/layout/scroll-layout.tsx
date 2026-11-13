@@ -1,6 +1,6 @@
 import { useTabBarInset } from '@/navigation/use-tab-bar-inset'
 import type { ScrollViewDefaultProperties } from '@/types/component-types'
-import { ScrollView } from '@/ui'
+import ScrollView from '@/ui/scroll-view/scroll-view'
 import { cn } from '@/utils'
 import type { FC, PropsWithChildren } from 'react'
 import { StyleSheet } from 'react-native'
