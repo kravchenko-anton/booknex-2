@@ -37,6 +37,9 @@ const config: ExpoConfig = {
 		'expo-dev-client'
 	],
 	extra: {
+		eas: {
+			projectId: 'aa363a49-823b-4b2e-828f-8204d270294c'
+		},
 		sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DNC ?? process.env.SENTRY_DNC,
 		serverUrl: process.env.EXPO_PUBLIC_SERVER_URL ?? process.env.SERVER_URL,
 		storageUrl:

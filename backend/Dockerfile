@@ -36,6 +36,6 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/prisma.config.ts ./
-COPY .storage-se-import /app/bundled-storage
+COPY --from=build /app/scripts/bootstrap-storage.sh /app/bootstrap-storage.sh
 EXPOSE 7777
-CMD ["sh", "-c", "mkdir -p /storage; if [ -d /app/bundled-storage ] && [ ! -f /storage/.booknex-seeded ]; then echo seeding-storage; cp -a /app/bundled-storage/. /storage/; touch /storage/.booknex-seeded; fi; exec node dist/main.js"]
+CMD ["sh", "/app/bootstrap-storage.sh"]
