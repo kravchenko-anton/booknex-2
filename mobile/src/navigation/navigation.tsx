@@ -19,10 +19,10 @@ import {
 	useNavigationContainerRef
 } from '@react-navigation/native'
 import type { NativeStackNavigationOptions } from '@react-navigation/native-stack'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { ReadingHistory } from '@/shared/api-client'
 import { Color } from '@/shared/colors'
-import { MutationKeys } from '@/shared/utils/query-keys'
+import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
 import * as SplashScreen from 'expo-splash-screen'
 import { type FC, useEffect, useState } from 'react'
 import { View } from 'react-native'
@@ -56,12 +56,21 @@ const Navigation: FC = () => {
 		}))
 	)
 	const [hydrated, setHydrated] = useState(useAuthStore.persist.hasHydrated())
-	const clearHistory = useReadingProgressStore(state => state.clearHistory)
+	const queryClient = useQueryClient()
+	const clearSyncedHistory = useReadingProgressStore(
+		state => state.clearSyncedHistory
+	)
 	const { mutateAsync: syncHistory } = useMutation({
 		mutationKey: MutationKeys.user.syncHistory,
-		mutationFn: (dto: ReadingHistory[]) => api.user.syncHistory(dto),
-		onSuccess: () => {
-			clearHistory()
+		mutationFn: async (dto: ReadingHistory[]) => {
+			await api.user.syncHistory(dto)
+			return dto
+		},
+		onSuccess: dto => {
+			clearSyncedHistory(dto.map(item => item.clientSessionId))
+			if (dto.length > 0) {
+				void queryClient.invalidateQueries({ queryKey: QueryKeys.library })
+			}
 		}
 	})
 	const navReference =
@@ -111,20 +120,50 @@ const Navigation: FC = () => {
 					fallback={<Loader />}
 					onStateChange={() => {
 						const route = navReference.getCurrentRoute()
-						if (route?.name) posthog?.screen(route.name)
+						if (route?.name) {
+							posthog?.screen(route.name)
+							void import('@/utils/error-tracking').then(
+								({ setCurrentScreen }) =>
+									setCurrentScreen(route.name, route.params)
+							)
+						}
 					}}
 					onReady={() => {
 						const route = navReference.getCurrentRoute()
-						if (route?.name) posthog?.screen(route.name)
+						if (route?.name) {
+							posthog?.screen(route.name)
+							void import('@/utils/error-tracking').then(
+								({ setCurrentScreen }) =>
+									setCurrentScreen(route.name, route.params)
+							)
+						}
 						if (user && latestHistory?.bookSlug)
 							navReference.navigate('Reader', {
 								slug: latestHistory.bookSlug,
 								initialScrollPosition: latestHistory.scrollPosition
 							})
 						if (user && initialHistory.length > 0) {
-							void syncHistory(asReadingHistory(initialHistory))
+							void syncHistory(asReadingHistory(initialHistory)).catch(
+								async error => {
+									const { reportError } = await import(
+										'@/utils/error-tracking'
+									)
+									reportError(error, {
+										scope: 'navigation:sync-history',
+										action: 'Sync reading history on startup',
+										level: 'warning'
+									})
+								}
+							)
 						}
-						SplashScreen.hideAsync()
+						void SplashScreen.hideAsync().catch(async error => {
+							const { reportError } = await import('@/utils/error-tracking')
+							reportError(error, {
+								scope: 'navigation:splash',
+								action: 'Hide splash screen',
+								level: 'warning'
+							})
+						})
 					}}>
 					<Stack.Navigator
 						id='root'

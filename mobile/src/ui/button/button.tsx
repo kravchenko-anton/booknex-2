@@ -12,22 +12,31 @@ const Button = ({
 	disabled = false,
 	isLoading = false,
 	icon: Icon,
-
+	haptic,
 	className = '',
 	children = '',
 	...properties
-}: ButtonProperties) => (
-	<AnimatedPress
-		disabled={disabled || isLoading}
-		className={cn(
-			'flex-row items-center justify-center gap-2 rounded-lg',
-			settings.padding[size],
+}: ButtonProperties) => {
+	const defaultHaptic =
+		variant === 'primary' || variant === 'danger' || variant === 'warning'
+			? 'medium'
+			: 'light'
 
-			settings.colors[variant],
-			(disabled || isLoading) && 'opacity-70',
-			className
-		)}
-		{...properties}>
+	return (
+		<AnimatedPress
+			haptic={haptic ?? defaultHaptic}
+			pressScale={0.965}
+			pressTranslateY={1.5}
+			disabled={disabled || isLoading}
+			className={cn(
+				'flex-row items-center justify-center gap-2 rounded-lg',
+				settings.padding[size],
+
+				settings.colors[variant],
+				(disabled || isLoading) && 'opacity-70',
+				className
+			)}
+			{...properties}>
 		{isLoading ? (
 			<ActivityIndicator
 				className='mr-2 mt-0.5'
@@ -54,6 +63,7 @@ const Button = ({
 			{children}
 		</Title>
 	</AnimatedPress>
-)
+	)
+}
 
 export default Button

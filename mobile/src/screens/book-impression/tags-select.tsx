@@ -21,6 +21,7 @@ export const mappedTags = (
 	tags.map(tag => (
 		<Button
 			size='sm'
+			haptic='selection'
 			key={tag.id}
 			variant={selectedTags.includes(tag.name) ? 'primary' : 'muted'}
 			onPress={() => {

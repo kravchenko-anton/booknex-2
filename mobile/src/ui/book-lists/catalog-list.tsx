@@ -32,6 +32,9 @@ const CatalogList = ({
 		)}
 		renderItem={({ item: book }) => (
 			<AnimatedPress
+				haptic='light'
+				pressScale={0.98}
+				pressTranslateY={1}
 				className='mb-4 w-full flex-row justify-between'
 				onPress={() => onElementPress(book.slug || book.id || '')}>
 				<Image className='mb-1 mr-2' height={150} url={book.picture} />

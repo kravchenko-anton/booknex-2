@@ -3,17 +3,18 @@ import { trackMetric } from '@/utils/metrics'
 import api from '@/api'
 import { useTypedNavigation } from '@/hooks'
 import ManageRecommendationMenu from '@/screens/update-recommendation/manage-recommendation-menu'
-import { BookCard, Flatlist, Loader, ScrollLayout, Title } from '@/ui'
+import { AnimatedPress, BookCard, Flatlist, Loader, ScrollLayout, Title } from '@/ui'
 import BannerList from '@/ui/book-lists/banner-list'
 import Header from '@/ui/header/header'
 import { SvgButton } from '@/ui/svg-button/svg-button'
+import { haptics } from '@/utils/haptics'
 import { useQuery } from '@tanstack/react-query'
 import { Color } from '@/shared/colors'
 import type { FeaturedOutput } from '@/shared/api-client'
 import { QueryKeys } from '@/shared/utils/query-keys'
 import { Search } from '@/shared/icons/react-native'
 import { useEffect } from 'react'
-import { Pressable, RefreshControl } from 'react-native'
+import { RefreshControl } from 'react-native'
 
 const isGenreBooksRow = (
 	row: unknown
@@ -46,7 +47,7 @@ const Featured = () => {
 		staleTime: 1000 * 60 * 60 * 24
 	})
 	useEffect(() => {
-		trackMetric('get-featured')
+		if (isSuccess) trackMetric('get-featured')
 	}, [isSuccess])
 
 	const { navigate } = useTypedNavigation()
@@ -54,7 +55,10 @@ const Featured = () => {
 		<>
 			<Header.Head className='border-b-0 px-2 pb-2'>
 				<Header.Logo />
-				<Pressable
+				<AnimatedPress
+					haptic='light'
+					pressScale={0.96}
+					pressTranslateY={1}
 					accessibilityRole='button'
 					accessibilityLabel='Search'
 					hitSlop={6}
@@ -69,7 +73,7 @@ const Featured = () => {
 						numberOfLines={1}>
 						Search
 					</Title>
-				</Pressable>
+				</AnimatedPress>
 			</Header.Head>
 			{featured ? (
 				<ScrollLayout
@@ -79,6 +83,7 @@ const Featured = () => {
 							refreshing={false}
 							tintColor={Color.white}
 							onRefresh={() => {
+								haptics.light()
 								refetch()
 							}}
 						/>

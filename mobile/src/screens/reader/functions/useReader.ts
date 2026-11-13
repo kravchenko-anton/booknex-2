@@ -1,5 +1,6 @@
 import { useTypedNavigation } from '@/hooks'
 import { useCustomizationStore } from '@/screens/reader/components/reader-customization/customization-store'
+import { confirmReaderLinkPress } from '@/screens/reader/functions/handle-reader-link'
 import { injectReaderJavaScript } from '@/screens/reader/functions/inject-javascript'
 import { loadEbookBySlug } from '@/screens/reader/functions/load-ebook'
 import { useFinishBook } from '@/screens/reader/functions/useFinishBook'
@@ -16,6 +17,7 @@ import type { EbookOutput } from '@/shared/api-client'
 import { QueryKeys } from '@/shared/utils/query-keys'
 import type { TranslateRequest } from '@/screens/reader/components/translator/translator'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type WebView from 'react-native-webview'
 
 const reactionsScript = (reactions: unknown) =>
@@ -76,9 +78,27 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		injectReaderJavaScript(viewerReference.current, script)
 	}, [])
 
-	const styleTag = getStyleTag({ colorScheme, ...restUiProperties })
+	const { top: topInset, bottom: bottomInset } = useSafeAreaInsets()
+	const styleTag = getStyleTag({
+		colorScheme,
+		topInset,
+		bottomInset,
+		...restUiProperties
+	})
 	const styleTagRef = useRef(styleTag)
 	styleTagRef.current = styleTag
+
+	const onLinkPress = useCallback(
+		({ href, text }: { href: string; text?: string }) => {
+			confirmReaderLinkPress({
+				href,
+				text,
+				onFollowInternalLink: targetId =>
+					injectJavaScript(`scrollToChapter(${JSON.stringify(targetId)})`)
+			})
+		},
+		[injectJavaScript]
+	)
 
 	const { onMessage } = useReaderMessage({
 		slug,
@@ -101,7 +121,8 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		onTranslate: ({ text, targetLang }) => {
 			setTranslateRequest({ id: Date.now(), text, targetLang })
 			openModal.translate()
-		}
+		},
+		onLinkPress
 	})
 
 	// eslint-disable-next-line
@@ -152,6 +173,7 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		reactionBookList,
 		defaultProperties,
 		styleTag,
-		translateRequest
+		translateRequest,
+		onLinkPress
 	}
 }

@@ -1,10 +1,9 @@
 import type { PressableDefaultProperties } from '@/types/component-types'
-import { Icon, Title } from '@/ui'
+import { AnimatedPress, Icon, Title } from '@/ui'
 import type { IconProperties } from '@/ui/icon/types'
 import { cn } from '@/utils'
 import { Color } from '@/shared/colors'
 import React, { type FC } from 'react'
-import { Pressable } from 'react-native'
 
 export interface SelectListItemType
 	extends PressableDefaultProperties,
@@ -18,9 +17,15 @@ const SelectItem: FC<SelectListItemType> = ({
 	className,
 	title,
 	icon,
+	haptic = 'light',
+	pressScale = 0.98,
+	pressTranslateY = 0.5,
 	...rest
 }) => (
-	<Pressable
+	<AnimatedPress
+		haptic={haptic}
+		pressScale={pressScale}
+		pressTranslateY={pressTranslateY}
 		android_ripple={{ color: Color.muted, foreground: true }}
 		className={cn('mb-2 flex-row items-center', className)}
 		{...rest}>
@@ -28,7 +33,7 @@ const SelectItem: FC<SelectListItemType> = ({
 		<Title size='md' weight='medium' color={color}>
 			{title}
 		</Title>
-	</Pressable>
+	</AnimatedPress>
 )
 
 export default SelectItem

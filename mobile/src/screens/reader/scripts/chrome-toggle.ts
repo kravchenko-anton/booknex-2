@@ -13,9 +13,10 @@ export const chromeToggleScript = `
 	var lastToggleAt = 0;
 
 	function isInteractiveTarget(target) {
-		if (!target || !target.closest) return false;
+		var el = target && target.nodeType === 3 ? target.parentElement : target;
+		if (!el || !el.closest) return false;
 		return Boolean(
-			target.closest('a, button, input, textarea, select, mark, #select-menu, .finish-book-button, .finish-book-button-container')
+			el.closest('a, button, input, textarea, select, mark, #select-menu, .finish-book-button, .finish-book-button-container')
 		);
 	}
 

@@ -2,6 +2,7 @@ import { env } from '@/env-config'
 import { useTypedNavigation } from '@/hooks'
 import { getAccessToken } from '@/screens/auth/store/auth-helper'
 import { cacheLocalEpub } from '@/screens/reader/functions/load-ebook'
+import { haptics } from '@/utils/haptics'
 import { errorToast, successToast } from '@/utils/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import * as DocumentPicker from 'expo-document-picker'
@@ -69,12 +70,21 @@ export const useUploadEpub = () => {
 			const asset = result.assets[0]
 			const name = asset.name?.toLowerCase() || ''
 			if (!name.endsWith('.epub') && asset.mimeType !== 'application/epub+zip') {
-				errorToast('Please select an EPUB file')
+				errorToast('Please select an EPUB file', {
+					scope: 'library:upload-epub',
+					action: 'Validate selected EPUB file',
+					level: 'warning',
+					extra: { fileName: asset.name, mimeType: asset.mimeType }
+				})
 				return
 			}
+			haptics.light()
 			await mutateAsync(asset)
 		} catch (error) {
-			errorToast(error)
+			errorToast(error, {
+				scope: 'library:upload-epub',
+				action: 'Upload EPUB book'
+			})
 		} finally {
 			setPicking(false)
 		}

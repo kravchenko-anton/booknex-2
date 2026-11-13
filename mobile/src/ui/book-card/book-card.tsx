@@ -11,9 +11,15 @@ const BookCard: FC<BookCardProperties> = ({
 	image,
 	size = 'md',
 	style,
+	haptic = 'light',
+	pressScale = 0.97,
+	pressTranslateY = 1,
 	...properties
 }) => (
 	<AnimatedPress
+		haptic={haptic}
+		pressScale={pressScale}
+		pressTranslateY={pressTranslateY}
 		style={[
 			{
 				width: settings.width[size]

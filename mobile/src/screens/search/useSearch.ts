@@ -1,7 +1,6 @@
 import { trackMetric } from '@/utils/metrics'
 import api from '@/api'
 import { useSearchForm } from '@/screens/search/useSearchForm'
-import * as Sentry from '@sentry/react-native'
 import { useQuery } from '@tanstack/react-query'
 import { QueryKeys } from '@/shared/utils/query-keys'
 import { useEffect } from 'react'
@@ -21,7 +20,7 @@ export const useSearch = () => {
 	})
 
 	useEffect(() => {
-		trackMetric('search')
+		if (isSuccess) trackMetric('search')
 	}, [isSuccess])
 
 	return { books, clearSearch, booksLoading, control, searchTerm }

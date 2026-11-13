@@ -1,8 +1,8 @@
 import { trackMetric } from '@/utils/metrics'
+import { errorToast } from '@/utils/toast'
 import api from '@/api'
 import { useTypedNavigation } from '@/hooks'
 import { Button } from '@/ui'
-import * as Sentry from '@sentry/react-native'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
 import { Book } from '@/shared/icons/react-native'
@@ -34,8 +34,12 @@ const ReadingButton: FC<BookReadingButtonProperties> = ({ slug }) => {
 				queryKey: QueryKeys.library
 			})
 			navigate('Reader', { slug, initialScrollPosition: 0 })
-		} catch {
-			// Error toast is already shown by the API interceptor.
+		} catch (error) {
+			errorToast(error, {
+				scope: 'book:start-reading',
+				action: 'Start reading book',
+				extra: { slug }
+			})
 		}
 	}
 

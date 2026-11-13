@@ -1,7 +1,7 @@
-import { Title } from '@/ui'
+import { AnimatedPress, Title } from '@/ui'
 import { Minus, Plus } from '@/shared/icons/react-native'
 import type { FC } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 import { fontSizeSettings } from '@/screens/reader/components/reader-customization/customization-store'
 import type { ThemePackType } from '@/screens/reader/components/reader-customization/theme-pack'
@@ -34,7 +34,10 @@ export const FontSizeSettings: FC<FontSizeSettingsProperties> = ({
 					backgroundColor: colorScheme.colorPalette.background.lighter,
 					borderRadius: 999
 				}}>
-				<Pressable
+				<AnimatedPress
+					haptic='selection'
+					pressScale={0.88}
+					pressTranslateY={0.5}
 					disabled={atMin}
 					style={{
 						width: 44,
@@ -50,7 +53,7 @@ export const FontSizeSettings: FC<FontSizeSettingsProperties> = ({
 						color={colorScheme.colorPalette.text}
 						strokeWidth={2.2}
 					/>
-				</Pressable>
+				</AnimatedPress>
 				<View
 					style={{
 						width: 1,
@@ -58,7 +61,10 @@ export const FontSizeSettings: FC<FontSizeSettingsProperties> = ({
 						backgroundColor: colorScheme.colorPalette.background.normal
 					}}
 				/>
-				<Pressable
+				<AnimatedPress
+					haptic='selection'
+					pressScale={0.88}
+					pressTranslateY={0.5}
 					disabled={atMax}
 					style={{
 						width: 44,
@@ -74,7 +80,7 @@ export const FontSizeSettings: FC<FontSizeSettingsProperties> = ({
 						color={colorScheme.colorPalette.text}
 						strokeWidth={2.2}
 					/>
-				</Pressable>
+				</AnimatedPress>
 			</View>
 		</View>
 	)

@@ -1,3 +1,5 @@
+import { haptics } from '@/utils/haptics'
+import { reportError } from '@/utils/error-tracking'
 import { shareText } from '@/utils/share-text'
 import { errorToast } from '@/utils/toast'
 import type { CreateReaction } from '@/shared/api-client'
@@ -33,13 +35,15 @@ export enum ReaderMessageType {
 	Share = 'share',
 	Translate = 'translate',
 	Reaction = 'reaction',
-	ToggleChrome = 'toggle-chrome'
+	ToggleChrome = 'toggle-chrome',
+	LinkPress = 'link-press'
 }
 export interface WebviewMessageType {
 	type: ReaderMessageType
 	payload: {
 		id: string
 		text: string
+		href?: string
 		range: {
 			startOffset: number
 			endOffset: number
@@ -70,6 +74,7 @@ export interface ReaderMessageProperties {
 	createReaction: (data: CreateReaction) => void
 	setActiveReactionPressed: (id: string) => void
 	onTranslate: (payload: { text: string; targetLang: string }) => void
+	onLinkPress: (payload: { href: string; text?: string }) => void
 }
 
 export const useReaderMessage = ({
@@ -80,30 +85,50 @@ export const useReaderMessage = ({
 	onScroll,
 	setActiveReactionPressed,
 	createReaction,
-	onTranslate
+	onTranslate,
+	onLinkPress
 }: ReaderMessageProperties) => {
 	const onMessage = async (event: WebViewMessageEvent) => {
-		const parsedEvent = JSON.parse(event.nativeEvent.data) as WebviewMessageType
+		let parsedEvent: WebviewMessageType
+		try {
+			parsedEvent = JSON.parse(event.nativeEvent.data) as WebviewMessageType
+		} catch (error) {
+			reportError(error, {
+				scope: 'reader:webview-message',
+				action: 'Parse WebView message',
+				level: 'warning',
+				extra: { slug, rawData: event.nativeEvent.data }
+			})
+			return
+		}
 		const { type, payload } = parsedEvent
 		if (type === ReaderMessageType.FinishLoading) {
 			onContentLoadEnd()
 			return
 		}
 		if (type === ReaderMessageType.ToggleChrome) {
+			haptics.soft()
 			onToggleChrome()
 			return
 		}
 		if (!payload) return
+		if (type === ReaderMessageType.LinkPress && payload.href) {
+			onLinkPress({ href: payload.href, text: payload.text })
+			return
+		}
 		if (type === ReaderMessageType.Share) {
+			haptics.light()
 			await shareText(payload.text)
 		}
 		if (type === ReaderMessageType.Translate && payload.text?.trim()) {
+			haptics.light()
 			onTranslate({
 				text: payload.text,
 				targetLang: deviceLanguage
 			})
 		}
 		if (type === ReaderMessageType.Reaction) {
+			haptics.light()
 			console.log('🚂', {
 				bookSlug: slug,
 				id: Math.random().toString(),
@@ -137,12 +162,16 @@ export const useReaderMessage = ({
 					chapterProgress: payload.chapter.chapterProgress
 				}
 			})
-		if (type === ReaderMessageType.FinishBook) onFinishBookPress(slug)
+		if (type === ReaderMessageType.FinishBook) {
+			haptics.medium()
+			onFinishBookPress(slug)
+		}
 		if (
 			type === ReaderMessageType.MarkClick &&
 			payload.id !== null &&
 			payload.id !== undefined
 		) {
+			haptics.light()
 			console.log('Mark click', payload.id)
 			setActiveReactionPressed(payload.id)
 		}

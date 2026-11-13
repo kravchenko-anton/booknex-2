@@ -21,11 +21,17 @@ export const SvgButton = ({
 	size = 'md',
 	altEmoji = '',
 	variant = 'muted',
+	haptic = 'selection',
+	pressScale = 0.95,
+	pressTranslateY = 1,
 	...rest
 }: SvgButtonProperties) => {
 	const svgContent = useSvgIcon(svgUri, altEmoji)
 	return (
 		<AnimatedPress
+			haptic={haptic}
+			pressScale={pressScale}
+			pressTranslateY={pressTranslateY}
 			className={cn(
 				'flex-row items-center justify-center rounded-lg',
 				settings.padding[size],

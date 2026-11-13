@@ -4,14 +4,23 @@ import { useAuthStore } from '@/screens/auth/store/auth-store'
 import { useOTAVersion } from '@/screens/settings/getAppVersion'
 import { Title } from '@/ui'
 import Header from '@/ui/header/header'
+import { haptics, useHapticsStore } from '@/utils/haptics'
+import { openExternalUrl } from '@/utils/linking'
 import { mailLink } from '@/shared/utils'
-import { Linking, View } from 'react-native'
+import { View } from 'react-native'
+import { useShallow } from 'zustand/react/shallow'
 import * as List from './settings-list'
 
 const Settings = () => {
 	const { navigate } = useTypedNavigation()
 	const tabInset = useTabBarInset()
 	const user = useAuthStore(state => state.user)
+	const { hapticsEnabled, setHapticsEnabled } = useHapticsStore(
+		useShallow(state => ({
+			hapticsEnabled: state.enabled,
+			setHapticsEnabled: state.setEnabled
+		}))
+	)
 	const { appVersion } = useOTAVersion()
 	return (
 		<>
@@ -21,32 +30,52 @@ const Settings = () => {
 
 			<View className='flex-1' style={{ paddingBottom: tabInset }}>
 				<View className='pt-4'>
+					<List.ToggleItem
+						title='Haptic feedback'
+						description='Tactile responses for taps and events'
+						value={hapticsEnabled}
+						onValueChange={next => {
+							setHapticsEnabled(next)
+							if (next) haptics.selection()
+						}}
+					/>
 					<List.Item
 						title='Contact support'
-						onPress={() => Linking.openURL(mailLink)}
+						onPress={() => openExternalUrl(mailLink, 'Contact support')}
 					/>
 					<List.Item
 						title='Privacy policy'
 						onPress={() =>
-							Linking.openURL('https://booknex.up.railway.app/privacy-policy')
+							openExternalUrl(
+								'https://booknex.up.railway.app/privacy-policy',
+								'Open Privacy policy'
+							)
 						}
 					/>
 					<List.Item
 						title='Terms of service'
 						onPress={() =>
-							Linking.openURL('https://booknex.up.railway.app/terms-of-service')
+							openExternalUrl(
+								'https://booknex.up.railway.app/terms-of-service',
+								'Open Terms of service'
+							)
 						}
 					/>
 
 					<List.Item
 						title='Community chat'
-						onPress={() => Linking.openURL('https://t.me/boknex')}
+						onPress={() =>
+							openExternalUrl('https://t.me/boknex', 'Open Community chat')
+						}
 					/>
 					<List.Item
 						title={`Donate`}
 						description={`Support the development of the app`}
 						onPress={() =>
-							Linking.openURL('https://boosty.to/booknex-app/donate')
+							openExternalUrl(
+								'https://boosty.to/booknex-app/donate',
+								'Open Donate page'
+							)
 						}
 					/>
 					<List.Item

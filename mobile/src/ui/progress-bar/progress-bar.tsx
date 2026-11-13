@@ -35,7 +35,7 @@ const ProgressBar = ({
 	tintColor = Color.primary,
 	trackTintColor = Color.bordered,
 	indeterminate,
-	progress = 0,
+	progress: rawProgress = 0,
 	visible = true,
 	animatedValue,
 	style,
@@ -43,6 +43,10 @@ const ProgressBar = ({
 	testID = 'progress-bar',
 	...rest
 }: ProgressBarProperties) => {
+	const progress = Math.min(
+		1,
+		Math.max(0, Number.isFinite(rawProgress) ? rawProgress : 0)
+	)
 	const isWeb = Platform.OS === 'web'
 	const { current: timer } = useRef<Animated.Value>(new Animated.Value(0))
 	const { current: fade } = useRef<Animated.Value>(new Animated.Value(0))
@@ -155,7 +159,9 @@ const ProgressBar = ({
 			style={isWeb ? styles.webContainer : null}
 			testID={testID}
 			accessibilityValue={
-				indeterminate ? {} : { min: 0, max: 100, now: progress * 100 }
+				indeterminate
+					? {}
+					: { min: 0, max: 100, now: Math.round(progress * 100) }
 			}>
 			<Animated.View
 				style={[
@@ -188,7 +194,8 @@ const ProgressBar = ({
 													}
 												: {
 														inputRange: [0, 1],
-														outputRange: [(isRTL ? 1 : -1) * 0.5 * width, 0]
+														outputRange: [(isRTL ? 1 : -1) * 0.5 * width, 0],
+														extrapolate: 'clamp'
 													}
 										)
 									},
@@ -202,7 +209,8 @@ const ProgressBar = ({
 													}
 												: {
 														inputRange: [0, 1],
-														outputRange: [0.0001, 1]
+														outputRange: [0.0001, 1],
+														extrapolate: 'clamp'
 													}
 										)
 									}

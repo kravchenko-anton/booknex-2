@@ -1,15 +1,16 @@
 import type { ThemePackType } from '@/screens/reader/components/reader-customization/theme-pack'
 import type { ReadingProgressType } from '@/screens/reader/functions/useReadingProgress/useReadingProgress'
 import { Title } from '@/ui'
+import { haptics } from '@/utils/haptics'
 import {
 	BottomSheetBackdrop,
 	BottomSheetModal,
 	BottomSheetSectionList,
-	type BottomSheetSectionListMethods
+	type BottomSheetSectionListMethods,
+	TouchableOpacity
 } from '@gorhom/bottom-sheet'
 import type { EbookOutputChaptersInner } from '@/shared/api-client'
 import { type FC, type RefObject, useMemo, useRef } from 'react'
-import { Pressable } from 'react-native'
 import { ReduceMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -75,6 +76,7 @@ const ReaderChapters: FC<ReaderChaptersProperties> = ({
 				scrollToOverflowEnabled
 				nestedScrollEnabled
 				sections={sections}
+				keyExtractor={(item, index) => `${item.link}-${index}`}
 				ref={bottomSheetSectionListReference}
 				showsVerticalScrollIndicator={false}
 				className='mt-2 h-full'
@@ -99,7 +101,8 @@ const ReaderChapters: FC<ReaderChaptersProperties> = ({
 					</Title>
 				)}
 				renderItem={({ item: chapter }) => (
-					<Pressable
+					<TouchableOpacity
+						activeOpacity={0.75}
 						className='w-full flex-row items-center justify-between border-b-[1px] px-4 py-3.5'
 						style={{
 							backgroundColor:
@@ -109,6 +112,8 @@ const ReaderChapters: FC<ReaderChaptersProperties> = ({
 							borderColor: colorScheme.colorPalette.background.normal
 						}}
 						onPress={() => {
+							haptics.selection()
+							sheetRef.current?.dismiss()
 							changeChapter(chapter.link)
 						}}>
 						<Title
@@ -134,7 +139,7 @@ const ReaderChapters: FC<ReaderChaptersProperties> = ({
 								{Number(activeChapter?.progress || 0).toFixed(1) + '%'}
 							</Title>
 						)}
-					</Pressable>
+					</TouchableOpacity>
 				)}
 			/>
 		</BottomSheetModal>

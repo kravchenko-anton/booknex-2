@@ -1,22 +1,23 @@
-import { trackMetric } from '@/utils/metrics'
 import api from '@/api'
 import type { ThemePackType } from '@/screens/reader/components/reader-customization/theme-pack'
+import type { ReactionByBookOutput, UpdateReaction } from '@/shared/api-client'
+import { Color } from '@/shared/colors'
+import { Share, Trash } from '@/shared/icons/react-native'
+import { reactions } from '@/shared/reactions'
+import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
 import { Title } from '@/ui'
 import SelectItem from '@/ui/select-list/select-list-item'
 import { SvgButton } from '@/ui/svg-button/svg-button'
+import { haptics } from '@/utils/haptics'
+import { trackMetric } from '@/utils/metrics'
 import { shareReaction } from '@/utils/share-text'
+import { errorToast } from '@/utils/toast'
 import { BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet'
-import * as Sentry from '@sentry/react-native'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { ReactionByBookOutput, UpdateReaction } from '@/shared/api-client'
-import { Color } from '@/shared/colors'
-import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
-import { Share, Trash } from '@/shared/icons/react-native'
 import React, { type FC, type RefObject } from 'react'
 import { View } from 'react-native'
-import { ReduceMotion } from 'react-native-reanimated'
 import { FlatList } from 'react-native-gesture-handler'
-import { reactions } from '@/shared/reactions'
+import { ReduceMotion } from 'react-native-reanimated'
 
 export interface ReactionModalProperties {
 	sheetRef: RefObject<BottomSheetModal>
@@ -41,13 +42,22 @@ export const ReactionInfo: FC<ReactionModalProperties> = ({
 	})
 	const removeReaction = (id: string) => {
 		if (removeReactionLoading) return
-		removeReactionMutation(id).then(async () => {
-			await queryClient.invalidateQueries({
-				queryKey: QueryKeys.reaction.bySlug(slug)
+		void removeReactionMutation(id)
+			.then(async () => {
+				haptics.light()
+				await queryClient.invalidateQueries({
+					queryKey: QueryKeys.reaction.bySlug(slug)
+				})
+				trackMetric('remove-reaction')
+				sheetRef.current?.close()
 			})
-			sheetRef.current?.close()
-		})
-		trackMetric('remove-reaction')
+			.catch(error => {
+				errorToast(error, {
+					scope: 'reader:remove-reaction',
+					action: 'Delete reaction',
+					extra: { id, slug }
+				})
+			})
 	}
 
 	const {
@@ -59,13 +69,22 @@ export const ReactionInfo: FC<ReactionModalProperties> = ({
 	})
 	const updateReaction = (dto: UpdateReaction) => {
 		if (updateReactionLoading) return
-		updateReactionMutation(dto).then(async () => {
-			await queryClient.invalidateQueries({
-				queryKey: QueryKeys.reaction.bySlug(slug)
+		void updateReactionMutation(dto)
+			.then(async () => {
+				haptics.success()
+				await queryClient.invalidateQueries({
+					queryKey: QueryKeys.reaction.bySlug(slug)
+				})
+				trackMetric('update-reaction')
+				sheetRef.current?.close()
 			})
-			sheetRef.current?.close()
-		})
-		trackMetric('update-reaction')
+			.catch(error => {
+				errorToast(error, {
+					scope: 'reader:update-reaction',
+					action: 'Update reaction',
+					extra: { slug, reactionId: dto.id }
+				})
+			})
 	}
 
 	return (
@@ -152,6 +171,7 @@ export const ReactionInfo: FC<ReactionModalProperties> = ({
 					/>
 					<SelectItem
 						icon={Trash}
+						haptic='warning'
 						color={colorScheme.colorPalette.text}
 						disabled={removeReactionLoading || !activeReactionPressed}
 						title={'Delete'}

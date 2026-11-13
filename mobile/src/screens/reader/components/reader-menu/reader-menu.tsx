@@ -1,13 +1,13 @@
 import { useTypedNavigation } from '@/hooks'
 import type { ThemePackType } from '@/screens/reader/components/reader-customization/theme-pack'
 import type { ReadingProgressType } from '@/screens/reader/functions/useReadingProgress/useReadingProgress'
-import { Title } from '@/ui'
+import { AnimatedPress, Title } from '@/ui'
 import { AnimatedView } from '@/ui/animated-components'
+import { haptics } from '@/utils/haptics'
 import Slider from '@react-native-community/slider'
 import type { FunctionType } from '@/shared/types'
-import { hexToRgbA } from '@/shared/utils'
 import { ArrowLeft, CaseSensitive, ListOrdered } from '@/shared/icons/react-native'
-import type { FC } from 'react'
+import { type FC, useRef } from 'react'
 import { View } from 'react-native'
 import { ReduceMotion, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -34,14 +34,10 @@ const ReaderMenu: FC<ReaderMenuProperties> = ({
 }) => {
 	const { navigate } = useTypedNavigation()
 	const { top, bottom } = useSafeAreaInsets()
+	const isSlidingRef = useRef(false)
+	const lastNotchRef = useRef(-1)
 	const fadeAnimation = useAnimatedStyle(() => ({
 		opacity: withTiming(visible ? 1 : 0, {
-			duration: 160,
-			reduceMotion: ReduceMotion.Never
-		})
-	}))
-	const miniProgressAnimation = useAnimatedStyle(() => ({
-		opacity: withTiming(visible ? 0 : 1, {
 			duration: 160,
 			reduceMotion: ReduceMotion.Never
 		})
@@ -74,26 +70,44 @@ const ReaderMenu: FC<ReaderMenuProperties> = ({
 				]}>
 				<View className='mt-0 w-full flex-row items-center justify-between px-4 pb-2.5 pt-2.5'>
 					<View className='flex-row items-center'>
-						<ArrowLeft
-							width={28}
-							height={28}
-							color={colorScheme.colorPalette.text}
-							onPress={() => navigate('Library')}
-						/>
+						<AnimatedPress
+							haptic='light'
+							pressScale={0.88}
+							pressTranslateY={1}
+							hitSlop={8}
+							onPress={() => navigate('Library')}>
+							<ArrowLeft
+								width={28}
+								height={28}
+								color={colorScheme.colorPalette.text}
+							/>
+						</AnimatedPress>
 					</View>
 					<View className='flex-row items-center gap-6'>
-						<ListOrdered
-							width={28}
-							height={28}
-							color={colorScheme.colorPalette.text}
-							onPress={onChapterIconPress}
-						/>
-						<CaseSensitive
-							width={28}
-							height={28}
-							color={colorScheme.colorPalette.text}
-							onPress={onSelectThemeIconPress}
-						/>
+						<AnimatedPress
+							haptic='light'
+							pressScale={0.88}
+							pressTranslateY={1}
+							hitSlop={8}
+							onPress={onChapterIconPress}>
+							<ListOrdered
+								width={28}
+								height={28}
+								color={colorScheme.colorPalette.text}
+							/>
+						</AnimatedPress>
+						<AnimatedPress
+							haptic='light'
+							pressScale={0.88}
+							pressTranslateY={1}
+							hitSlop={8}
+							onPress={onSelectThemeIconPress}>
+							<CaseSensitive
+								width={28}
+								height={28}
+								color={colorScheme.colorPalette.text}
+							/>
+						</AnimatedPress>
 					</View>
 				</View>
 			</AnimatedView>
@@ -130,7 +144,27 @@ const ReaderMenu: FC<ReaderMenuProperties> = ({
 						colorScheme.colorPalette.background.lighter
 					}
 					value={progressRatio}
-					onSlidingComplete={onProgressChange}
+					onSlidingStart={value => {
+						isSlidingRef.current = true
+						lastNotchRef.current = Math.round(value * 20)
+						haptics.selection()
+					}}
+					onValueChange={value => {
+						if (!isSlidingRef.current) return
+						const notch = Math.round(value * 20)
+						if (notch === lastNotchRef.current) return
+						lastNotchRef.current = notch
+						if (notch === 0 || notch === 20) {
+							haptics.light()
+						} else {
+							haptics.selection()
+						}
+					}}
+					onSlidingComplete={value => {
+						isSlidingRef.current = false
+						haptics.light()
+						onProgressChange(value)
+					}}
 				/>
 				<Title
 					size={'ssm'}
@@ -138,39 +172,6 @@ const ReaderMenu: FC<ReaderMenuProperties> = ({
 					style={{ opacity: 0.7, marginTop: 4, paddingHorizontal: 4 }}>
 					{(100 - (readingProgress.chapter?.progress || 0)).toFixed(1)}% left in chapter
 				</Title>
-			</AnimatedView>
-
-			<AnimatedView
-				pointerEvents='none'
-				style={[
-					miniProgressAnimation,
-					{
-						position: 'absolute',
-						left: 0,
-						right: 0,
-						bottom: 0,
-						height: Math.max(bottom, 10),
-						justifyContent: 'flex-end',
-						backgroundColor: hexToRgbA(
-							colorScheme.colorPalette.background.darker,
-							0.55
-						)
-					}
-				]}>
-				<View
-					style={{
-						height: 3,
-						width: '100%',
-						backgroundColor: hexToRgbA(colorScheme.colorPalette.text, 0.12)
-					}}>
-					<View
-						style={{
-							height: 3,
-							width: `${progressRatio * 100}%`,
-							backgroundColor: colorScheme.colorPalette.primary
-						}}
-					/>
-				</View>
 			</AnimatedView>
 		</View>
 	)

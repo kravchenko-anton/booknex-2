@@ -7,14 +7,13 @@ export const finishBookButton = `
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				position: absolute;
-				left: 0;
-				right: 0;
+				position: relative;
+				width: 100%;
 				height: 70px;
 				font-weight: bold;
-				margin-top: 40px;
-				padding-bottom: 10px;
-		
+				margin-top: 24px;
+				padding-bottom: 16px;
+				box-sizing: border-box;
 				">
 				<div
 					class="finish-book-text">Read it till the end?<div

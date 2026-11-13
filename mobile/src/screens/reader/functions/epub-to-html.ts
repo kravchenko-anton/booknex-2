@@ -693,9 +693,17 @@ function scopeCssToContainer(css: string, scopeSelectorName: string): string {
 			continue
 		}
 
-		const safeBody = body
-			.replace(/\bposition\s*:\s*fixed\b[^;]*(?:;|$)/gi, '')
-			.trim()
+		const touchesRootSelector = prelude
+			.split(',')
+			.some(sel => /^(?:html|body|:root)(?=$|[\s.:#\[>+~])/i.test(sel.trim()))
+
+		let safeBody = body.replace(/\bposition\s*:\s*fixed\b[^;]*(?:;|$)/gi, '')
+		if (touchesRootSelector) {
+			safeBody = safeBody
+				.replace(/\boverflow(?:-[xy])?\s*:\s*(?:hidden|scroll|auto)\b[^;]*(?:;|$)/gi, '')
+				.replace(/\b(?:min-|max-)?height\s*:\s*100(?:%|vh|dvh|svh|lvh)\b[^;]*(?:;|$)/gi, '')
+		}
+		safeBody = safeBody.trim()
 		if (!safeBody) continue
 
 		const scopedSelectors = prelude
@@ -1241,7 +1249,7 @@ export function parseEpubToReaderHtml(
 
 		const inlineStyleTag =
 			inlineCssChunks.length > 0
-				? `<style>${inlineCssChunks.join('\n')}</style>`
+				? `<style>${inlineCssChunks.join('\n').replace(/<\/style/gi, '<\\/style')}</style>`
 				: ''
 		const classAttr = bodyClassAttr
 			? ` class="${escapeHtml(bodyClassAttr)}"`
@@ -1315,7 +1323,7 @@ export function parseEpubToReaderHtml(
 
 	const sharedCssBlock =
 		sharedCssChunks.length > 0
-			? `<style data-epub-css="1">\n${sharedCssChunks.join('\n')}\n</style>`
+			? `<style data-epub-css="1">\n${sharedCssChunks.join('\n').replace(/<\/style/gi, '<\\/style')}\n</style>`
 			: ''
 
 	const file = `

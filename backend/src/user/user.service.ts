@@ -41,6 +41,18 @@ export class UserService {
 		return user
 	}
 
+	private clampProgressValue(value: number) {
+		const numeric = Number(value)
+		if (!Number.isFinite(numeric)) return 0
+		return Math.min(100, Math.max(0, numeric))
+	}
+
+	private toNonNegativeInt(value: number) {
+		const numeric = Number(value)
+		if (!Number.isFinite(numeric)) return 0
+		return Math.max(0, Math.round(numeric))
+	}
+
 	async syncHistory(dto: ReadingHistory[], userId: string) {
 		if (dto.length === 0) return
 		const bookIdMap = await resolveBookIds(
@@ -49,17 +61,27 @@ export class UserService {
 		)
 		const rows = dto.flatMap(history => {
 			const bookId = bookIdMap.get(history.bookId)
-			if (!bookId || !history.clientSessionId) return []
+			const startParsed = dayjs(history.startDate).utc()
+			const endParsed = dayjs(history.endDate).utc()
+			if (
+				!bookId ||
+				!history.clientSessionId ||
+				!startParsed.isValid() ||
+				!endParsed.isValid()
+			) {
+				return []
+			}
+			const progressDelta = Number(history.progressDelta)
 			return [
 				{
 					clientSessionId: history.clientSessionId,
-					readingTimeMs: history.readingTimeMs,
-					endDate: dayjs(history.endDate).utc().toDate(),
-					progressDelta: history.progressDelta,
-					startProgress: history.startProgress,
-					endProgress: history.endProgress,
-					scrollPosition: history.scrollPosition,
-					startDate: dayjs(history.startDate).utc().toDate(),
+					readingTimeMs: this.toNonNegativeInt(history.readingTimeMs),
+					endDate: endParsed.toDate(),
+					progressDelta: Number.isFinite(progressDelta) ? progressDelta : 0,
+					startProgress: this.clampProgressValue(history.startProgress),
+					endProgress: this.clampProgressValue(history.endProgress),
+					scrollPosition: this.toNonNegativeInt(history.scrollPosition),
+					startDate: startParsed.toDate(),
 					userId,
 					bookId
 				}

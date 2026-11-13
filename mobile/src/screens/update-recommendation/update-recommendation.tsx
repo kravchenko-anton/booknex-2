@@ -2,7 +2,9 @@ import api from '@/api'
 import { useTypedNavigation } from '@/hooks'
 import { useTabBarInset } from '@/navigation/use-tab-bar-inset'
 import { Button, Icon, Loader, ScrollLayout, Title } from '@/ui'
-import { successToast } from '@/utils/toast'
+import { AnimatedView } from '@/ui/animated-components'
+import { haptics } from '@/utils/haptics'
+import { errorToast, successToast } from '@/utils/toast'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { UpdateRecommendationDto } from '@/shared/api-client'
 import { SvgButton } from '@/ui/svg-button/svg-button'
@@ -11,6 +13,13 @@ import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
 import { Close } from '@/shared/icons/react-native'
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
+import {
+	ReduceMotion,
+	useAnimatedStyle,
+	useSharedValue,
+	withSequence,
+	withTiming
+} from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 const UpdateRecommendation = () => {
@@ -19,6 +28,22 @@ const UpdateRecommendation = () => {
 	const tabInset = useTabBarInset()
 	const [selectedGenres, setSelectedGenres] = useState<string[]>([])
 	const [prefilled, setPrefilled] = useState(false)
+	const shakeX = useSharedValue(0)
+
+	const shakeStyle = useAnimatedStyle(() => ({
+		transform: [{ translateX: shakeX.value }]
+	}))
+
+	const triggerLimitShake = () => {
+		haptics.warning()
+		shakeX.value = withSequence(
+			withTiming(-5, { duration: 40, reduceMotion: ReduceMotion.Never }),
+			withTiming(5, { duration: 40, reduceMotion: ReduceMotion.Never }),
+			withTiming(-3, { duration: 40, reduceMotion: ReduceMotion.Never }),
+			withTiming(0, { duration: 40, reduceMotion: ReduceMotion.Never })
+		)
+	}
+
 	const { data: genres } = useQuery({
 		queryKey: QueryKeys.genres.key,
 		queryFn: () => api.genre.catalog(),
@@ -77,7 +102,7 @@ const UpdateRecommendation = () => {
 						onPress={() => navigate('Featured')}
 					/>
 				</View>
-				<View className='flex-row flex-wrap gap-2'>
+				<AnimatedView style={shakeStyle} className='flex-row flex-wrap gap-2'>
 					{genres.map(genre => {
 						const selected = selectedGenres.includes(genre.id)
 						return (
@@ -87,22 +112,32 @@ const UpdateRecommendation = () => {
 								svgUri={genre.icon}
 								key={genre.id}
 								size='md'
+								haptic={false}
 								variant={selected ? 'primary' : 'muted'}
 								onPress={() => {
 									if (selected) {
+										haptics.soft()
 										setSelectedGenres(
 											selectedGenres.filter(id => id !== genre.id)
 										)
 										return
 									}
 									if (selectedGenres.length < 3) {
-										setSelectedGenres([...selectedGenres, genre.id])
+										const next = [...selectedGenres, genre.id]
+										if (next.length === 3) {
+											haptics.medium()
+										} else {
+											haptics.selection()
+										}
+										setSelectedGenres(next)
+										return
 									}
+									triggerLimitShake()
 								}}
 							/>
 						)
 					})}
-				</View>
+				</AnimatedView>
 			</ScrollLayout>
 			<View
 				className='absolute left-4 right-4'
@@ -113,11 +148,19 @@ const UpdateRecommendation = () => {
 					isLoading={updateLoading}
 					size='lg'
 					onPress={async () => {
-						await update({ genreSlugs: selectedGenres })
-						await queryClient.invalidateQueries({
-							queryKey: QueryKeys.featured
-						})
-						navigate('Featured')
+						try {
+							await update({ genreSlugs: selectedGenres })
+							await queryClient.invalidateQueries({
+								queryKey: QueryKeys.featured
+							})
+							navigate('Featured')
+						} catch (error) {
+							errorToast(error, {
+								scope: 'recommendation:update',
+								action: 'Save genre recommendations',
+								extra: { selectedGenres }
+							})
+						}
 					}}>
 					{`Save ${selectedGenres.length}/3`}
 				</Button>

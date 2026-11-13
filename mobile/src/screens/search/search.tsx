@@ -1,7 +1,7 @@
 import { useTypedNavigation } from '@/hooks'
 import { useTabBarInset } from '@/navigation/use-tab-bar-inset'
 import { useSearch } from '@/screens/search/useSearch'
-import { Loader, Title } from '@/ui'
+import { AnimatedPress, Loader } from '@/ui'
 import CatalogList from '@/ui/book-lists/catalog-list'
 import Header from '@/ui/header/header'
 import NothingFount from '@/ui/nothing-fount'
@@ -9,7 +9,7 @@ import { fontSettings, fontSizes } from '@/ui/title/settings'
 import { Color } from '@/shared/colors'
 import { Close, Search as SearchIcon } from '@/shared/icons/react-native'
 import { Controller } from 'react-hook-form'
-import { Pressable, TextInput, View } from 'react-native'
+import { TextInput, View } from 'react-native'
 
 const Search = () => {
 	const { searchTerm, books, booksLoading, control, clearSearch } = useSearch()
@@ -47,14 +47,17 @@ const Search = () => {
 									onChangeText={onChange}
 								/>
 								{value ? (
-									<Pressable
+									<AnimatedPress
+										haptic='light'
+										pressScale={0.88}
+										pressTranslateY={0.5}
 										hitSlop={10}
 										accessibilityRole='button'
 										accessibilityLabel='Clear search'
 										onPress={clearSearch}
 										className='bg-bordered h-7 w-7 items-center justify-center rounded-full'>
 										<Close width={14} height={14} color={Color.white} />
-									</Pressable>
+									</AnimatedPress>
 								) : null}
 							</View>
 						</View>

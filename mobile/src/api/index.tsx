@@ -13,8 +13,13 @@ import {
 	UserApi
 } from '@/shared/api-client'
 import { env } from '@/env-config'
-import axios from 'axios'
-import { instance } from './interceptors'
+import { scheduleFallbackErrorReport } from '@/utils/error-tracking'
+import { create } from 'axios'
+import {
+	enrichAxiosError,
+	instance,
+	markRequestStart
+} from './interceptors'
 
 const mobileInstance: any = instance
 const serverUrl = env.SERVER_URL
@@ -22,10 +27,23 @@ const baseParameters = {
 	basePath: serverUrl,
 	isJsonMime: () => true
 }
-// Auth uses a bare axios client (no interceptors) so login/refresh never recurse.
-const authAxios = axios.create({
+// Auth uses its own axios client (no refresh interceptor) so login/refresh
+// never recurse, while still enriching errors for telemetry & dev logs.
+const authAxios = create({
 	headers: { 'Content-Type': 'application/json' }
 })
+authAxios.interceptors.request.use(markRequestStart)
+authAxios.interceptors.response.use(
+	response => response,
+	error => {
+		const { endpoint } = enrichAxiosError(error)
+		scheduleFallbackErrorReport(error, {
+			scope: error?.response ? 'api:auth-http' : 'api:auth-network',
+			action: endpoint
+		})
+		return Promise.reject(error)
+	}
+)
 const auth = new AuthApi(baseParameters, serverUrl, authAxios)
 
 const book = new BookApi(baseParameters, serverUrl, mobileInstance)

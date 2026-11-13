@@ -17,9 +17,15 @@ const AnimatedIcon: FC<IconProperties> = ({
 	isLoading = false,
 	noPadding = false,
 	onPress,
+	haptic = 'light',
+	pressScale = 0.9,
+	pressTranslateY = 1,
 	...properties
 }) => (
 	<AnimatedPress
+		haptic={haptic}
+		pressScale={pressScale}
+		pressTranslateY={pressTranslateY}
 		className={cn(
 			'items-center justify-center rounded-lg',
 			properties.disabled && 'opacity-50',

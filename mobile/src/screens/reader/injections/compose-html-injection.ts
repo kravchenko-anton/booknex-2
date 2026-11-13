@@ -25,85 +25,114 @@ interface ComposeReaderViewHtmlProperties {
 	}
 }
 
+const escapeHtmlTitle = (value: string) =>
+	value
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+
+const sanitizeStyleContent = (css: string) =>
+	css.replace(/<\/style/gi, '<\\/style')
+
 export const composeReaderViewHtml = ({
 	title,
 	file,
 	fontFacesCss,
 	defaultProperties
-}: ComposeReaderViewHtmlProperties) => `
-				<head>
-				<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-				<title>${title}</title>
-				<style id="reader-font-faces">${fontFacesCss}</style>
-			</head>
+}: ComposeReaderViewHtmlProperties) => `<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+	<title>${escapeHtmlTitle(title || 'Reader')}</title>
+	<style id="reader-font-faces">${sanitizeStyleContent(fontFacesCss)}</style>
+	<style id="reader-theme-style">${sanitizeStyleContent(defaultProperties.theme)}</style>
+</head>
+<body>
+	<div id="reader-content">
+	${file}
+	</div>
+	${finishBookButton}
+	${selectMenuHtml}
 
-			<div id="reader-content">
-			${file}
-			</div>
-			<style id="reader-theme-style">${defaultProperties.theme}</style>
-			${finishBookButton}
-			${selectMenuHtml}
+	<script>
+		${utilsScripts}
+		${calculateProgress}
+		${markSelectScript}
 
-			<script>
-						${utilsScripts}
-						${markSelectScript}
+		function postFinishLoading() {
+			try {
+				window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'finish-loading' }));
+			} catch (error) {}
+		}
 
-						function postFinishLoading() {
-							try {
-								window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'finish-loading' }));
-							} catch (error) {}
-						}
+		function restoreInitialScroll(initialTop) {
+			var top = Number(initialTop) || 0;
+			if (top <= 0 || window.__readerHasUserScrolled) return;
+			if (typeof setReaderScrollTop === 'function') {
+				setReaderScrollTop(top);
+			} else {
+				window.scrollTo({ top: top });
+			}
+		}
 
-						function bootReaderUi() {
-							try {
-								window.scrollTo({
-									top: ${defaultProperties.scrollPosition}
-								});
-								${calculateProgress}
-								${onSelectTextScript}
-								${textSelectMenu}
-								${selectMenuActions}
-								${scrollCalculateProgress}
-							} catch (error) {
-								try {
-									window.ReactNativeWebView.postMessage(JSON.stringify({
-										type: 'error',
-										payload: String(error && error.message ? error.message : error)
-									}));
-								} catch (postError) {}
-							} finally {
-								postFinishLoading();
-							}
-						}
+		function bootReaderUi() {
+			try {
+				var initialTop = ${Number(defaultProperties.scrollPosition) || 0};
+				restoreInitialScroll(initialTop);
+				recalculateReadingProgress();
+				${onSelectTextScript}
+				${textSelectMenu}
+				${selectMenuActions}
+				${scrollCalculateProgress}
+				if (initialTop > 0) {
+					window.addEventListener('load', function () {
+						if (window.__readerHasUserScrolled) return;
+						restoreInitialScroll(initialTop);
+						recalculateReadingProgress();
+					}, { once: true });
+				}
+			} catch (error) {
+				try {
+					window.ReactNativeWebView.postMessage(JSON.stringify({
+						type: 'error',
+						payload: String(error && error.message ? error.message : error)
+					}));
+				} catch (postError) {}
+			} finally {
+				postFinishLoading();
+			}
+		}
 
-						function loadMarkJs(onReady) {
-							if (window.Mark) {
-								onReady();
-								return;
-							}
-							var script = document.createElement('script');
-							script.src = 'https://cdn.jsdelivr.net/npm/mark.js@8.11.1/dist/mark.min.js';
-							script.async = true;
-							script.onload = onReady;
-							script.onerror = onReady;
-							document.head.appendChild(script);
-						}
+		function loadMarkJs(onReady) {
+			if (window.Mark) {
+				onReady();
+				return;
+			}
+			var script = document.createElement('script');
+			script.src = 'https://cdn.jsdelivr.net/npm/mark.js@8.11.1/dist/mark.min.js';
+			script.async = true;
+			script.onload = onReady;
+			script.onerror = onReady;
+			document.head.appendChild(script);
+		}
 
-						function applyReactionsWhenReady() {
-							if (typeof wrapReactionsInMarkTag === 'function' && window.Mark) {
-								wrapReactionsInMarkTag(${JSON.stringify(defaultProperties.reactions)});
-							}
-						}
+		function applyReactionsWhenReady() {
+			if (typeof wrapReactionsInMarkTag === 'function' && window.Mark) {
+				wrapReactionsInMarkTag(${JSON.stringify(defaultProperties.reactions)});
+			}
+		}
 
-						function onDomReady() {
-							bootReaderUi();
-							loadMarkJs(applyReactionsWhenReady);
-						}
+		function onDomReady() {
+			bootReaderUi();
+			loadMarkJs(applyReactionsWhenReady);
+		}
 
-						if (document.readyState === 'loading') {
-							document.addEventListener('DOMContentLoaded', onDomReady);
-						} else {
-							onDomReady();
-						}
-</script>
-`
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', onDomReady);
+		} else {
+			onDomReady();
+		}
+	</script>
+</body>
+</html>`

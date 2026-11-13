@@ -8,6 +8,7 @@ import Search from '@/screens/search/search'
 import Settings from '@/screens/settings/settings'
 import UpdateRecommendation from '@/screens/update-recommendation/update-recommendation'
 import { Color } from '@/shared/colors'
+import { useHapticsStore } from '@/utils/haptics'
 import { createNativeBottomTabNavigator } from '@bottom-tabs/react-navigation'
 import type { NavigatorScreenParams } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
@@ -100,14 +101,17 @@ const tabIcon = (
 			: androidIcon(source)
 }
 
-const MainTabs = () => (
-	<Tab.Navigator
-		id={undefined}
-		initialRouteName='Featured'
-		backBehavior='history'
-		labeled
-		translucent
-		hapticFeedbackEnabled
+const MainTabs = () => {
+	const hapticsEnabled = useHapticsStore(state => state.enabled)
+
+	return (
+		<Tab.Navigator
+			id={undefined}
+			initialRouteName='Featured'
+			backBehavior='history'
+			labeled
+			translucent
+			hapticFeedbackEnabled={hapticsEnabled}
 		minimizeBehavior='never'
 		tabBarActiveTintColor={Color.white}
 		tabBarInactiveTintColor='rgba(244, 243, 242, 0.55)'
@@ -193,7 +197,8 @@ const MainTabs = () => (
 			})}
 		/>
 	</Tab.Navigator>
-)
+	)
+}
 
 export default MainTabs
 

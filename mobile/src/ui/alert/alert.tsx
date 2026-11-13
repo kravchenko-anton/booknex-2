@@ -53,6 +53,7 @@ const Alert: FC<AlertProperties> = ({
 				<Button
 					className='mt-4 w-full'
 					variant={properties.type}
+					haptic={properties.type === 'danger' ? 'warning' : 'medium'}
 					size='md'
 					onPress={() => {
 						onAccept()
@@ -63,6 +64,7 @@ const Alert: FC<AlertProperties> = ({
 				<Button
 					className='mt-2 w-full'
 					variant='foreground'
+					haptic='light'
 					size='md'
 					onPress={onClose}>
 					Cancel

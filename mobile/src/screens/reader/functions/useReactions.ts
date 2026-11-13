@@ -1,9 +1,10 @@
-import { trackMetric } from '@/utils/metrics'
 import api from '@/api'
-import { errorToast } from '@/utils/toast'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { CreateReaction } from '@/shared/api-client'
 import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
+import { haptics } from '@/utils/haptics'
+import { trackMetric } from '@/utils/metrics'
+import { errorToast } from '@/utils/toast'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 export const useReactions = (bookSlug: string) => {
 	const queryClient = useQueryClient()
@@ -15,9 +16,11 @@ export const useReactions = (bookSlug: string) => {
 		mutationKey: MutationKeys.reaction.create,
 		mutationFn: (data: CreateReaction) => api.reaction.create(data),
 		onSuccess: async () => {
+			haptics.success()
 			await queryClient.invalidateQueries({
 				queryKey: QueryKeys.reaction.bySlug(bookSlug)
 			})
+			trackMetric('create-reaction')
 		}
 	})
 
@@ -26,10 +29,13 @@ export const useReactions = (bookSlug: string) => {
 			errorToast('Please wait a moment')
 			return
 		}
-		createReactionMutation(data).catch(error => {
-			errorToast(error)
+		void createReactionMutation(data).catch(error => {
+			errorToast(error, {
+				scope: 'reader:create-reaction',
+				action: 'Save reaction/highlight',
+				extra: { slug: bookSlug }
+			})
 		})
-		trackMetric('create-reaction')
 	}
 
 	const { data: reactionBookList } = useQuery({

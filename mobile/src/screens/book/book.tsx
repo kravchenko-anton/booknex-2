@@ -4,6 +4,7 @@ import ReadingButton from '@/screens/book/reading-button'
 import SaveButton from '@/screens/book/save-button'
 import {
 	AnimatedIcon,
+	AnimatedPress,
 	BookCard,
 	Description,
 	Flatlist,
@@ -15,6 +16,7 @@ import {
 import BannerList from '@/ui/book-lists/banner-list'
 import { SvgButton } from '@/ui/svg-button/svg-button'
 import { authorName } from '@/utils/author-name'
+import { openExternalUrl } from '@/utils/linking'
 import { shareBook } from '@/utils/share-text'
 import { useQuery } from '@tanstack/react-query'
 import { Color } from '@/shared/colors'
@@ -22,7 +24,7 @@ import { minutesToTime } from '@/shared/helpers/time-converter'
 import { QueryKeys } from '@/shared/utils/query-keys'
 import { ArrowLeft, Share } from '@/shared/icons/react-native'
 import type { FC } from 'react'
-import { Linking, Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 const BOOK_SOURCE = {
 	label: 'Standard Ebooks',
@@ -121,16 +123,21 @@ const Book: FC = () => {
 				<Title size='sm' color={Color.gray} weight='regular'>
 					Source
 				</Title>
-				<Pressable
+				<AnimatedPress
+					haptic='light'
+					pressScale={0.97}
+					pressTranslateY={0.5}
 					accessibilityRole='link'
 					accessibilityLabel={`Open ${BOOK_SOURCE.label}`}
 					hitSlop={8}
-					onPress={() => Linking.openURL(BOOK_SOURCE.url)}
+					onPress={() =>
+						openExternalUrl(BOOK_SOURCE.url, `Open ${BOOK_SOURCE.label}`)
+					}
 					className='mt-1 self-start'>
 					<Title size='md' color={Color.primary} weight='semiBold'>
 						{BOOK_SOURCE.label}
 					</Title>
-				</Pressable>
+				</AnimatedPress>
 			</View>
 
 			<BannerList

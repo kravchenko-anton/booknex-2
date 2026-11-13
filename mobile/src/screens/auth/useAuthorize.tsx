@@ -13,10 +13,18 @@ export const useAuthorize = () => {
 		}))
 	)
 	useEffect(() => {
-		if (user && authType === 'login')
-			//  Matter to prevent error with nested navigation
-			navigate('Featured')
-		if (user && authType === 'register') navigate('UpdateRecommendation')
+		if (!user || authType !== 'register') return
+		try {
+			navigate('UpdateRecommendation')
+		} catch (error) {
+			void import('@/utils/error-tracking').then(({ reportError }) =>
+				reportError(error, {
+					scope: 'auth:navigation',
+					action: 'Navigate to recommendation setup',
+					level: 'warning'
+				})
+			)
+		}
 	}, [user, authType])
 
 	return {

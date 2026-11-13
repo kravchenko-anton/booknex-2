@@ -1,6 +1,7 @@
 import api from '@/api'
 import type { ThemePackType } from '@/screens/reader/components/reader-customization/theme-pack'
 import { Title } from '@/ui'
+import { haptics } from '@/utils/haptics'
 import { errorCatch } from '@/shared/helpers/catch-error'
 import {
 	BottomSheetBackdrop,
@@ -9,7 +10,7 @@ import {
 } from '@gorhom/bottom-sheet'
 import { Color } from '@/shared/colors'
 import { useMutation } from '@tanstack/react-query'
-import { type FC, type RefObject, useEffect } from 'react'
+import { type FC, type RefObject, useEffect, useRef } from 'react'
 import { ActivityIndicator, Text, View } from 'react-native'
 import { ReduceMotion } from 'react-native-reanimated'
 
@@ -56,6 +57,21 @@ export const Translator: FC<TranslatorProperties> = ({
 	const showingThisRequest = variables?.id === request?.id
 	const translation = showingThisRequest ? data?.text : undefined
 	const failed = showingThisRequest && isError
+	const notifiedRequestIdRef = useRef<number | null>(null)
+
+	useEffect(() => {
+		if (!request?.id || !showingThisRequest || isPending) return
+		if (notifiedRequestIdRef.current === request.id) return
+		if (failed) {
+			notifiedRequestIdRef.current = request.id
+			haptics.error()
+			return
+		}
+		if (translation) {
+			notifiedRequestIdRef.current = request.id
+			haptics.success()
+		}
+	}, [failed, isPending, request?.id, showingThisRequest, translation])
 
 	return (
 		<BottomSheetModal

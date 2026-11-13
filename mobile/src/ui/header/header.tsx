@@ -1,5 +1,6 @@
 import { useTypedNavigation } from '@/hooks'
 import type { PressableDefaultProperties, TextDefaultProperties, ViewDefaultProperties } from '@/types/component-types'
+import AnimatedPress from '@/ui/animated-press/animated-press'
 import BaseButton from '@/ui/button/button'
 import type { ButtonProperties } from '@/ui/button/types'
 import type { IconProperties } from '@/ui/icon/types'
@@ -8,7 +9,7 @@ import { Color } from '@/shared/colors'
 import { appName } from '@/shared/utils'
 import { ArrowLeft, LogoMark } from '@/shared/icons/react-native'
 import type { FC, PropsWithChildren } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Title } from '../../ui'
 
@@ -34,16 +35,23 @@ export const Head: FC<PropsWithChildren<ViewDefaultProperties>> = ({
 
 export const BackButton: FC<PressableDefaultProperties> = ({
 	className,
+	haptic = 'light',
+	pressScale = 0.9,
+	pressTranslateY = 1,
 	...properties
 }) => {
 	const { goBack } = useTypedNavigation()
 	return (
-		<Pressable
+		<AnimatedPress
+			haptic={haptic}
+			pressScale={pressScale}
+			pressTranslateY={pressTranslateY}
+			hitSlop={6}
 			className={cn('py-2', className)}
 			onPress={goBack}
 			{...properties}>
 			<ArrowLeft width={26} height={26} color={Color.white} />
-		</Pressable>
+		</AnimatedPress>
 	)
 }
 export const BackWithTitle: FC<{ title: string }> = ({ title }) => (
@@ -83,10 +91,23 @@ export const Button: FC<
 )
 export const Icon: FC<
 	Omit<IconProperties, 'variant' | 'noPadding' | 'size'>
-> = ({ icon: Icon, className, ...properties }) => (
-	<Pressable className={cn('py-2 ', className)} {...properties}>
+> = ({
+	icon: Icon,
+	className,
+	haptic = 'light',
+	pressScale = 0.9,
+	pressTranslateY = 1,
+	...properties
+}) => (
+	<AnimatedPress
+		haptic={haptic}
+		pressScale={pressScale}
+		pressTranslateY={pressTranslateY}
+		hitSlop={6}
+		className={cn('py-2 ', className)}
+		{...properties}>
 		<Icon width={26} height={26} color={Color.white} />
-	</Pressable>
+	</AnimatedPress>
 )
 
 export default { Head, Logo, BackWithTitle, Icon }

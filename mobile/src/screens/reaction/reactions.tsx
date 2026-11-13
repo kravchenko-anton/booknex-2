@@ -2,11 +2,13 @@ import api from '@/api'
 import { useTypedNavigation, useTypedRoute } from '@/hooks'
 import { useTabBarInset } from '@/navigation/use-tab-bar-inset'
 import type { SearchFormDataType } from '@/screens/search/useSearchForm'
-import { Button, Flatlist, Loader, Title } from '@/ui'
+import { AnimatedPress, Button, Flatlist, Loader, Title } from '@/ui'
 import { SvgButton } from '@/ui/svg-button/svg-button'
 import { fontSettings } from '@/ui/title/settings'
 import { cn } from '@/utils'
+import { haptics } from '@/utils/haptics'
 import { shareReaction } from '@/utils/share-text'
+import { errorToast } from '@/utils/toast'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Color } from '@/shared/colors'
 import { timeAgo } from '@/shared/utils'
@@ -65,12 +67,18 @@ const Reactions = () => {
 					<View className='border-bordered border-b-[1px]'>
 						<View className=' w-full flex-row items-center justify-between px-2'>
 							<View className='w-3/4 flex-row items-center'>
-								<Close
-									width={25}
-									height={25}
-									color={Color.white}
-									onPress={goBack}
-								/>
+								<AnimatedPress
+									haptic='light'
+									pressScale={0.88}
+									pressTranslateY={0.5}
+									hitSlop={8}
+									onPress={goBack}>
+									<Close
+										width={25}
+										height={25}
+										color={Color.white}
+									/>
+								</AnimatedPress>
 								<TextInput
 									renderToHardwareTextureAndroid
 									autoCapitalize='none'
@@ -117,6 +125,7 @@ const Reactions = () => {
 							return (
 								<Button
 									size='sm'
+									haptic='selection'
 									className='px-3'
 									variant={
 										filterSettings.reaction === '' ? 'muted' : 'foreground'
@@ -218,19 +227,29 @@ const Reactions = () => {
 									<Button
 										size={'sm'}
 										variant='foreground'
+										haptic='warning'
 										disabled={
 											removeReactionLoading || isLoading || isRefetching
 										}
 										onPress={() => {
 											if (removeReactionLoading || isLoading) return
-											removeReactionMutation(item.id).then(() => {
-												queryClient.invalidateQueries({
-													queryKey: QueryKeys.reaction.bySlug(params.slug)
+											void removeReactionMutation(item.id)
+												.then(() => {
+													haptics.light()
+													queryClient.invalidateQueries({
+														queryKey: QueryKeys.reaction.bySlug(params.slug)
+													})
+													queryClient.invalidateQueries({
+														queryKey: QueryKeys.reaction.list
+													})
 												})
-												queryClient.invalidateQueries({
-													queryKey: QueryKeys.reaction.list
+												.catch(error => {
+													errorToast(error, {
+														scope: 'reactions:delete',
+														action: 'Delete reaction',
+														extra: { reactionId: item.id, slug: params.slug }
+													})
 												})
-											})
 										}}>
 										Delete
 									</Button>

@@ -44,6 +44,9 @@ export const FontStyleSettings: FC<FontStyleSettingsProperties> = ({
 			}))}
 			renderItem={({ item }) => (
 				<AnimatedPress
+					haptic='selection'
+					pressScale={0.95}
+					pressTranslateY={1}
 					style={{
 						backgroundColor: colorScheme.colorPalette.background.lighter,
 						borderColor:

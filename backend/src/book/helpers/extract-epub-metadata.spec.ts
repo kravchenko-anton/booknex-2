@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { crc32, deflateRawSync } from 'node:zlib'
+import { JSDOM } from 'jsdom'
 import ts from 'typescript'
 import type * as VitestNamespace from 'vitest'
 import { extractEpubMetadata } from './extract-epub-metadata.js'
@@ -349,7 +350,7 @@ describe('EPUB metadata & client HTML conversion', () => {
 				data: Buffer.from(
 					`@import "unused.css";
 @page { margin: 1cm; }
-body { font-family: serif; }
+html, body { font-family: serif; height: 100vh; overflow: hidden; }
 .ornament { background-image: url('../images/diagram.png'); }`,
 					'utf8'
 				)
@@ -418,5 +419,201 @@ body { font-family: serif; }
 		expect(parsed.file).not.toContain('@import')
 		expect(parsed.file).not.toContain('<h4>Chapter')
 		expect(parsed.file).not.toContain('Chapter 1')
+		expect(parsed.file).not.toContain('height: 100vh')
+		expect(parsed.file).not.toContain('overflow: hidden')
+	})
+
+	it('generates top-padded scrollable reader HTML, intercepts link clicks for confirmation, and scrolls by chapter/progress', () => {
+		const loadMobileModule = (relPath: string, mocks: Record<string, unknown> = {}) => {
+			const filePath = resolve(
+				import.meta.dirname,
+				'../../../../mobile/src/screens/reader',
+				relPath
+			)
+			const source = readFileSync(filePath, 'utf8')
+			const transpiled = ts.transpileModule(source, {
+				compilerOptions: {
+					module: ts.ModuleKind.CommonJS,
+					target: ts.ScriptTarget.ES2022
+				}
+			})
+			const exports: Record<string, unknown> = {}
+			const customRequire = (id: string) => {
+				if (id in mocks) return mocks[id]
+				throw new Error(`Unexpected require in ${relPath}: ${id}`)
+			}
+			const runner = new Function('exports', 'require', transpiled.outputText)
+			runner(exports, customRequire)
+			return exports
+		}
+
+		const { calculateProgress, scrollCalculateProgress } = loadMobileModule(
+			'scripts/calculate-progress.ts'
+		) as { calculateProgress: string; scrollCalculateProgress: string }
+		const { utilsScripts } = loadMobileModule('scripts/utils-scripts.ts') as {
+			utilsScripts: string
+		}
+		const { getStyleTag, getReaderTopPadding } = loadMobileModule(
+			'injections/styles-injection.ts',
+			{
+				'@/utils/dimensions': { windowWidth: 390 },
+				'@/shared/colors': { Color: { transparent: 'transparent' } }
+			}
+		) as {
+			getStyleTag: (props: Record<string, unknown>) => string
+			getReaderTopPadding: (padding: number, topInset?: number) => number
+		}
+		const { composeReaderViewHtml } = loadMobileModule(
+			'injections/compose-html-injection.ts',
+			{
+				'@/screens/reader/scripts/calculate-progress': {
+					calculateProgress,
+					scrollCalculateProgress
+				},
+				'@/screens/reader/scripts/html-elements/finish-book': {
+					finishBookButton: '<div class="finish-book-button-container"></div>'
+				},
+				'@/screens/reader/scripts/html-elements/select-menu': {
+					selectMenuHtml: '<div id="select-menu"></div>'
+				},
+				'@/screens/reader/scripts/mark-select': {
+					markSelectScript: 'function wrapReactionsInMarkTag() {}'
+				},
+				'@/screens/reader/scripts/text-selection-scripts': {
+					onSelectTextScript: '',
+					selectMenuActions: '',
+					textSelectMenu: ''
+				},
+				'@/screens/reader/scripts/utils-scripts': { utilsScripts }
+			}
+		) as {
+			composeReaderViewHtml: (props: Record<string, unknown>) => string
+		}
+
+		const themeCss = getStyleTag({
+			fontSize: 18,
+			font: { title: 'Fira Sans', fontFamily: 'FiraSans' },
+			padding: 14,
+			lineHeight: 1.5,
+			topInset: 44,
+			bottomInset: 34,
+			colorScheme: {
+				slug: 'dark',
+				statusBar: 'light',
+				colorPalette: {
+					text: '#ffffff',
+					primary: '#38bdf8',
+					secondary: '#a855f7',
+					textSelection: '#334155',
+					background: { normal: '#111111', darker: '#0a0a0a', lighter: '#1f1f1f' },
+					mark: { background: '#fef08a', text: '#000000', hoverBackground: '#fde047' }
+				}
+			}
+		})
+
+		const expectedTopPadding = getReaderTopPadding(14, 44)
+		expect(expectedTopPadding).toBe(70)
+		expect(themeCss).toContain(`padding-top: ${expectedTopPadding}px !important`)
+		expect(themeCss).toContain('overflow: visible !important;')
+		expect(themeCss).not.toContain('overscroll-behavior: none')
+
+		const html = composeReaderViewHtml({
+			title: 'Reader Book',
+			picture: '',
+			fontFacesCss: '',
+			defaultProperties: {
+				scrollPosition: 0,
+				theme: themeCss,
+				reactions: []
+			},
+			file: `
+        <div id="scroll-container">
+          <section id="epub-sec-1" data-epub-spine="1" data-reader-chapter="1" data-title="Chapter 1">
+            <p>Start <a id="ext-link" href="https://example.com/notes">external reference</a></p>
+          </section>
+          <section id="epub-sec-2" data-epub-spine="1" data-reader-chapter="1" data-title="Chapter 2">
+            <p>Second chapter content</p>
+          </section>
+        </div>
+      `
+		})
+
+		expect(html).toContain('<!DOCTYPE html>')
+
+		const posted: Array<{ type: string; payload?: Record<string, unknown> }> = []
+		const scrollCalls: Array<{ top: number }> = []
+
+		const dom = new JSDOM(html, {
+			runScripts: 'dangerously',
+			url: 'https://booknex.local/',
+			beforeParse(window) {
+				;(window as unknown as Record<string, unknown>).ReactNativeWebView = {
+					postMessage: (raw: string) => {
+						posted.push(JSON.parse(raw))
+					}
+				}
+				window.requestAnimationFrame = cb => {
+					cb(0)
+					return 0
+				}
+				window.scrollTo = ((arg1: unknown, arg2?: unknown) => {
+					const top =
+						typeof arg1 === 'object' && arg1 !== null
+							? Number((arg1 as { top?: number }).top ?? 0)
+							: Number(arg2 ?? 0)
+					scrollCalls.push({ top })
+					Object.defineProperty(window, 'scrollY', {
+						value: top,
+						configurable: true
+					})
+				}) as typeof window.scrollTo
+			}
+		})
+
+		const doc = dom.window.document
+		Object.defineProperty(doc.documentElement, 'scrollHeight', {
+			value: 3000,
+			configurable: true
+		})
+		Object.defineProperty(dom.window, 'innerHeight', {
+			value: 800,
+			configurable: true
+		})
+
+		const sec1 = doc.getElementById('epub-sec-1')!
+		const sec2 = doc.getElementById('epub-sec-2')!
+		sec1.getBoundingClientRect = () =>
+			({ top: 70 - Number(dom.window.scrollY || 0), height: 1100, left: 0, bottom: 1170, right: 390, width: 390, x: 0, y: 0, toJSON() {} })
+		sec2.getBoundingClientRect = () =>
+			({ top: 1200 - Number(dom.window.scrollY || 0), height: 1500, left: 0, bottom: 2700, right: 390, width: 390, x: 0, y: 0, toJSON() {} })
+
+		// 1. Clicking any link inside the book triggers confirmation popup payload without direct navigation.
+		const extLink = doc.getElementById('ext-link')!
+		const clickEvent = new dom.window.MouseEvent('click', {
+			bubbles: true,
+			cancelable: true
+		})
+		extLink.dispatchEvent(clickEvent)
+		expect(clickEvent.defaultPrevented).toBe(true)
+		expect(posted.some(m => m.type === 'link-press' && m.payload?.href === 'https://example.com/notes')).toBe(true)
+
+		// 2. scrollToChapter scrolls accurately to chapter 2 and updates active chapter.
+		const win = dom.window as unknown as {
+			scrollToChapter: (link: string) => boolean
+			scrollToProgress: (ratio: number) => void
+		}
+		expect(win.scrollToChapter('epub-sec-2')).toBe(true)
+		expect(scrollCalls[scrollCalls.length - 1]?.top).toBeGreaterThan(1000)
+		const scrollEventsAfterChapter = posted.filter(m => m.type === 'scroll')
+		const latestChapterPayload =
+			scrollEventsAfterChapter[scrollEventsAfterChapter.length - 1]?.payload as {
+				chapter?: { chapterLink?: string; chapterTitle?: string }
+			}
+		expect(latestChapterPayload.chapter?.chapterLink).toBe('epub-sec-2')
+		expect(latestChapterPayload.chapter?.chapterTitle).toBe('Chapter 2')
+
+		// 3. scrollToProgress(0.5) scrolls to half of scrollable height (1100px).
+		win.scrollToProgress(0.5)
+		expect(scrollCalls[scrollCalls.length - 1]?.top).toBe(1100)
 	})
 })

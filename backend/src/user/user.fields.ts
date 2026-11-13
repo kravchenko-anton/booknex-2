@@ -16,6 +16,9 @@ export const userLibraryFields = (userId: string) =>
 				select: {
 					...returnBookObject,
 					readingHistory: {
+						where: {
+							userId
+						},
 						select: {
 							id: true,
 							scrollPosition: true,

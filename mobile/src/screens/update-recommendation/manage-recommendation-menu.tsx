@@ -1,5 +1,5 @@
 import api from '@/api'
-import { Title } from '@/ui'
+import { AnimatedPress, Title } from '@/ui'
 import { SvgButton } from '@/ui/svg-button/svg-button'
 import { useQuery } from '@tanstack/react-query'
 import { Color } from '@/shared/colors'
@@ -7,7 +7,7 @@ import type { FunctionType } from '@/shared/types'
 import { QueryKeys } from '@/shared/utils/query-keys'
 import { ChevronRight } from '@/shared/icons/react-native'
 import type { FC } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 interface ManageRecommendationProperties {
 	onManagePress: FunctionType
@@ -23,7 +23,10 @@ const ManageRecommendationMenu: FC<ManageRecommendationProperties> = ({
 	})
 	if (!selectedGenres) return null
 	return (
-		<Pressable
+		<AnimatedPress
+			haptic='light'
+			pressScale={0.98}
+			pressTranslateY={1}
 			onPress={onManagePress}
 			className='bg-foreground border-bordered mx-2 mb-2 mt-6 rounded-2xl border-[1px] px-4 py-4'>
 			<View className='flex-row items-center justify-between'>
@@ -56,7 +59,7 @@ const ManageRecommendationMenu: FC<ManageRecommendationProperties> = ({
 					/>
 				))}
 			</View>
-		</Pressable>
+		</AnimatedPress>
 	)
 }
 

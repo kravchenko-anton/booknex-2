@@ -4,9 +4,20 @@ import { z } from 'zod'
 export const envConfigSchema = z.object({
 	JWT_SECRET: z.string(),
 	DATABASE_URL: z.string(),
-	GOOGLE_CLIENT_ID: z.string(),
-	GOOGLE_CLIENT_SECRET: z.string(),
-	APPLE_CLIENT_ID: z.string().default('com.booknex.app'),
+	GOOGLE_CLIENT_ID: z.string().transform(v => v.trim()),
+	GOOGLE_CLIENT_SECRET: z.string().transform(v => v.trim()),
+	GOOGLE_IOS_CLIENT_ID: z
+		.string()
+		.optional()
+		.transform(v => v?.trim() || undefined),
+	GOOGLE_ANDROID_CLIENT_ID: z
+		.string()
+		.optional()
+		.transform(v => v?.trim() || undefined),
+	APPLE_CLIENT_ID: z
+		.string()
+		.default('com.booknex.app')
+		.transform(v => v.trim()),
 	NODE_ENV: z.string(),
 	SENTRY_DSN: z.string(),
 	MAX_UPLOAD_SIZE: z.string().transform(v => parseInt(v)),

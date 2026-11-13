@@ -1,6 +1,7 @@
 import api from '@/api'
 import { getFileUrl } from '@/shared/api-config'
 import type { EbookOutput } from '@/shared/api-client'
+import { reportError } from '@/utils/error-tracking'
 import {
 	cacheDirectory,
 	copyAsync,
@@ -75,8 +76,13 @@ export async function cacheLocalEpub(
 		await makeDirectoryAsync(dir, { intermediates: true })
 		await copyAsync({ from: sourceUri, to: filePath })
 		await pruneOldEpubVersions(dir, safeSlug, filePath)
-	} catch {
-		// Remote download remains a fallback if local caching fails.
+	} catch (error) {
+		reportError(error, {
+			scope: 'reader:cache-epub',
+			action: 'Cache EPUB locally',
+			level: 'warning',
+			extra: { slug }
+		})
 	}
 }
 
@@ -129,7 +135,13 @@ export async function loadEbookBySlug(slug: string): Promise<EbookOutput> {
 	let parsed
 	try {
 		parsed = await readAndParse(localPath)
-	} catch {
+	} catch (error) {
+		reportError(error, {
+			scope: 'reader:epub-parse-retry',
+			action: 'Retry parsing corrupted cached EPUB',
+			level: 'warning',
+			extra: { slug }
+		})
 		// Re-download once in case a cached EPUB was corrupted.
 		const { filePath } = getEpubCachePaths(slug, data.ebook)
 		await deleteAsync(filePath, { idempotent: true }).catch(() => {})

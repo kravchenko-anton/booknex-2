@@ -1,35 +1,29 @@
 import api from '@/api'
-import {
-	asReadingHistory,
-	useReadingProgressStore
-} from '@/screens/reader/functions/useReadingProgress/progress-store'
+import { syncPendingReadingHistory } from '@/screens/reader/functions/useReadingProgress/progress-store'
 import { useNetInfo } from '@react-native-community/netinfo'
 import { useIsFocused } from '@react-navigation/native'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { QueryKeys } from '@/shared/utils/query-keys'
-import { useEffect, useRef } from 'react'
-import { useShallow } from 'zustand/react/shallow'
+import { useEffect } from 'react'
 
 export const useStatisticsWithSync = () => {
 	const isFocus = useIsFocused()
 	const { isConnected } = useNetInfo()
-	const { history = [], clearHistory } = useReadingProgressStore(
-		useShallow(state => ({
-			history: state.history,
-			clearHistory: state.clearHistory
-		}))
-	)
-	const pendingClear = useRef(false)
+	const queryClient = useQueryClient()
 	const {
 		data: statistics,
 		isLoading,
-		refetch,
-		isSuccess
+		refetch
 	} = useQuery({
 		queryKey: QueryKeys.userStatistics,
-		queryFn: () => {
-			pendingClear.current = history.length > 0
-			return api.user.statistics(asReadingHistory(history))
+		queryFn: async () => {
+			const { result, syncedCount } = await syncPendingReadingHistory(dto =>
+				api.user.statistics(dto)
+			)
+			if (syncedCount > 0) {
+				void queryClient.invalidateQueries({ queryKey: QueryKeys.library })
+			}
+			return result
 		},
 		select: data => data.data,
 		staleTime: 0,
@@ -37,12 +31,6 @@ export const useStatisticsWithSync = () => {
 		refetchOnReconnect: true,
 		refetchOnMount: true
 	})
-
-	useEffect(() => {
-		if (!isSuccess || !pendingClear.current) return
-		pendingClear.current = false
-		clearHistory()
-	}, [isSuccess, clearHistory])
 
 	useEffect(() => {
 		if (isConnected && isFocus) void refetch()

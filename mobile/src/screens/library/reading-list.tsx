@@ -2,13 +2,14 @@ import api from '@/api'
 import type { CompareReadingBooksType } from '@/screens/library/compareReadingBooks'
 import { useFinishBook } from '@/screens/reader/functions/useFinishBook'
 import { loadEbookBySlug } from '@/screens/reader/functions/load-ebook'
-import { AnimatedIcon, Image, Title } from '@/ui'
+import { AnimatedIcon, AnimatedPress, Image, Title } from '@/ui'
 import { settings } from '@/ui/book-card/settings'
 import ProgressBar from '@/ui/progress-bar/progress-bar'
 import SelectItem from '@/ui/select-list/select-list-item'
+import { haptics } from '@/utils/haptics'
 import { shareBookWithAuthor } from '@/utils/share-text'
 import { authorName } from '@/utils/author-name'
-import { successToast } from '@/utils/toast'
+import { errorToast, successToast } from '@/utils/toast'
 import { BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet'
 import { useNetInfo } from '@react-native-community/netinfo'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -17,7 +18,7 @@ import { Color } from '@/shared/colors'
 import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
 import { Check, Download, MoreHorizontal, Share, Trash } from '@/shared/icons/react-native'
 import React, { type FC, useRef, useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { ReduceMotion } from 'react-native-reanimated'
 import Animated, { JumpingTransition } from 'react-native-reanimated'
 
@@ -44,11 +45,19 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 	)
 
 	const onRemoveFromLibrary = async (slug: string) => {
-		await removeFromLibrary(slug).then(() => {
-			queryClient.invalidateQueries({
+		try {
+			await removeFromLibrary(slug)
+			haptics.light()
+			await queryClient.invalidateQueries({
 				queryKey: QueryKeys.library
 			})
-		})
+		} catch (error) {
+			errorToast(error, {
+				scope: 'library:remove-book',
+				action: 'Remove book from library',
+				extra: { slug }
+			})
+		}
 	}
 
 	if (data.length === 0) return null
@@ -82,7 +91,10 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 							width: settings.width.md
 						}}>
 						<View className='relative'>
-							<Pressable
+							<AnimatedPress
+								haptic='light'
+								pressScale={0.97}
+								pressTranslateY={1}
 								onPress={() => {
 									navigate('Reader', {
 										slug: book.slug,
@@ -95,7 +107,7 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 									url={book.picture}
 									className='mb-2'
 								/>
-							</Pressable>
+							</AnimatedPress>
 
 							<View className='absolute bottom-3 right-2'>
 								<AnimatedIcon
@@ -110,7 +122,9 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 								/>
 							</View>
 						</View>
-						<ProgressBar progress={book.progress} />
+						<ProgressBar
+							progress={Math.min(1, Math.max(0, (book.progress || 0) / 100))}
+						/>
 
 						<Title
 							numberOfLines={2}
@@ -190,18 +204,22 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 								title={'Download book to read offline'}
 								color={Color.white}
 								onPress={() => {
-									queryClient
-										.prefetchQuery({
-											queryKey: QueryKeys.ebook.bySlug(
-												activeBookModalContent?.slug as string
-											),
-											queryFn: () =>
-												loadEbookBySlug(
-													activeBookModalContent?.slug as string
-												)
+									const slug = activeBookModalContent?.slug
+									if (!slug) return
+									void queryClient
+										.fetchQuery({
+											queryKey: QueryKeys.ebook.bySlug(slug),
+											queryFn: () => loadEbookBySlug(slug)
 										})
-										.then(async () => {
+										.then(() => {
 											successToast('Book downloaded successfully')
+										})
+										.catch(error => {
+											errorToast(error, {
+												scope: 'library:download-ebook',
+												action: 'Download book to read offline',
+												extra: { slug }
+											})
 										})
 
 									sheetReference.current?.dismiss()
@@ -212,11 +230,11 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 							icon={Check}
 							title={'Mark as read'}
 							color={Color.white}
+							haptic='medium'
 							onPress={() => {
-								if (activeBookModalContent?.slug && !finishReadingLoading) {
-									onFinish(activeBookModalContent?.slug).then(() => {
-										successToast('Book marked as read')
-									})
+								const slug = activeBookModalContent?.slug
+								if (slug && !finishReadingLoading) {
+									void onFinish(slug)
 									sheetReference.current?.dismiss()
 								}
 							}}
@@ -225,9 +243,11 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 							icon={Trash}
 							title={'Remove from library'}
 							color={Color.white}
+							haptic='warning'
 							onPress={() => {
-								if (activeBookModalContent?.slug) {
-									onRemoveFromLibrary(activeBookModalContent?.slug)
+								const slug = activeBookModalContent?.slug
+								if (slug) {
+									void onRemoveFromLibrary(slug)
 									sheetReference.current?.dismiss()
 								}
 							}}

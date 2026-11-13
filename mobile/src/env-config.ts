@@ -24,33 +24,41 @@ const extra = Constants.expoConfig?.extra as
 	  }
 	| undefined
 
-const rawIosClientId =
+const trimEnv = (value: string | undefined) => value?.trim()
+
+const rawIosClientId = trimEnv(
 	extra?.googleIosClientId ??
-	process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ??
-	process.env.GOOGLE_IOS_CLIENT_ID
+		process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ??
+		process.env.GOOGLE_IOS_CLIENT_ID
+)
 
 export const env = environmentSchema.parse({
-	SENTRY_DNC:
+	SENTRY_DNC: trimEnv(
 		process.env.EXPO_PUBLIC_SENTRY_DNC ??
-		extra?.sentryDsn ??
-		process.env.SENTRY_DNC,
-	SERVER_URL:
+			extra?.sentryDsn ??
+			process.env.SENTRY_DNC
+	),
+	SERVER_URL: trimEnv(
 		process.env.EXPO_PUBLIC_SERVER_URL ??
-		extra?.serverUrl ??
-		process.env.SERVER_URL,
-	GOOGLE_WEB_CLIENT_ID:
+			extra?.serverUrl ??
+			process.env.SERVER_URL
+	),
+	GOOGLE_WEB_CLIENT_ID: trimEnv(
 		process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ??
-		extra?.googleWebClientId ??
-		process.env.GOOGLE_WEB_CLIENT_ID,
+			extra?.googleWebClientId ??
+			process.env.GOOGLE_WEB_CLIENT_ID
+	),
 	GOOGLE_IOS_CLIENT_ID: rawIosClientId || undefined,
 	POSTHOG_API_KEY:
-		process.env.EXPO_PUBLIC_POSTHOG_API_KEY ??
-		extra?.posthogApiKey ??
-		process.env.POSTHOG_API_KEY ??
-		'',
+		trimEnv(
+			process.env.EXPO_PUBLIC_POSTHOG_API_KEY ??
+				extra?.posthogApiKey ??
+				process.env.POSTHOG_API_KEY
+		) ?? '',
 	POSTHOG_HOST:
-		process.env.EXPO_PUBLIC_POSTHOG_HOST ??
-		extra?.posthogHost ??
-		process.env.POSTHOG_HOST ??
-		'https://us.i.posthog.com'
+		trimEnv(
+			process.env.EXPO_PUBLIC_POSTHOG_HOST ??
+				extra?.posthogHost ??
+				process.env.POSTHOG_HOST
+		) ?? 'https://us.i.posthog.com'
 })

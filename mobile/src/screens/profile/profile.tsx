@@ -5,6 +5,7 @@ import { Button, Loader, ScrollLayout, Title } from '@/ui'
 import * as Header from '@/ui/header/header'
 import { CircularProgressBar } from '@/ui/progress-bar/circular-progress-bar'
 import { cn } from '@/utils'
+import { haptics } from '@/utils/haptics'
 import type { BottomSheetModal } from '@gorhom/bottom-sheet'
 import { Color } from '@/shared/colors'
 import { fromMsToMinutes } from '@/shared/utils/numberConvertor'
@@ -47,6 +48,7 @@ const Profile = () => {
 							refreshing={false}
 							tintColor={Color.white}
 							onRefresh={() => {
+								haptics.light()
 								refetch()
 							}}
 						/>

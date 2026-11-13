@@ -1,8 +1,8 @@
-import { Button, Title } from '@/ui'
+import { AnimatedPress, Button, Title } from '@/ui'
 import { Color } from '@/shared/colors'
 import { ChevronRight, HardDriveUpload, Plus } from '@/shared/icons/react-native'
 import type { FC } from 'react'
-import { ActivityIndicator, Pressable, View } from 'react-native'
+import { ActivityIndicator, View } from 'react-native'
 
 interface UploadBookCardProperties {
 	onPress: () => void
@@ -13,7 +13,10 @@ export const UploadBookCard: FC<UploadBookCardProperties> = ({
 	onPress,
 	isUploading
 }) => (
-	<Pressable
+	<AnimatedPress
+		haptic='light'
+		pressScale={0.98}
+		pressTranslateY={1}
 		onPress={onPress}
 		disabled={isUploading}
 		className='bg-foreground border-bordered mx-2 mb-6 mt-4 rounded-2xl border-[1px] px-4 py-4'>
@@ -82,5 +85,5 @@ export const UploadBookCard: FC<UploadBookCardProperties> = ({
 				Choose EPUB
 			</Button>
 		</View>
-	</Pressable>
+	</AnimatedPress>
 )

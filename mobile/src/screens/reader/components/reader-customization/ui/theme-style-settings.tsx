@@ -1,11 +1,10 @@
-import { trackMetric } from '@/utils/metrics'
 import {
 	themePack,
 	type ThemePackType
 } from '@/screens/reader/components/reader-customization/theme-pack'
-import { AnimatedPress, Title } from '@/ui'
-import * as Sentry from '@sentry/react-native'
 import { Color } from '@/shared/colors'
+import { AnimatedPress, Title } from '@/ui'
+import { trackMetric } from '@/utils/metrics'
 import { useEffect, useRef, type FC } from 'react'
 import { FlatList } from 'react-native-gesture-handler'
 
@@ -44,6 +43,9 @@ export const ThemeStyleSettings: FC<ThemeStyleSettingsProperties> = ({
 			renderItem={({ item: theme }) => (
 				<AnimatedPress
 					key={`${theme.slug}-${theme.title}`}
+					haptic='selection'
+					pressScale={0.95}
+					pressTranslateY={1}
 					className='mb-4 mr-2 rounded border-[1px] p-1 px-6'
 					style={{
 						backgroundColor: theme.colorPalette.background.darker,
@@ -66,7 +68,7 @@ export const ThemeStyleSettings: FC<ThemeStyleSettingsProperties> = ({
 			)}
 			onScrollToIndexFailed={info => {
 				const wait = new Promise(resolve => setTimeout(resolve, 500))
-				wait.then(() => {
+				void wait.then(() => {
 					reference.current?.scrollToIndex({
 						index: info.index,
 						animated: true,

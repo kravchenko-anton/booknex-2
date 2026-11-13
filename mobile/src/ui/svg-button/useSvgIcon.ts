@@ -1,3 +1,4 @@
+import { reportError } from '@/utils/error-tracking'
 import { storage } from '@/utils/storage'
 import { getFileUrl } from '@/shared/api-config'
 import { useLayoutEffect, useState } from 'react'
@@ -24,12 +25,18 @@ export const useSvgIcon = (svgUri: string, emoji: string) => {
 						if (response.status === 200) return response.text()
 						throw new Error('Failed to fetch svg')
 					})
-					.catch(() =>
+					.catch(error => {
+						reportError(error, {
+							scope: 'ui:svg-icon',
+							action: 'Fetch genre SVG icon',
+							level: 'warning',
+							extra: { svgUri }
+						})
 						setSvgContent({
 							type: 'emoji',
 							content: emoji
 						})
-					)
+					})
 				if (!fetchedSvg) return
 				storage.set(storedSvgPath + svgUri, fetchedSvg)
 				setSvgContent({

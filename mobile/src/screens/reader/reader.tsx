@@ -34,6 +34,7 @@ const Reader = () => {
 				ref={reader.viewerReference}
 				readerUiVisible={reader.readerHeaderVisible}
 				onMessage={reader.onMessage}
+				onLinkPress={reader.onLinkPress}
 				onLoadEnd={() => reader.setReaderLoading(false)}
 				{...reader.ebook}
 			/>

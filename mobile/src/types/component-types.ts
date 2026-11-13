@@ -1,3 +1,4 @@
+import type { HapticKind } from '@/utils/haptics'
 import type {
 	FlatListProps,
 	ImageProps,
@@ -41,13 +42,23 @@ export type PressableDefaultProperties = Pick<
 	| 'onLayout'
 	| 'pointerEvents'
 	| 'onPress'
+	| 'onPressIn'
+	| 'onPressOut'
+	| 'hitSlop'
+	| 'android_ripple'
+	| 'accessibilityRole'
+	| 'accessibilityLabel'
 	| 'style'
 	| 'className'
 	| 'disabled'
 	| 'onBlur'
 	| 'onFocus'
 	| 'onLongPress'
->
+> & {
+	haptic?: HapticKind | false
+	pressScale?: number
+	pressTranslateY?: number
+}
 
 export type TextDefaultProperties = Pick<
 	TextProps,

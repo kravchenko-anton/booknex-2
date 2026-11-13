@@ -11,9 +11,15 @@ interface PageMarginIconProperties extends PressableDefaultProperties {
 const lineStyle = 'w-6 h-[2px]'
 const PageMarginIcon: FC<PageMarginIconProperties> = ({
 	backgroundColor = Color.white,
+	haptic = 'selection',
+	pressScale = 0.9,
+	pressTranslateY = 0.5,
 	...properties
 }) => (
 	<AnimatedPress
+		haptic={haptic}
+		pressScale={pressScale}
+		pressTranslateY={pressTranslateY}
 		className='border-gray m-0 h-[32px] justify-between border-[1px] border-b-0'
 		{...properties}>
 		{Array.from({ length: 4 })

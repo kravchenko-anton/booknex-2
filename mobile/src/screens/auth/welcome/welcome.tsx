@@ -39,33 +39,71 @@ const Welcome: FC = () => {
 	)
 	const { isLoading: authLoading } = useAuthorize()
 
+	const configureGoogleSignin = async () => {
+		const googleModule = await import(
+			'@react-native-google-signin/google-signin'
+		)
+		googleModule.GoogleSignin.configure({
+			webClientId: env.GOOGLE_WEB_CLIENT_ID,
+			...(env.GOOGLE_IOS_CLIENT_ID
+				? { iosClientId: env.GOOGLE_IOS_CLIENT_ID }
+				: {}),
+			offlineAccess: false
+		})
+		return googleModule
+	}
+
 	useLayoutEffect(() => {
 		if (!isGoogleNativeAvailable()) return
 
-		void import('@react-native-google-signin/google-signin').then(
-			({ GoogleSignin }) => {
-				GoogleSignin.configure({
-					webClientId: env.GOOGLE_WEB_CLIENT_ID,
-					...(env.GOOGLE_IOS_CLIENT_ID
-						? { iosClientId: env.GOOGLE_IOS_CLIENT_ID }
-						: {}),
-					offlineAccess: false
-				})
-			}
-		)
+		void configureGoogleSignin().catch(async error => {
+			const { reportError } = await import('@/utils/error-tracking')
+			reportError(error, {
+				scope: 'auth:google-configure',
+				action: 'Configure Google Sign-In',
+				level: 'warning',
+				extra: {
+					platform: Platform.OS,
+					hasWebClientId: Boolean(env.GOOGLE_WEB_CLIENT_ID),
+					hasIosClientId: Boolean(env.GOOGLE_IOS_CLIENT_ID)
+				}
+			})
+		})
 	}, [])
 
 	const signIn = async () => {
 		if (!isGoogleNativeAvailable()) {
 			return errorToast(
-				'Google Sign-In needs the Booknex development build — Expo Go cannot load it'
+				'Google Sign-In needs the Booknex development build — Expo Go cannot load it',
+				{
+					scope: 'auth:google-signin',
+					action: 'Continue with Google',
+					level: 'warning',
+					code: 'GOOGLE_NATIVE_UNAVAILABLE'
+				}
 			)
 		}
 
+		let signInCancelledCode: string | undefined
+		let inProgressCode: string | undefined
+		let playServicesUnavailableCode: string | undefined
+
 		try {
-			const { GoogleSignin, isSuccessResponse } = await import(
-				'@react-native-google-signin/google-signin'
-			)
+			const { trackUserAction } = await import('@/utils/error-tracking')
+			trackUserAction('Continue with Google', {
+				platform: Platform.OS
+			})
+
+			const {
+				GoogleSignin,
+				isCancelledResponse,
+				isSuccessResponse,
+				statusCodes
+			} = await configureGoogleSignin()
+
+			signInCancelledCode = statusCodes.SIGN_IN_CANCELLED
+			inProgressCode = statusCodes.IN_PROGRESS
+			playServicesUnavailableCode = statusCodes.PLAY_SERVICES_NOT_AVAILABLE
 
 			if (Platform.OS === 'android') {
 				await GoogleSignin.hasPlayServices({
@@ -74,20 +112,102 @@ const Welcome: FC = () => {
 			}
 
 			const result = await GoogleSignin.signIn()
-			if (!isSuccessResponse(result) || !result.data.idToken) {
-				return errorToast('Something went wrong')
+			if (isCancelledResponse(result)) {
+				return
 			}
 
-			googleLogin({
-				socialId: result.data.idToken
+			if (!isSuccessResponse(result)) {
+				return errorToast(
+					new Error('Google Sign-In did not return a success response'),
+					{
+						scope: 'auth:google-signin',
+						action: 'Continue with Google',
+						code: 'GOOGLE_NON_SUCCESS_RESPONSE',
+						extra: {
+							responseType: (result as { type?: unknown })?.type
+						}
+					}
+				)
+			}
+
+			let idToken = result.data.idToken
+			if (!idToken) {
+				const tokens = await GoogleSignin.getTokens()
+				idToken = tokens.idToken
+			}
+
+			if (!idToken) {
+				return errorToast(
+					new Error(
+						'Google Sign-In succeeded but no ID token was returned. Check OAuth webClientId configuration.'
+					),
+					{
+						scope: 'auth:google-signin',
+						action: 'Continue with Google',
+						code: 'GOOGLE_MISSING_ID_TOKEN',
+						extra: {
+							hasUser: Boolean(result.data.user),
+							email: result.data.user?.email,
+							scopes: result.data.scopes
+						}
+					}
+				)
+			}
+
+			await googleLogin({
+				socialId: idToken
 			})
-		} catch {
-			errorToast('Something went wrong')
+		} catch (error) {
+			const code =
+				typeof error === 'object' && error !== null && 'code' in error
+					? String((error as { code?: unknown }).code)
+					: undefined
+
+			if (signInCancelledCode && code === signInCancelledCode) {
+				return
+			}
+
+			if (inProgressCode && code === inProgressCode) {
+				return errorToast('Google Sign-In is already in progress', {
+					scope: 'auth:google-signin',
+					action: 'Continue with Google',
+					level: 'warning',
+					code
+				})
+			}
+
+			if (
+				playServicesUnavailableCode &&
+				code === playServicesUnavailableCode
+			) {
+				return errorToast(
+					'Google Play Services are unavailable or outdated',
+					{
+						scope: 'auth:google-signin',
+						action: 'Continue with Google',
+						code
+					}
+				)
+			}
+
+			errorToast(error, {
+				scope: 'auth:google-signin',
+				action: 'Continue with Google',
+				code,
+				extra: {
+					platform: Platform.OS,
+					hasWebClientId: Boolean(env.GOOGLE_WEB_CLIENT_ID),
+					hasIosClientId: Boolean(env.GOOGLE_IOS_CLIENT_ID)
+				}
+			})
 		}
 	}
 
 	const signInWithApple = async () => {
 		try {
+			const { trackUserAction } = await import('@/utils/error-tracking')
+			trackUserAction('Continue with Apple')
+
 			const AppleAuthentication = await import('expo-apple-authentication')
 			const credential = await AppleAuthentication.signInAsync({
 				requestedScopes: [
@@ -96,9 +216,16 @@ const Welcome: FC = () => {
 				]
 			})
 			if (!credential.identityToken) {
-				return errorToast('Something went wrong')
+				return errorToast(
+					new Error('Apple Sign-In did not return an identity token'),
+					{
+						scope: 'auth:apple-signin',
+						action: 'Continue with Apple',
+						code: 'APPLE_MISSING_IDENTITY_TOKEN'
+					}
+				)
 			}
-			appleLogin({
+			await appleLogin({
 				socialId: credential.identityToken
 			})
 		} catch (error) {
@@ -107,8 +234,22 @@ const Welcome: FC = () => {
 					? String((error as { code?: string }).code)
 					: ''
 			if (code === 'ERR_REQUEST_CANCELED') return
-			errorToast('Something went wrong')
+			errorToast(error, {
+				scope: 'auth:apple-signin',
+				action: 'Continue with Apple',
+				code: code || undefined
+			})
 		}
+	}
+
+	const openLegalUrl = (url: string, label: string) => {
+		void Linking.openURL(url).catch(error =>
+			errorToast(error, {
+				scope: 'auth:linking',
+				action: `Open ${label}`,
+				extra: { url }
+			})
+		)
 	}
 
 	return (
@@ -159,7 +300,10 @@ const Welcome: FC = () => {
 					<Title
 						weight='bold'
 						onPress={() =>
-							Linking.openURL('https://booknex.up.railway.app/terms-of-service')
+							openLegalUrl(
+								'https://booknex.up.railway.app/terms-of-service',
+								'Terms of Service'
+							)
 						}>
 						Terms of Service
 					</Title>{' '}
@@ -167,7 +311,10 @@ const Welcome: FC = () => {
 					<Title
 						weight='bold'
 						onPress={() =>
-							Linking.openURL('https://booknex.up.railway.app/privacy-policy')
+							openLegalUrl(
+								'https://booknex.up.railway.app/privacy-policy',
+								'Privacy Policy'
+							)
 						}>
 						Privacy Policy
 					</Title>

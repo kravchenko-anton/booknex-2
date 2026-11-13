@@ -1,9 +1,11 @@
 import Navigation from '@/navigation/navigation'
+import { AppErrorBoundary } from '@/ui/error-boundary'
 import Toast from '@/ui/toast'
 import {
 	createDevQueryCaches,
-	installDevErrorLogging
-} from '@/utils/dev-error-logging'
+	installDevErrorLogging,
+	reportError
+} from '@/utils/error-tracking'
 import { clientStorage } from '@/utils/mmkv-wrapper'
 import { posthog } from '@/utils/posthog'
 import { infoToast } from '@/utils/toast'
@@ -60,6 +62,7 @@ onlineManager.setEventListener(setOnline =>
 
 Sentry.init({
 	dsn: env.SENTRY_DNC,
+	environment: __DEV__ ? 'development' : 'production',
 	tracesSampleRate: 1
 })
 
@@ -99,8 +102,20 @@ const App = () => {
 			if (active) setFontsLoaded(true)
 		}
 		try {
-			loadAsync(spaceGrotesk).then(finish, finish)
-		} catch {
+			loadAsync(spaceGrotesk).then(finish, error => {
+				reportError(error, {
+					scope: 'app:fonts',
+					action: 'Load SpaceGrotesk fonts',
+					level: 'warning'
+				})
+				finish()
+			})
+		} catch (error) {
+			reportError(error, {
+				scope: 'app:fonts',
+				action: 'Load SpaceGrotesk fonts',
+				level: 'warning'
+			})
 			finish()
 		}
 		return () => {
@@ -138,7 +153,9 @@ const App = () => {
 					}}>
 					<ReducedMotionConfig mode={ReduceMotion.Never} />
 					<BottomSheetModalProvider>
-						<Navigation />
+						<AppErrorBoundary>
+							<Navigation />
+						</AppErrorBoundary>
 					</BottomSheetModalProvider>
 				</GestureHandlerRootView>
 				<Toast />

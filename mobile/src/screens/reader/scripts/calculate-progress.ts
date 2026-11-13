@@ -1,66 +1,116 @@
 export const calculateProgress = `
-	 const currentScrollPosition = window.scrollY || window.pageYOffset || 0;
-	 const scrollableHeight = Math.max(
-	 	document.documentElement.scrollHeight,
-	 	document.body.scrollHeight
-	 ) - window.innerHeight;
-	 let progress = 0;
-	 if (scrollableHeight > 0) {
-	 	progress = (currentScrollPosition / scrollableHeight) * 100;
-	 }
-	 if (!Number.isFinite(progress)) progress = 0;
-	 progress = Math.min(100, Math.max(0, progress));
+	function recalculateReadingProgress(preferredChapterId) {
+		var currentScrollPosition = typeof getReaderScrollTop === 'function'
+			? getReaderScrollTop()
+			: (window.scrollY || window.pageYOffset || 0);
+		var totalDocHeight = typeof getReaderScrollHeight === 'function'
+			? getReaderScrollHeight()
+			: Math.max(
+				document.documentElement ? document.documentElement.scrollHeight : 0,
+				document.body ? document.body.scrollHeight : 0
+			);
+		var scrollableHeight = Math.max(0, totalDocHeight - window.innerHeight);
+		var progress = scrollableHeight > 0
+			? (currentScrollPosition / scrollableHeight) * 100
+			: 0;
+		if (!Number.isFinite(progress)) progress = 0;
+		progress = Math.min(100, Math.max(0, progress));
 
-	 let chapters = Array.from(document.querySelectorAll('[data-reader-chapter="1"]'));
-	 if (chapters.length === 0) {
-	 	chapters = Array.from(document.querySelectorAll('section[data-epub-spine="1"]'));
-	 }
-	 if (chapters.length === 0) {
-	 	chapters = Array.from(document.querySelectorAll('section'));
-	 }
-	 chapters = chapters.filter(chapter => chapter.id);
-			 let currentChapterProgress = 0;
-			 let currentChapter = 0;
-			  let currentChapterLink = '';
-			  let currentChapterTitle = '';
-			  chapters.forEach((chapter, index) => {
-         const chapterStart = chapter.offsetTop - 1;
-         const chapterEnd = chapterStart + chapter.clientHeight;
-         const chapterSpan = chapterEnd - chapterStart;
-         let chapterProgress = 0;
-         if (chapterSpan > 0) {
-         	chapterProgress = ((currentScrollPosition - chapterStart) / chapterSpan) * 100;
-         }
-         const chapterTitle = chapter.getAttribute('data-title') || '';
-         if (chapterProgress >= 0 && chapterProgress <= 100) {
-          currentChapterProgress = Math.min(100, Math.max(0, chapterProgress));
-          currentChapterTitle = chapterTitle;
-          currentChapter = index;
-          currentChapterLink = chapter.id;
-         }
-        });
+		var chapters = Array.from(document.querySelectorAll('[data-reader-chapter="1"]'));
+		if (chapters.length === 0) {
+			chapters = Array.from(document.querySelectorAll('section[data-epub-spine="1"]'));
+		}
+		if (chapters.length === 0) {
+			chapters = Array.from(document.querySelectorAll('section'));
+		}
+		chapters = chapters.filter(function (chapter) { return Boolean(chapter && chapter.id); });
 
-   window.ReactNativeWebView.postMessage(JSON.stringify({
-     type: "scroll",
-     payload: {
-       scrollTop: currentScrollPosition,
-       progress: progress,
-       chapter: {
-        chapterLink: chapters[currentChapter] ? chapters[currentChapter].id : currentChapterLink,
-        chapterProgress: currentChapterProgress,
-        chapterTitle: currentChapterTitle
-       }
-     }
-   }));
+		var chapterBounds = chapters.map(function (chapter) {
+			var top = typeof getElementDocumentTop === 'function'
+				? getElementDocumentTop(chapter)
+				: (chapter.offsetTop || 0);
+			return {
+				el: chapter,
+				id: chapter.id,
+				title: chapter.getAttribute('data-title') || '',
+				start: Math.max(0, Math.round(top))
+			};
+		});
+		chapterBounds.sort(function (a, b) { return a.start - b.start; });
+
+		var currentChapterProgress = 0;
+		var currentChapterIndex = 0;
+		var currentChapterLink = '';
+		var currentChapterTitle = '';
+
+		if (chapterBounds.length > 0) {
+			var activationY = currentScrollPosition + 48;
+			var matchedPreferred = false;
+			if (preferredChapterId) {
+				var prefIdx = chapterBounds.findIndex(function (item) {
+					return item.id === preferredChapterId;
+				});
+				if (prefIdx !== -1) {
+					currentChapterIndex = prefIdx;
+					matchedPreferred = true;
+				}
+			}
+
+			if (!matchedPreferred) {
+				for (var i = 0; i < chapterBounds.length; i++) {
+					if (activationY >= chapterBounds[i].start) {
+						currentChapterIndex = i;
+					} else {
+						break;
+					}
+				}
+			}
+
+			var activeItem = chapterBounds[currentChapterIndex];
+			var nextItem = chapterBounds[currentChapterIndex + 1];
+			var chapterStart = activeItem.start;
+			var chapterEnd = nextItem ? Math.max(chapterStart + 1, nextItem.start) : Math.max(chapterStart + 1, totalDocHeight);
+			var chapterSpan = Math.max(1, chapterEnd - chapterStart);
+			currentChapterProgress = Math.min(
+				100,
+				Math.max(0, ((currentScrollPosition - chapterStart) / chapterSpan) * 100)
+			);
+			currentChapterLink = activeItem.id;
+			currentChapterTitle = activeItem.title;
+		}
+
+		if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+			window.ReactNativeWebView.postMessage(JSON.stringify({
+				type: 'scroll',
+				payload: {
+					scrollTop: currentScrollPosition,
+					progress: progress,
+					chapter: {
+						chapterLink: currentChapterLink,
+						chapterProgress: currentChapterProgress,
+						chapterTitle: currentChapterTitle
+					}
+				}
+			}));
+		}
+	}
 `
+
 export const scrollCalculateProgress = `
-let timerId;
-
-window.addEventListener('scroll', function() {
- clearTimeout(timerId);
-
- timerId = setTimeout(() => {
-  ${calculateProgress}
- }, 120);
-}, { passive: true });
+	(function () {
+		if (window.__readerScrollListenerAttached) return;
+		window.__readerScrollListenerAttached = true;
+		var timerId = null;
+		function onReaderScroll() {
+			window.__readerHasUserScrolled = true;
+			if (timerId) clearTimeout(timerId);
+			timerId = setTimeout(function () {
+				if (typeof recalculateReadingProgress === 'function') {
+					recalculateReadingProgress();
+				}
+			}, 100);
+		}
+		window.addEventListener('scroll', onReaderScroll, { passive: true });
+		document.addEventListener('scroll', onReaderScroll, { capture: true, passive: true });
+	})();
 `

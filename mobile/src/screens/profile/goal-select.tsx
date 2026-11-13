@@ -1,5 +1,7 @@
 import api from '@/api'
 import { Button, Title } from '@/ui'
+import { haptics } from '@/utils/haptics'
+import { errorToast } from '@/utils/toast'
 import { BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet'
 import { useMutation } from '@tanstack/react-query'
 import { Color } from '@/shared/colors'
@@ -27,6 +29,7 @@ export const GoalSelectModal: FC<GoalSelectModalProperties> = ({
 			mutationKey: MutationKeys.user.adjustGoal,
 			mutationFn: (goal: number) => api.user.adjustGoal(goal),
 			onSuccess: () => {
+				haptics.success()
 				refetch()
 			}
 		}
@@ -71,13 +74,22 @@ export const GoalSelectModal: FC<GoalSelectModalProperties> = ({
 					renderItem={({ item: goal }) => (
 						<Button
 							size='md'
+							haptic='selection'
 							variant={goal === currentGoal ? 'primary' : 'muted'}
 							disabled={updateGoalLoading}
 							className='mb-2 mr-3 rounded-lg px-6'
 							onPress={() => {
-								updateGoal(goal).then(() => {
-									sheetRef.current?.close()
-								})
+								void updateGoal(goal)
+									.then(() => {
+										sheetRef.current?.close()
+									})
+									.catch(error => {
+										errorToast(error, {
+											scope: 'profile:update-goal',
+											action: 'Update daily reading goal',
+											extra: { goal }
+										})
+									})
 							}}>
 							{goal}
 						</Button>
