@@ -50,7 +50,7 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		enabled: !!slug,
 		networkMode: 'offlineFirst',
 		gcTime: Number.MAX_SAFE_INTEGER,
-		staleTime: 1000 * 60 * 60 * 24
+		staleTime: 0
 	})
 
 	const {

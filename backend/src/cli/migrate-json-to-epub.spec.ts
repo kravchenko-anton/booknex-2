@@ -5,8 +5,6 @@ import { join, resolve } from 'node:path'
 import ts from 'typescript'
 import type * as VitestNamespace from 'vitest'
 import { extractEpubMetadata } from '../book/helpers/extract-epub-metadata.js'
-import { getServerBookHtml } from '../shared/helpers/getBookHtml.js'
-import { slugify } from '../shared/helpers/slugify.js'
 import {
 	type MigrateBookInput,
 	type MigrationDatabaseClient,
@@ -40,8 +38,6 @@ function loadParseEpubToReaderHtml() {
 	})
 	const exports: Record<string, unknown> = {}
 	const customRequire = (id: string) => {
-		if (id.endsWith('getBookHtml')) return { getServerBookHtml }
-		if (id.endsWith('slugify')) return { slugify }
 		throw new Error(`Unexpected require: ${id}`)
 	}
 	const runner = new Function('exports', 'require', transpiled.outputText)

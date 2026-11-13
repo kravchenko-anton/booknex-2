@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '../generated/prisma/client.js'
+import { resolveCliStoragePath } from './cli-storage.js'
 import {
 	type MigrationDatabaseClient,
 	migrateStoredBooksToEpub
@@ -8,7 +9,7 @@ import {
 
 async function main() {
 	const databaseUrl = process.env.DATABASE_URL
-	const storagePath = process.env.STORAGE_PATH || '.storage'
+	const storagePath = resolveCliStoragePath()
 	const dryRun = process.argv.includes('--dry-run')
 
 	if (!databaseUrl) {

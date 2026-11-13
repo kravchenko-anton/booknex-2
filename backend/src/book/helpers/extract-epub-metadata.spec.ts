@@ -3,8 +3,6 @@ import { resolve } from 'node:path'
 import { crc32, deflateRawSync } from 'node:zlib'
 import ts from 'typescript'
 import type * as VitestNamespace from 'vitest'
-import { getServerBookHtml } from '../../shared/helpers/getBookHtml.js'
-import { slugify } from '../../shared/helpers/slugify.js'
 import { extractEpubMetadata } from './extract-epub-metadata.js'
 
 const vitestGlobals = globalThis as unknown as {
@@ -34,8 +32,6 @@ function loadParseEpubToReaderHtml() {
 	})
 	const exports: Record<string, unknown> = {}
 	const customRequire = (id: string) => {
-		if (id.endsWith('getBookHtml')) return { getServerBookHtml }
-		if (id.endsWith('slugify')) return { slugify }
 		throw new Error(`Unexpected require in epub-to-html.ts: ${id}`)
 	}
 	const runner = new Function('exports', 'require', transpiled.outputText)
@@ -273,17 +269,154 @@ describe('EPUB metadata & client HTML conversion', () => {
 
 		expect(parsed.file).toContain('<div id="scroll-container">')
 		expect(parsed.file).toContain(
-			`<section id="${ch1Link}" data-title="Opening Scene">`
+			`<section id="${ch1Link}" data-epub-spine="1" data-reader-chapter="1" data-title="Opening Scene">`
 		)
 		expect(parsed.file).toContain(
-			`<section id="${ch2Link}" data-title="Final Scene">`
+			`<section id="${ch2Link}" data-epub-spine="1" data-reader-chapter="1" data-title="Final Scene">`
 		)
 		expect(parsed.file).toContain('<a id="start-anchor"></a>')
 		expect(parsed.file).toContain('href="#ending"')
 		expect(parsed.file).toContain(
 			`data:image/png;base64,${TINY_PNG.toString('base64')}`
 		)
-		expect(parsed.file).toContain('https://cdn.example.com/cover.jpg')
+		expect(parsed.file).not.toContain('<h4>Chapter 1</h4>')
+		expect(parsed.file).not.toContain('cdn.example.com/cover.jpg')
 		expect(parsed.file).not.toContain('<script>')
+	})
+
+	it('preserves scoped CSS, expands SVG raster images, respects fragment TOCs, and avoids fake Chapter 1 names', () => {
+		const seStyleEpub = buildZipBuffer([
+			{
+				name: 'mimetype',
+				data: Buffer.from('application/epub+zip', 'utf8'),
+				deflate: false
+			},
+			{
+				name: 'META-INF/container.xml',
+				data: Buffer.from(
+					`<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles>
+    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+  </rootfiles>
+</container>`,
+					'utf8'
+				)
+			},
+			{
+				name: 'OEBPS/content.opf',
+				data: Buffer.from(
+					`<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bookid" version="3.0">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:title>Rich EPUB Book</dc:title>
+    <dc:creator>Standard Ebooks</dc:creator>
+  </metadata>
+  <manifest>
+    <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="css" href="styles/book.css" media-type="text/css"/>
+    <item id="diagram" href="images/diagram.png" media-type="image/png"/>
+    <item id="titlepage" href="text/titlepage.xhtml" media-type="application/xhtml+xml"/>
+    <item id="ch1" href="text/ch1.xhtml" media-type="application/xhtml+xml"/>
+  </manifest>
+  <spine>
+    <itemref idref="titlepage"/>
+    <itemref idref="ch1"/>
+  </spine>
+</package>`,
+					'utf8'
+				)
+			},
+			{
+				name: 'OEBPS/nav.xhtml',
+				data: Buffer.from(
+					`<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+  <body>
+    <nav epub:type="toc" id="toc">
+      <ol>
+        <li><a href="text/ch1.xhtml">Chapter I</a></li>
+        <li><a href="text/ch1.xhtml#ending">Epilogue</a></li>
+      </ol>
+    </nav>
+  </body>
+</html>`,
+					'utf8'
+				)
+			},
+			{
+				name: 'OEBPS/styles/book.css',
+				data: Buffer.from(
+					`@import "unused.css";
+@page { margin: 1cm; }
+body { font-family: serif; }
+.ornament { background-image: url('../images/diagram.png'); }`,
+					'utf8'
+				)
+			},
+			{
+				name: 'OEBPS/text/titlepage.xhtml',
+				data: Buffer.from(
+					`<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head><link rel="stylesheet" href="../styles/book.css"/></head>
+  <body><section epub:type="titlepage"><h1>Rich EPUB Book</h1></section></body>
+</html>`,
+					'utf8'
+				)
+			},
+			{
+				name: 'OEBPS/text/ch1.xhtml',
+				data: Buffer.from(
+					`<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <head>
+    <link rel="stylesheet" href="../styles/book.css"/>
+    <style>p.lead { text-indent: 0; }</style>
+  </head>
+  <body>
+    <figure><svg viewBox="0 0 100 100"><image xlink:href="../images/diagram.png" width="100" height="100"/></svg></figure>
+    <p class="lead">First chapter body.</p>
+    <p id="ending">Closing words.</p>
+  </body>
+</html>`,
+					'utf8'
+				)
+			},
+			{
+				name: 'OEBPS/images/diagram.png',
+				data: TINY_PNG
+			}
+		])
+
+		const parsed = parseEpubToReaderHtml(new Uint8Array(seStyleEpub), {
+			title: 'Rich EPUB Book'
+		})
+
+		expect(parsed.chapters[0]?.children).toEqual([
+			{ name: 'Chapter I', link: 'epub-sec-2' },
+			{ name: 'Epilogue', link: 'ending' }
+		])
+		expect(parsed.file).toContain(
+			'<section id="epub-sec-1" data-epub-spine="1" data-title="">'
+		)
+		expect(parsed.file).toContain(
+			'<section id="epub-sec-2" data-epub-spine="1" data-reader-chapter="1" data-title="Chapter I">'
+		)
+		expect(parsed.file).toContain(
+			'<p id="ending" data-reader-chapter="1" data-title="Epilogue">'
+		)
+		expect(parsed.file).toContain(
+			`<img src="data:image/png;base64,${TINY_PNG.toString('base64')}" style="max-width: 100%; height: auto;" />`
+		)
+		expect(parsed.file).toContain('#scroll-container .ornament')
+		expect(parsed.file).toContain('#epub-sec-2 p.lead')
+		expect(parsed.file).toContain(
+			`url("data:image/png;base64,${TINY_PNG.toString('base64')}")`
+		)
+		expect(parsed.file).not.toContain('@page')
+		expect(parsed.file).not.toContain('@import')
+		expect(parsed.file).not.toContain('<h4>Chapter')
+		expect(parsed.file).not.toContain('Chapter 1')
 	})
 })

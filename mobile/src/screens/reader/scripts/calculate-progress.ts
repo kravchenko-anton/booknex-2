@@ -11,8 +11,14 @@ export const calculateProgress = `
 	 if (!Number.isFinite(progress)) progress = 0;
 	 progress = Math.min(100, Math.max(0, progress));
 
-	 let chapters = document.querySelectorAll('section');
-	 chapters = Array.from(chapters).filter(chapter => chapter.id);
+	 let chapters = Array.from(document.querySelectorAll('[data-reader-chapter="1"]'));
+	 if (chapters.length === 0) {
+	 	chapters = Array.from(document.querySelectorAll('section[data-epub-spine="1"]'));
+	 }
+	 if (chapters.length === 0) {
+	 	chapters = Array.from(document.querySelectorAll('section'));
+	 }
+	 chapters = chapters.filter(chapter => chapter.id);
 			 let currentChapterProgress = 0;
 			 let currentChapter = 0;
 			  let currentChapterLink = '';
@@ -25,7 +31,7 @@ export const calculateProgress = `
          if (chapterSpan > 0) {
          	chapterProgress = ((currentScrollPosition - chapterStart) / chapterSpan) * 100;
          }
-         const chapterTitle = chapter.getAttribute('data-title');
+         const chapterTitle = chapter.getAttribute('data-title') || '';
          if (chapterProgress >= 0 && chapterProgress <= 100) {
           currentChapterProgress = Math.min(100, Math.max(0, chapterProgress));
           currentChapterTitle = chapterTitle;

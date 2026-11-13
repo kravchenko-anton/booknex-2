@@ -10,40 +10,88 @@ import {
 	EncodingType,
 	getInfoAsync,
 	makeDirectoryAsync,
-	readAsStringAsync
+	readAsStringAsync,
+	readDirectoryAsync
 } from 'expo-file-system/legacy'
 import { parseEpubBase64ToReaderHtml } from './epub-to-html'
 
-function getEpubCachePath(slug: string) {
+function hashPathKey(value: string): string {
+	let hash = 2166136261
+	for (let i = 0; i < value.length; i++) {
+		hash ^= value.charCodeAt(i)
+		hash = Math.imul(hash, 16777619)
+	}
+	return (hash >>> 0).toString(36)
+}
+
+function getEpubCachePaths(slug: string, versionKey?: string) {
 	const baseDir = cacheDirectory ?? documentDirectory
 	if (!baseDir) {
 		throw new Error('Local file storage directory is unavailable')
 	}
 	const dir = `${baseDir.replace(/\/$/, '')}/epubs`
 	const safeSlug = slug.replace(/[^a-zA-Z0-9._-]/g, '_') || 'book'
+	const suffix = versionKey ? `-${hashPathKey(versionKey)}` : ''
 	return {
 		dir,
-		filePath: `${dir}/${safeSlug}.epub`
+		safeSlug,
+		filePath: `${dir}/${safeSlug}${suffix}.epub`
 	}
 }
 
-export async function cacheLocalEpub(slug: string, sourceUri: string) {
+async function pruneOldEpubVersions(
+	dir: string,
+	safeSlug: string,
+	keepFilePath: string
+) {
 	try {
-		const { dir, filePath } = getEpubCachePath(slug)
+		const entries = await readDirectoryAsync(dir)
+		const keepName = keepFilePath.split('/').pop()
+		await Promise.all(
+			entries
+				.filter(
+					name =>
+						name !== keepName &&
+						name.endsWith('.epub') &&
+						(name === `${safeSlug}.epub` ||
+							name.startsWith(`${safeSlug}-`))
+				)
+				.map(name =>
+					deleteAsync(`${dir}/${name}`, { idempotent: true }).catch(() => {})
+				)
+		)
+	} catch {
+		// Directory may not exist yet.
+	}
+}
+
+export async function cacheLocalEpub(
+	slug: string,
+	sourceUri: string,
+	ebookKey?: string
+) {
+	try {
+		const { dir, safeSlug, filePath } = getEpubCachePaths(slug, ebookKey)
 		await makeDirectoryAsync(dir, { intermediates: true })
 		await copyAsync({ from: sourceUri, to: filePath })
+		await pruneOldEpubVersions(dir, safeSlug, filePath)
 	} catch {
 		// Remote download remains a fallback if local caching fails.
 	}
 }
 
-async function ensureLocalEpubFile(slug: string, epubUrl: string) {
-	const { dir, filePath } = getEpubCachePath(slug)
+async function ensureLocalEpubFile(
+	slug: string,
+	ebookKey: string,
+	epubUrl: string
+) {
+	const { dir, safeSlug, filePath } = getEpubCachePaths(slug, ebookKey)
 	const info = await getInfoAsync(filePath)
 	const hasCached = info.exists && (!('size' in info) || info.size > 0)
 	if (hasCached) return filePath
 
 	await makeDirectoryAsync(dir, { intermediates: true })
+	await pruneOldEpubVersions(dir, safeSlug, filePath)
 	const result = await downloadAsync(epubUrl, filePath)
 	if (result.status < 200 || result.status >= 300) {
 		await deleteAsync(filePath, { idempotent: true }).catch(() => {})
@@ -55,7 +103,8 @@ async function ensureLocalEpubFile(slug: string, epubUrl: string) {
 export async function loadEbookBySlug(slug: string): Promise<EbookOutput> {
 	const { data } = await api.ebook.ebookBySlug(slug)
 
-	if (data.file && data.file.trim().length > 0) {
+	const cleanPath = data.ebook?.split('?')[0]?.toLowerCase() ?? ''
+	if (data.file && data.file.trim().length > 0 && cleanPath.endsWith('.json')) {
 		return data
 	}
 
@@ -76,15 +125,15 @@ export async function loadEbookBySlug(slug: string): Promise<EbookOutput> {
 		})
 	}
 
-	let localPath = await ensureLocalEpubFile(slug, epubUrl)
+	let localPath = await ensureLocalEpubFile(slug, data.ebook, epubUrl)
 	let parsed
 	try {
 		parsed = await readAndParse(localPath)
 	} catch {
 		// Re-download once in case a cached EPUB was corrupted.
-		const { filePath } = getEpubCachePath(slug)
+		const { filePath } = getEpubCachePaths(slug, data.ebook)
 		await deleteAsync(filePath, { idempotent: true }).catch(() => {})
-		localPath = await ensureLocalEpubFile(slug, epubUrl)
+		localPath = await ensureLocalEpubFile(slug, data.ebook, epubUrl)
 		parsed = await readAndParse(localPath)
 	}
 

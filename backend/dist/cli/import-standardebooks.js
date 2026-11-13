@@ -7,6 +7,7 @@ import { extractEpubMetadata } from '../book/helpers/extract-epub-metadata.js';
 import { slugify } from '../shared/helpers/slugify.js';
 import { mapSubjectsToGenreNames } from './se-genre-map.js';
 import { uploadToStorage } from './se-storage.js';
+import { resolveCliStoragePath } from './cli-storage.js';
 const SE_ORIGIN = 'https://standardebooks.org';
 const TARGET_COUNT = 100;
 const LIST_FETCH_LIMIT = 130;
@@ -265,7 +266,7 @@ async function mapPool(items, concurrency, worker) {
 }
 async function main() {
     const databaseUrl = process.env.DATABASE_URL;
-    const storagePath = process.env.STORAGE_PATH || '.storage';
+    const storagePath = resolveCliStoragePath();
     if (!databaseUrl) {
         throw new Error('DATABASE_URL is required');
     }

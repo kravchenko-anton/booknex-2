@@ -1,6 +1,4 @@
 import type { EbookOutputChaptersInner } from '../../../shared/api-client'
-import { getServerBookHtml } from '../../../shared/helpers/getBookHtml'
-import { slugify } from '../../../shared/helpers/slugify'
 
 export interface ParsedEpubResult {
 	file: string
@@ -25,6 +23,13 @@ interface ManifestItem {
 	href: string
 	mediaType: string
 	properties: string[]
+}
+
+interface TocEntry {
+	label: string
+	targetPath: string
+	fragment?: string
+	depth: number
 }
 
 const BASE64_ALPHABET =
@@ -57,8 +62,10 @@ export function base64ToBytes(base64: string): Uint8Array {
 		const c1 = BASE64_LOOKUP[cleaned.charCodeAt(i + 1)] ?? -1
 		const ch2 = cleaned.charAt(i + 2)
 		const ch3 = cleaned.charAt(i + 3)
-		const c2 = ch2 === '=' || !ch2 ? 0 : (BASE64_LOOKUP[cleaned.charCodeAt(i + 2)] ?? 0)
-		const c3 = ch3 === '=' || !ch3 ? 0 : (BASE64_LOOKUP[cleaned.charCodeAt(i + 3)] ?? 0)
+		const c2 =
+			ch2 === '=' || !ch2 ? 0 : (BASE64_LOOKUP[cleaned.charCodeAt(i + 2)] ?? 0)
+		const c3 =
+			ch3 === '=' || !ch3 ? 0 : (BASE64_LOOKUP[cleaned.charCodeAt(i + 3)] ?? 0)
 
 		if (c0 < 0 || c1 < 0) continue
 		const triple = (c0 << 18) | (c1 << 12) | (c2 << 6) | c3
@@ -388,6 +395,7 @@ function parseZipArchive(bytes: Uint8Array) {
 	const entries: ZipCentralEntry[] = []
 	const byExactName = new Map<string, ZipCentralEntry>()
 	const byLowerName = new Map<string, ZipCentralEntry>()
+	const byBaseName = new Map<string, ZipCentralEntry[]>()
 
 	let cursor = centralDirOffset
 	for (let i = 0; i < totalEntries && cursor + 46 <= bytes.length; i++) {
@@ -413,6 +421,13 @@ function parseZipArchive(bytes: Uint8Array) {
 		byExactName.set(name, entry)
 		byLowerName.set(name.toLowerCase(), entry)
 
+		const baseName = name.split('/').pop()?.toLowerCase()
+		if (baseName) {
+			const bucket = byBaseName.get(baseName) ?? []
+			bucket.push(entry)
+			byBaseName.set(baseName, bucket)
+		}
+
 		cursor += 46 + nameLen + extraLen + commentLen
 	}
 
@@ -424,17 +439,34 @@ function parseZipArchive(bytes: Uint8Array) {
 
 		try {
 			const decoded = normalizeZipPath(decodeURIComponent(normalized))
-			return byExactName.get(decoded) ?? byLowerName.get(decoded.toLowerCase())
+			const decodedMatch =
+				byExactName.get(decoded) ?? byLowerName.get(decoded.toLowerCase())
+			if (decodedMatch) return decodedMatch
 		} catch {
-			return undefined
+			// Ignore malformed URI components
 		}
+
+		const baseName = normalized.split('/').pop()?.toLowerCase()
+		if (baseName) {
+			const candidates = byBaseName.get(baseName)
+			if (candidates && candidates.length === 1) {
+				return candidates[0]
+			}
+		}
+
+		return undefined
 	}
 
-	const readEntryBytes = (targetPath: string): Uint8Array | null => {
+	const readEntryBytes = (
+		targetPath: string
+	): { path: string; data: Uint8Array } | null => {
 		const entry = findEntry(targetPath)
 		if (!entry) return null
 		const offset = entry.localHeaderOffset
-		if (offset + 30 > bytes.length || readUint32LE(bytes, offset) !== 0x04034b50) {
+		if (
+			offset + 30 > bytes.length ||
+			readUint32LE(bytes, offset) !== 0x04034b50
+		) {
 			return null
 		}
 		const localNameLen = readUint16LE(bytes, offset + 26)
@@ -444,9 +476,14 @@ function parseZipArchive(bytes: Uint8Array) {
 			dataStart,
 			dataStart + entry.compressedSize
 		)
-		if (entry.compressionMethod === 0) return compressed
+		if (entry.compressionMethod === 0) {
+			return { path: entry.name, data: compressed }
+		}
 		if (entry.compressionMethod === 8) {
-			return inflateRaw(compressed, entry.uncompressedSize)
+			return {
+				path: entry.name,
+				data: inflateRaw(compressed, entry.uncompressedSize)
+			}
 		}
 		return null
 	}
@@ -455,8 +492,8 @@ function parseZipArchive(bytes: Uint8Array) {
 		entries,
 		readEntryBytes,
 		readEntryText: (targetPath: string) => {
-			const data = readEntryBytes(targetPath)
-			return data ? decodeUtf8(data) : null
+			const found = readEntryBytes(targetPath)
+			return found ? decodeUtf8(found.data) : null
 		}
 	}
 }
@@ -480,17 +517,44 @@ function dirname(filePath: string): string {
 	return idx === -1 ? '' : filePath.slice(0, idx)
 }
 
-function resolveRelativePath(baseDir: string, relativePath: string): string {
-	const withoutHash = relativePath.split('#')[0]?.split('?')[0] ?? ''
-	const decoded = (() => {
+function resolveHrefWithFragment(
+	baseDir: string,
+	rawHref: string
+): { path: string; fragment?: string } {
+	const trimmed = rawHref.trim()
+	const hashIndex = trimmed.indexOf('#')
+	const pathPart = hashIndex === -1 ? trimmed : trimmed.slice(0, hashIndex)
+	const rawFragment =
+		hashIndex === -1 ? undefined : trimmed.slice(hashIndex + 1)
+
+	const cleanPath = pathPart.split('?')[0] ?? ''
+	const decodedPath = (() => {
 		try {
-			return decodeURIComponent(withoutHash)
+			return decodeURIComponent(cleanPath)
 		} catch {
-			return withoutHash
+			return cleanPath
 		}
 	})()
-	if (decoded.startsWith('/')) return normalizeZipPath(decoded)
-	return normalizeZipPath(baseDir ? `${baseDir}/${decoded}` : decoded)
+	const resolvedPath = decodedPath
+		? decodedPath.startsWith('/')
+			? normalizeZipPath(decodedPath)
+			: normalizeZipPath(baseDir ? `${baseDir}/${decodedPath}` : decodedPath)
+		: ''
+
+	const fragment = rawFragment
+		? (() => {
+				try {
+					return decodeURIComponent(rawFragment).trim()
+				} catch {
+					return rawFragment.trim()
+				}
+			})()
+		: undefined
+
+	return {
+		path: resolvedPath,
+		fragment: fragment || undefined
+	}
 }
 
 function decodeEntities(text: string): string {
@@ -543,199 +607,224 @@ function stripTags(html: string): string {
 		.trim()
 }
 
-function toRomanNumeral(value: number): string {
-	const table: Array<[number, string]> = [
-		[1000, 'M'],
-		[900, 'CM'],
-		[500, 'D'],
-		[400, 'CD'],
-		[100, 'C'],
-		[90, 'XC'],
-		[50, 'L'],
-		[40, 'XL'],
-		[10, 'X'],
-		[9, 'IX'],
-		[5, 'V'],
-		[4, 'IV'],
-		[1, 'I']
-	]
-	let remaining = Math.max(1, Math.floor(value))
-	let result = ''
-	for (const [num, symbol] of table) {
-		while (remaining >= num) {
-			result += symbol
-			remaining -= num
-		}
+function guessAssetMimeType(path: string, manifestMime?: string): string {
+	if (manifestMime && !manifestMime.includes('octet-stream')) {
+		return manifestMime
 	}
-	return result
-}
-
-function guessImageMimeType(path: string, manifestMime?: string): string {
-	if (manifestMime && manifestMime.startsWith('image/')) return manifestMime
 	const ext = path.split('.').pop()?.toLowerCase()
 	if (ext === 'png') return 'image/png'
 	if (ext === 'gif') return 'image/gif'
 	if (ext === 'webp') return 'image/webp'
 	if (ext === 'svg') return 'image/svg+xml'
+	if (ext === 'woff2') return 'font/woff2'
+	if (ext === 'woff') return 'font/woff'
+	if (ext === 'ttf') return 'font/ttf'
+	if (ext === 'otf') return 'font/otf'
 	return 'image/jpeg'
 }
 
 const NON_VOID_XHTML_TAGS =
 	'a|b|blockquote|cite|code|dd|div|dl|dt|em|figcaption|figure|h[1-6]|i|li|ol|p|pre|q|section|small|span|strong|sub|sup|title|u|ul'
 
-function sanitizeChapterHtml(
-	rawXhtml: string,
-	chapterDir: string,
-	readEntryBytes: (path: string) => Uint8Array | null,
-	mimeByPath: Map<string, string>,
-	chapterLinkByPath: Map<string, string>,
-	imageCache: Map<string, string>
+function scopeSelector(selector: string, scopeSelectorName: string): string {
+	const trimmed = selector.trim()
+	if (!trimmed) return ''
+	if (trimmed.startsWith(scopeSelectorName)) return trimmed
+	if (/^(?:html|body|:root)(?=$|[\s.:#\[>+~])/i.test(trimmed)) {
+		return trimmed.replace(/^(?:html|body|:root)/i, scopeSelectorName)
+	}
+	return `${scopeSelectorName} ${trimmed}`
+}
+
+function scopeCssToContainer(css: string, scopeSelectorName: string): string {
+	const cleaned = css
+		.replace(/\/\*[\s\S]*?\*\//g, '')
+		.replace(/@charset\s+[^;]+;/gi, '')
+		.replace(/@namespace\s+[^;]+;/gi, '')
+		.replace(/@import\s+[^;]+;/gi, '')
+
+	let output = ''
+	let cursor = 0
+	const len = cleaned.length
+
+	const findMatchingBrace = (openIndex: number): number => {
+		let depth = 0
+		for (let i = openIndex; i < len; i++) {
+			const ch = cleaned[i]
+			if (ch === '{') depth += 1
+			else if (ch === '}') {
+				depth -= 1
+				if (depth === 0) return i
+			}
+		}
+		return -1
+	}
+
+	while (cursor < len) {
+		const braceIndex = cleaned.indexOf('{', cursor)
+		if (braceIndex === -1) break
+
+		const prelude = cleaned.slice(cursor, braceIndex).trim()
+		const closeIndex = findMatchingBrace(braceIndex)
+		if (closeIndex === -1) break
+
+		const body = cleaned.slice(braceIndex + 1, closeIndex)
+		cursor = closeIndex + 1
+
+		if (!prelude) continue
+
+		if (prelude.startsWith('@')) {
+			const lowerPrelude = prelude.toLowerCase()
+			if (lowerPrelude.startsWith('@page')) {
+				continue
+			}
+			if (
+				lowerPrelude.startsWith('@font-face') ||
+				lowerPrelude.startsWith('@keyframes') ||
+				lowerPrelude.startsWith('@-webkit-keyframes')
+			) {
+				output += `${prelude}{${body}}\n`
+				continue
+			}
+			const scopedInner = scopeCssToContainer(body, scopeSelectorName)
+			if (scopedInner.trim()) {
+				output += `${prelude}{\n${scopedInner}}\n`
+			}
+			continue
+		}
+
+		const safeBody = body
+			.replace(/\bposition\s*:\s*fixed\b[^;]*(?:;|$)/gi, '')
+			.trim()
+		if (!safeBody) continue
+
+		const scopedSelectors = prelude
+			.split(',')
+			.map(sel => scopeSelector(sel, scopeSelectorName))
+			.filter(Boolean)
+			.join(', ')
+
+		if (scopedSelectors) {
+			output += `${scopedSelectors}{${safeBody}}\n`
+		}
+	}
+
+	return output
+}
+
+function rewriteCssUrls(
+	css: string,
+	cssDir: string,
+	resolveAssetUri: (rawSrc: string, primaryDir: string) => string | null
 ): string {
-	let html = rawXhtml
-	const bodyMatch = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)
-	if (bodyMatch) {
-		html = bodyMatch[1]!
-	} else {
-		html = html
-			.replace(/<\?xml[\s\S]*?\?>/gi, '')
-			.replace(/<!DOCTYPE[\s\S]*?>/gi, '')
-			.replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, '')
-	}
-
-	html = html
-		.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-		.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-		.replace(/<link\b[^>]*\/?>/gi, '')
-		.replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi, '')
-		.replace(/<object\b[^>]*>[\s\S]*?<\/object>/gi, '')
-
-	// Expand XML self-closing non-void tags (e.g. <a id="p1"/>) so HTML5 WebView doesn't keep them open.
-	html = html.replace(
-		new RegExp(`<(${NON_VOID_XHTML_TAGS})\\b([^>]*?)\\s*/>`, 'gi'),
-		'<$1$2></$1>'
-	)
-
-	const resolveImageDataUri = (rawSrc: string): string | null => {
-		const trimmed = rawSrc.trim()
-		if (!trimmed) return null
-		if (
-			trimmed.startsWith('data:') ||
-			trimmed.startsWith('http://') ||
-			trimmed.startsWith('https://')
-		) {
-			return trimmed
-		}
-		const resolvedPath = resolveRelativePath(chapterDir, trimmed)
-		const cached = imageCache.get(resolvedPath)
-		if (cached) return cached
-
-		const bytes = readEntryBytes(resolvedPath)
-		if (!bytes) return null
-
-		const mimeType = guessImageMimeType(
-			resolvedPath,
-			mimeByPath.get(resolvedPath.toLowerCase())
-		)
-		const dataUri = `data:${mimeType};base64,${bytesToBase64(bytes)}`
-		imageCache.set(resolvedPath, dataUri)
-		return dataUri
-	}
-
-	html = html.replace(/<img\b([^>]*?)\/?>/gi, (_full, attrChunk: string) => {
-		const attrs = parseAttributes(attrChunk)
-		const dataUri = attrs.src ? resolveImageDataUri(attrs.src) : null
-		if (!dataUri) return ''
-		const updatedAttrs = attrChunk.replace(
-			/\bsrc\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/i,
-			`src="${dataUri}"`
-		)
-		return `<img${updatedAttrs}/>`
+	return css.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]+))\s*\)/gi, (full, dq, sq, bare) => {
+		const rawUrl = (dq ?? sq ?? bare ?? '').trim()
+		if (!rawUrl) return full
+		const dataUri = resolveAssetUri(rawUrl, cssDir)
+		return dataUri ? `url("${dataUri}")` : full
 	})
-
-	html = html.replace(/<image\b([^>]*?)(\/?)>/gi, (_full, attrChunk: string, selfClose: string) => {
-		const attrs = parseAttributes(attrChunk)
-		const rawHref = attrs['xlink:href'] ?? attrs.href
-		const dataUri = rawHref ? resolveImageDataUri(rawHref) : null
-		if (!dataUri) return ''
-		const updatedAttrs = attrChunk.replace(
-			/\b(?:xlink:)?href\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/i,
-			`href="${dataUri}"`
-		)
-		return `<image${updatedAttrs}${selfClose}>`
-	})
-
-	// Rewrite internal chapter links like href="ch2.xhtml#sec" -> href="#chapter_sectionId"
-	html = html.replace(/<a\b([^>]*?)>/gi, (full, attrChunk: string) => {
-		const attrs = parseAttributes(attrChunk)
-		const href = attrs.href?.trim()
-		if (
-			!href ||
-			href.startsWith('#') ||
-			href.startsWith('http://') ||
-			href.startsWith('https://') ||
-			href.startsWith('mailto:')
-		) {
-			return full
-		}
-		const [targetFile, fragment] = href.split('#')
-		const resolvedTarget = resolveRelativePath(chapterDir, targetFile || '')
-		const targetSectionId = chapterLinkByPath.get(resolvedTarget.toLowerCase())
-		if (!targetSectionId && !fragment) return full
-		const nextHref = `#${fragment || targetSectionId}`
-		const updated = attrChunk.replace(
-			/\bhref\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/i,
-			`href="${escapeHtml(nextHref)}"`
-		)
-		return `<a${updated}>`
-	})
-
-	return html.trim()
 }
 
-function extractHeadingTitle(html: string): string {
-	const match = html.match(/<(?:h1|h2|h3|title)\b[^>]*>([\s\S]*?)<\/(?:h1|h2|h3|title)>/i)
-	if (!match) return ''
-	return stripTags(match[1]!)
-}
-
-function parseNcxToc(
-	ncxXml: string,
-	ncxDir: string,
-	tocByPath: Map<string, string>
-) {
-	const navPoints = ncxXml.matchAll(
-		/<(?:[\w-]+:)?navPoint\b[^>]*>[\s\S]*?<(?:[\w-]+:)?navLabel\b[^>]*>[\s\S]*?<(?:[\w-]+:)?text\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?text>[\s\S]*?<(?:[\w-]+:)?content\b([^>]*?)\/?>/gi
-	)
-	for (const match of navPoints) {
-		const label = stripTags(match[1]!)
-		const attrs = parseAttributes(match[2]!)
-		if (!label || !attrs.src) continue
-		const path = resolveRelativePath(ncxDir, attrs.src).toLowerCase()
-		if (path && !tocByPath.has(path)) {
-			tocByPath.set(path, label)
-		}
-	}
-}
-
-function parseNavToc(
-	navXhtml: string,
-	navDir: string,
-	tocByPath: Map<string, string>
-) {
+function parseNavTocEntries(navXhtml: string, navDir: string): TocEntry[] {
 	const tocNavMatch =
 		navXhtml.match(
 			/<nav\b[^>]*\b(?:epub:)?type\s*=\s*["'][^"']*\btoc\b[^"']*["'][^>]*>([\s\S]*?)<\/nav>/i
 		) || navXhtml.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/i)
 	const scope = tocNavMatch ? tocNavMatch[1]! : navXhtml
-	for (const match of scope.matchAll(/<a\b([^>]*?)>([\s\S]*?)<\/a>/gi)) {
-		const attrs = parseAttributes(match[1]!)
-		const label = stripTags(match[2]!)
+
+	const entries: TocEntry[] = []
+	const seen = new Set<string>()
+	let olDepth = -1
+
+	const tokenRegex = /<\/?(?:ol|ul)\b[^>]*>|<a\b([^>]*?)>([\s\S]*?)<\/a>/gi
+	let match: RegExpExecArray | null
+	while ((match = tokenRegex.exec(scope)) !== null) {
+		const tag = match[0]!.toLowerCase()
+		if (tag.startsWith('<ol') || tag.startsWith('<ul')) {
+			olDepth += 1
+			continue
+		}
+		if (tag.startsWith('</ol') || tag.startsWith('</ul')) {
+			olDepth = Math.max(-1, olDepth - 1)
+			continue
+		}
+		const attrs = parseAttributes(match[1] ?? '')
+		const label = stripTags(match[2] ?? '')
 		if (!label || !attrs.href) continue
-		const path = resolveRelativePath(navDir, attrs.href).toLowerCase()
-		if (path && !tocByPath.has(path)) {
-			tocByPath.set(path, label)
+		const resolved = resolveHrefWithFragment(navDir, attrs.href)
+		if (!resolved.path) continue
+		const key = `${resolved.path.toLowerCase()}#${resolved.fragment ?? ''}`
+		if (seen.has(key)) continue
+		seen.add(key)
+		entries.push({
+			label,
+			targetPath: resolved.path,
+			fragment: resolved.fragment,
+			depth: Math.max(0, olDepth)
+		})
+	}
+
+	return entries
+}
+
+function parseNcxTocEntries(ncxXml: string, ncxDir: string): TocEntry[] {
+	const entries: TocEntry[] = []
+	const seen = new Set<string>()
+
+	const navMapMatch = ncxXml.match(
+		/<(?:[\w-]+:)?navMap\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?navMap>/i
+	)
+	const scope = navMapMatch ? navMapMatch[1]! : ncxXml
+
+	const pointDepths: Array<{ label?: string; src?: string; depth: number }> = []
+	const stack: number[] = []
+	const tokenRegex =
+		/<(?:[\w-]+:)?navPoint\b[^>]*>|<\/(?:[\w-]+:)?navPoint>|<(?:[\w-]+:)?text\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?text>|<(?:[\w-]+:)?content\b([^>]*?)\/?>/gi
+	let match: RegExpExecArray | null
+	while ((match = tokenRegex.exec(scope)) !== null) {
+		const full = match[0]!
+		if (/^<(?:[\w-]+:)?navPoint\b/i.test(full)) {
+			const idx = pointDepths.length
+			pointDepths.push({ depth: stack.length })
+			stack.push(idx)
+		} else if (/^<\/(?:[\w-]+:)?navPoint/i.test(full)) {
+			stack.pop()
+		} else if (match[1] !== undefined) {
+			const topIdx = stack[stack.length - 1]
+			if (topIdx !== undefined && !pointDepths[topIdx]!.label) {
+				pointDepths[topIdx]!.label = stripTags(match[1])
+			}
+		} else if (match[2] !== undefined) {
+			const topIdx = stack[stack.length - 1]
+			if (topIdx !== undefined && !pointDepths[topIdx]!.src) {
+				const attrs = parseAttributes(match[2])
+				pointDepths[topIdx]!.src = attrs.src
+			}
 		}
 	}
+
+	for (const point of pointDepths) {
+		if (!point.label || !point.src) continue
+		const resolved = resolveHrefWithFragment(ncxDir, point.src)
+		if (!resolved.path) continue
+		const key = `${resolved.path.toLowerCase()}#${resolved.fragment ?? ''}`
+		if (seen.has(key)) continue
+		seen.add(key)
+		entries.push({
+			label: point.label,
+			targetPath: resolved.path,
+			fragment: resolved.fragment,
+			depth: point.depth
+		})
+	}
+
+	return entries
+}
+
+function extractHeadingTitle(html: string): string {
+	const match = html.match(/<(?:h1|h2|h3)\b[^>]*>([\s\S]*?)<\/(?:h1|h2|h3)>/i)
+	if (!match) return ''
+	return stripTags(match[1]!)
 }
 
 export function parseEpubToReaderHtml(
@@ -749,7 +838,9 @@ export function parseEpubToReaderHtml(
 	if (containerXml) {
 		const rootfileMatch = containerXml.match(/<rootfile\b([^>]*?)\/?>/i)
 		if (rootfileMatch) {
-			opfPath = normalizeZipPath(parseAttributes(rootfileMatch[1]!)['full-path'] || '')
+			opfPath = normalizeZipPath(
+				parseAttributes(rootfileMatch[1]!)['full-path'] || ''
+			)
 		}
 	}
 	if (!opfPath) {
@@ -766,7 +857,9 @@ export function parseEpubToReaderHtml(
 	}
 
 	const opfDir = dirname(opfPath)
-	const titleMatch = opfXml.match(/<(?:[\w-]+:)?title\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?title>/i)
+	const titleMatch = opfXml.match(
+		/<(?:[\w-]+:)?title\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?title>/i
+	)
 	const bookTitle = (
 		options.title ||
 		(titleMatch ? stripTags(titleMatch[1]!) : '') ||
@@ -777,12 +870,15 @@ export function parseEpubToReaderHtml(
 	const mimeByPath = new Map<string, string>()
 
 	const manifestBlock =
-		opfXml.match(/<(?:[\w-]+:)?manifest\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?manifest>/i)?.[1] ||
-		opfXml
-	for (const match of manifestBlock.matchAll(/<(?:[\w-]+:)?item\b([^>]*?)(?:\/>|>[\s\S]*?<\/(?:[\w-]+:)?item>)/gi)) {
+		opfXml.match(
+			/<(?:[\w-]+:)?manifest\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?manifest>/i
+		)?.[1] || opfXml
+	for (const match of manifestBlock.matchAll(
+		/<(?:[\w-]+:)?item\b([^>]*?)(?:\/>|>[\s\S]*?<\/(?:[\w-]+:)?item>)/gi
+	)) {
 		const attrs = parseAttributes(match[1]!)
 		if (!attrs.id || !attrs.href) continue
-		const resolvedHref = resolveRelativePath(opfDir, attrs.href)
+		const resolvedHref = resolveHrefWithFragment(opfDir, attrs.href).path
 		const mediaType = (attrs['media-type'] || '').toLowerCase()
 		const properties = (attrs.properties || '')
 			.split(/\s+/)
@@ -797,37 +893,54 @@ export function parseEpubToReaderHtml(
 		mimeByPath.set(resolvedHref.toLowerCase(), mediaType)
 	}
 
-	const spineMatch = opfXml.match(/<(?:[\w-]+:)?spine\b([^>]*)>([\s\S]*?)<\/(?:[\w-]+:)?spine>/i)
+	const spineMatch = opfXml.match(
+		/<(?:[\w-]+:)?spine\b([^>]*)>([\s\S]*?)<\/(?:[\w-]+:)?spine>/i
+	)
 	const spineAttrs = spineMatch ? parseAttributes(spineMatch[1]!) : {}
 	const spineBody = spineMatch?.[2] || ''
 
 	const spineItems: ManifestItem[] = []
-	for (const match of spineBody.matchAll(/<(?:[\w-]+:)?itemref\b([^>]*?)\/?>/gi)) {
+	for (const match of spineBody.matchAll(
+		/<(?:[\w-]+:)?itemref\b([^>]*?)\/?>/gi
+	)) {
 		const attrs = parseAttributes(match[1]!)
 		if (!attrs.idref) continue
 		const item = manifest.get(attrs.idref)
 		if (item) spineItems.push(item)
 	}
 
-	const tocByPath = new Map<string, string>()
+	if (spineItems.length === 0) {
+		for (const item of manifest.values()) {
+			if (
+				item.mediaType === 'application/xhtml+xml' ||
+				item.mediaType === 'text/html'
+			) {
+				spineItems.push(item)
+			}
+		}
+	}
+
+	let tocEntries: TocEntry[] = []
 	const navItem = [...manifest.values()].find(item =>
 		item.properties.includes('nav')
 	)
 	if (navItem) {
 		const navXhtml = archive.readEntryText(navItem.href)
-		if (navXhtml) parseNavToc(navXhtml, dirname(navItem.href), tocByPath)
+		if (navXhtml) tocEntries = parseNavTocEntries(navXhtml, dirname(navItem.href))
 	}
 
-	const ncxItem =
-		(spineAttrs.toc ? manifest.get(spineAttrs.toc) : undefined) ||
-		[...manifest.values()].find(
-			item =>
-				item.mediaType === 'application/x-dtbncx+xml' ||
-				item.href.toLowerCase().endsWith('.ncx')
-		)
-	if (ncxItem) {
-		const ncxXml = archive.readEntryText(ncxItem.href)
-		if (ncxXml) parseNcxToc(ncxXml, dirname(ncxItem.href), tocByPath)
+	if (tocEntries.length === 0) {
+		const ncxItem =
+			(spineAttrs.toc ? manifest.get(spineAttrs.toc) : undefined) ||
+			[...manifest.values()].find(
+				item =>
+					item.mediaType === 'application/x-dtbncx+xml' ||
+					item.href.toLowerCase().endsWith('.ncx')
+			)
+		if (ncxItem) {
+			const ncxXml = archive.readEntryText(ncxItem.href)
+			if (ncxXml) tocEntries = parseNcxTocEntries(ncxXml, dirname(ncxItem.href))
+		}
 	}
 
 	const rawSpineChapters = spineItems
@@ -837,108 +950,376 @@ export function parseEpubToReaderHtml(
 		}))
 		.filter(({ rawHtml }) => rawHtml.trim().length > 0)
 
-	const nonCoverChapters = rawSpineChapters.filter(({ item, rawHtml }) => {
-		const idOrHref = `${item.id} ${item.href}`.toLowerCase()
-		if (!idOrHref.includes('cover')) return true
-		const bodyText = stripTags(
-			rawHtml.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] || rawHtml
-		)
-		return bodyText.length >= 40
-	})
+	const assetDataUriCache = new Map<string, string>()
+	const resolveAssetDataUri = (
+		rawSrc: string,
+		primaryDir: string
+	): string | null => {
+		const trimmed = rawSrc.trim()
+		if (!trimmed) return null
+		if (
+			trimmed.startsWith('data:') ||
+			trimmed.startsWith('http://') ||
+			trimmed.startsWith('https://')
+		) {
+			return trimmed
+		}
 
-	const activeChapters =
-		nonCoverChapters.length > 0 ? nonCoverChapters : rawSpineChapters
+		const candidates = [
+			resolveHrefWithFragment(primaryDir, trimmed).path,
+			resolveHrefWithFragment(opfDir, trimmed).path,
+			resolveHrefWithFragment('', trimmed).path
+		].filter(Boolean)
 
-	const chapterMeta = activeChapters.map(({ item, rawHtml }, index) => {
-		const tocTitle = tocByPath.get(item.href.toLowerCase())
-		const headingTitle = extractHeadingTitle(rawHtml)
-		const chapterName = (
-			tocTitle ||
-			headingTitle ||
-			`Chapter ${index + 1}`
-		).trim()
-		const id = String(index + 1)
-		const slugPart = slugify(`${chapterName} ${bookTitle}`) || `chapter-${id}`
-		const sectionId = `${slugPart}_${id}`
+		for (const candidatePath of candidates) {
+			const cached = assetDataUriCache.get(candidatePath.toLowerCase())
+			if (cached) return cached
+
+			const found = archive.readEntryBytes(candidatePath)
+			if (!found) continue
+
+			const mimeType = guessAssetMimeType(
+				found.path,
+				mimeByPath.get(found.path.toLowerCase()) ??
+					mimeByPath.get(candidatePath.toLowerCase())
+			)
+			const dataUri = `data:${mimeType};base64,${bytesToBase64(found.data)}`
+			assetDataUriCache.set(candidatePath.toLowerCase(), dataUri)
+			assetDataUriCache.set(found.path.toLowerCase(), dataUri)
+			return dataUri
+		}
+
+		return null
+	}
+
+	const tocLabelsByPath = new Map<string, TocEntry[]>()
+	for (const entry of tocEntries) {
+		const key = entry.targetPath.toLowerCase()
+		const list = tocLabelsByPath.get(key) ?? []
+		list.push(entry)
+		tocLabelsByPath.set(key, list)
+	}
+
+	const sectionIdByPath = new Map<string, string>()
+	const globalUsedIds = new Set<string>()
+	const preparedChapters = rawSpineChapters.map(({ item, rawHtml }, index) => {
+		const sectionId = `epub-sec-${index + 1}`
+		globalUsedIds.add(sectionId)
+		sectionIdByPath.set(item.href.toLowerCase(), sectionId)
 		return {
 			item,
 			rawHtml,
-			id,
-			chapterName,
 			sectionId
 		}
 	})
 
-	const chapterLinkByPath = new Map<string, string>()
-	for (const meta of chapterMeta) {
-		chapterLinkByPath.set(meta.item.href.toLowerCase(), meta.sectionId)
+	const idMapByPath = new Map<string, Map<string, string>>()
+	for (const chapter of preparedChapters) {
+		const fileIdMap = new Map<string, string>()
+		const bodyContent =
+			chapter.rawHtml.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] ??
+			chapter.rawHtml
+
+		for (const match of bodyContent.matchAll(
+			/(?<![A-Za-z0-9_-])id\s*=\s*(?:"([^"]*)"|'([^']*)')/gi
+		)) {
+			const originalId = (match[1] ?? match[2] ?? '').trim()
+			if (!originalId || fileIdMap.has(originalId)) continue
+			let assignedId = originalId
+			if (globalUsedIds.has(assignedId)) {
+				assignedId = `${chapter.sectionId}__${originalId}`
+				let suffix = 1
+				while (globalUsedIds.has(assignedId)) {
+					assignedId = `${chapter.sectionId}__${originalId}_${suffix++}`
+				}
+			}
+			globalUsedIds.add(assignedId)
+			fileIdMap.set(originalId, assignedId)
+		}
+		idMapByPath.set(chapter.item.href.toLowerCase(), fileIdMap)
 	}
 
-	const imageCache = new Map<string, string>()
+	const loadedExternalCssPaths = new Set<string>()
+	const sharedCssChunks: string[] = []
 	const sectionsHtml: string[] = []
-	const children: EbookOutputChaptersInner['children'] = []
 
-	for (const meta of chapterMeta) {
-		const cleanHtml = sanitizeChapterHtml(
-			meta.rawHtml,
-			dirname(meta.item.href),
-			archive.readEntryBytes,
-			mimeByPath,
-			chapterLinkByPath,
-			imageCache
+	for (const chapter of preparedChapters) {
+		const chapterDir = dirname(chapter.item.href)
+		const chapterPathKey = chapter.item.href.toLowerCase()
+		const fileIdMap = idMapByPath.get(chapterPathKey)
+
+		// Collect linked stylesheets into shared scoped CSS once per stylesheet path.
+		for (const linkMatch of chapter.rawHtml.matchAll(/<link\b([^>]*?)\/?>/gi)) {
+			const attrs = parseAttributes(linkMatch[1] ?? '')
+			const rel = (attrs.rel || '').toLowerCase()
+			if (!rel.includes('stylesheet') || !attrs.href) continue
+			const cssPath = resolveHrefWithFragment(chapterDir, attrs.href).path
+			const cssKey = cssPath.toLowerCase()
+			if (!cssPath || loadedExternalCssPaths.has(cssKey)) continue
+			const rawCss = archive.readEntryText(cssPath)
+			if (!rawCss) continue
+			loadedExternalCssPaths.add(cssKey)
+			const withDataUrls = rewriteCssUrls(
+				rawCss,
+				dirname(cssPath),
+				resolveAssetDataUri
+			)
+			const scoped = scopeCssToContainer(withDataUrls, '#scroll-container')
+			if (scoped.trim()) sharedCssChunks.push(scoped)
+		}
+
+		// Collect inline <style> blocks and scope them strictly to this chapter section.
+		const inlineCssChunks: string[] = []
+		let workingHtml = chapter.rawHtml.replace(
+			/<style\b[^>]*>([\s\S]*?)<\/style>/gi,
+			(_full, cssText: string) => {
+				const withDataUrls = rewriteCssUrls(
+					cssText,
+					chapterDir,
+					resolveAssetDataUri
+				)
+				const scoped = scopeCssToContainer(
+					withDataUrls,
+					`#${chapter.sectionId}`
+				)
+				if (scoped.trim()) inlineCssChunks.push(scoped)
+				return ''
+			}
 		)
-		if (!cleanHtml) continue
 
-		const plain = stripTags(cleanHtml)
-		const wordCount = plain ? plain.split(/\s+/).filter(Boolean).length : 0
-		const readingTime = Math.max(1, Math.ceil(wordCount / 200))
+		const bodyMatch = workingHtml.match(/<body\b([^>]*)>([\s\S]*?)<\/body>/i)
+		const bodyClassAttr = bodyMatch
+			? parseAttributes(bodyMatch[1] ?? '').class
+			: undefined
+		let bodyHtml = bodyMatch
+			? bodyMatch[2]!
+			: workingHtml
+					.replace(/<\?xml[\s\S]*?\?>/gi, '')
+					.replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+					.replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, '')
+
+		bodyHtml = bodyHtml
+			.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+			.replace(/<link\b[^>]*\/?>/gi, '')
+			.replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi, '')
+			.replace(/<object\b[^>]*>[\s\S]*?<\/object>/gi, '')
+
+		bodyHtml = bodyHtml.replace(
+			new RegExp(`<(${NON_VOID_XHTML_TAGS})\\b([^>]*?)\\s*/>`, 'gi'),
+			'<$1$2></$1>'
+		)
+
+		if (fileIdMap && fileIdMap.size > 0) {
+			bodyHtml = bodyHtml.replace(
+				/(?<![A-Za-z0-9_-])id\s*=\s*(?:"([^"]*)"|'([^']*)')/gi,
+				(full, dq: string | undefined, sq: string | undefined) => {
+					const orig = (dq ?? sq ?? '').trim()
+					const mapped = fileIdMap.get(orig)
+					if (!mapped || mapped === orig) return full
+					return `id="${escapeHtml(mapped)}"`
+				}
+			)
+		}
+
+		// Replace raster-only <svg><image .../></svg> wrappers (common in Standard Ebooks) with clean <img>.
+		bodyHtml = bodyHtml.replace(
+			/<svg\b([^>]*)>([\s\S]*?)<\/svg>/gi,
+			(fullSvg, svgAttrsChunk: string, svgInner: string) => {
+				const hasVectors =
+					/<(?:path|circle|rect|polygon|polyline|line|ellipse|text|tspan|use)\b/i.test(
+						svgInner
+					)
+				const imageMatches = [...svgInner.matchAll(/<image\b([^>]*?)\/?>/gi)]
+				if (!hasVectors && imageMatches.length === 1) {
+					const imgAttrs = parseAttributes(imageMatches[0]![1] ?? '')
+					const rawHref = imgAttrs['xlink:href'] ?? imgAttrs.href
+					const dataUri = rawHref ? resolveAssetDataUri(rawHref, chapterDir) : null
+					if (dataUri) {
+						const titleInSvg = svgInner.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)
+						const altText = titleInSvg ? stripTags(titleInSvg[1]!) : ''
+						return `<img src="${dataUri}"${altText ? ` alt="${escapeHtml(altText)}"` : ''} style="max-width: 100%; height: auto;" />`
+					}
+				}
+
+				const updatedInner = svgInner.replace(
+					/<image\b([^>]*?)(\/?)>/gi,
+					(fullImg, attrChunk: string, selfClose: string) => {
+						const attrs = parseAttributes(attrChunk)
+						const rawHref = attrs['xlink:href'] ?? attrs.href
+						const dataUri = rawHref
+							? resolveAssetDataUri(rawHref, chapterDir)
+							: null
+						if (!dataUri) return fullImg
+						const stripped = attrChunk
+							.replace(
+								/(?<![A-Za-z0-9_-])xlink:href\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/gi,
+								''
+							)
+							.replace(
+								/(?<![A-Za-z0-9_-])href\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/gi,
+								''
+							)
+						return `<image${stripped} href="${dataUri}" xlink:href="${dataUri}"${selfClose}>`
+					}
+				)
+				const svgAttrs = parseAttributes(svgAttrsChunk)
+				const styleAttr = svgAttrs.style
+					? svgAttrsChunk
+					: `${svgAttrsChunk} style="max-width: 100%; height: auto;"`
+				return `<svg${styleAttr}>${updatedInner}</svg>`
+			}
+		)
+
+		bodyHtml = bodyHtml.replace(
+			/<img\b([^>]*?)\/?>/gi,
+			(full, attrChunk: string) => {
+				const attrs = parseAttributes(attrChunk)
+				const dataUri = attrs.src
+					? resolveAssetDataUri(attrs.src, chapterDir)
+					: null
+				if (!dataUri) return full
+				const updatedAttrs = attrChunk
+					.replace(
+						/(?<![A-Za-z0-9_-])srcset\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/gi,
+						''
+					)
+					.replace(
+						/(?<![A-Za-z0-9_-])src\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/i,
+						`src="${dataUri}"`
+					)
+				return `<img${updatedAttrs}/>`
+			}
+		)
+
+		bodyHtml = bodyHtml.replace(
+			/style\s*=\s*(?:"([^"]*)"|'([^']*)')/gi,
+			(full, dq: string | undefined, sq: string | undefined) => {
+				const styleValue = dq ?? sq ?? ''
+				if (!styleValue.toLowerCase().includes('url(')) return full
+				const rewritten = rewriteCssUrls(
+					styleValue,
+					chapterDir,
+					resolveAssetDataUri
+				)
+				return `style="${escapeHtml(rewritten)}"`
+			}
+		)
+
+		bodyHtml = bodyHtml.replace(/<a\b([^>]*?)>/gi, (full, attrChunk: string) => {
+			const attrs = parseAttributes(attrChunk)
+			const href = attrs.href?.trim()
+			if (
+				!href ||
+				href.startsWith('http://') ||
+				href.startsWith('https://') ||
+				href.startsWith('mailto:')
+			) {
+				return full
+			}
+			const resolved = resolveHrefWithFragment(chapterDir, href)
+			const targetKey = resolved.path
+				? resolved.path.toLowerCase()
+				: chapterPathKey
+			const targetSectionId = sectionIdByPath.get(targetKey)
+			const targetIdMap = idMapByPath.get(targetKey)
+			const mappedFragment = resolved.fragment
+				? targetIdMap?.get(resolved.fragment) ?? resolved.fragment
+				: undefined
+			const nextTarget = mappedFragment || targetSectionId
+			if (!nextTarget) return full
+			const updated = attrChunk.replace(
+				/(?<![A-Za-z0-9_-])href\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/i,
+				`href="#${escapeHtml(nextTarget)}"`
+			)
+			return `<a${updated}>`
+		})
+
+		const matchingToc = tocLabelsByPath.get(chapterPathKey)
+		const primaryTocLabel = matchingToc?.[0]?.label || ''
+		const isFirstSpineTocMatch =
+			Boolean(primaryTocLabel) && !matchingToc?.[0]?.fragment
+
+		const inlineStyleTag =
+			inlineCssChunks.length > 0
+				? `<style>${inlineCssChunks.join('\n')}</style>`
+				: ''
+		const classAttr = bodyClassAttr
+			? ` class="${escapeHtml(bodyClassAttr)}"`
+			: ''
+		const titleAttr = primaryTocLabel
+			? ` data-title="${escapeHtml(primaryTocLabel)}"`
+			: ' data-title=""'
+		const spineChapterAttr = isFirstSpineTocMatch
+			? ' data-reader-chapter="1"'
+			: ''
 
 		sectionsHtml.push(
-			getServerBookHtml({
-				id: meta.id,
-				name: escapeHtml(meta.chapterName),
-				sectionId: meta.sectionId,
-				text: cleanHtml,
-				readingTime,
-				romanNumber: toRomanNumeral(Number(meta.id))
-			})
+			`<section id="${chapter.sectionId}" data-epub-spine="1"${spineChapterAttr}${titleAttr}${classAttr}>\n${inlineStyleTag}${bodyHtml.trim()}\n</section>`
 		)
-		children.push({
-			name: meta.chapterName,
-			link: meta.sectionId
-		})
 	}
 
-	let coverSrc = options.pictureUrl || ''
-	if (!coverSrc) {
-		const coverItem =
-			[...manifest.values()].find(item =>
-				item.properties.includes('cover-image')
-			) ||
-			[...manifest.values()].find(
-				item =>
-					item.mediaType.startsWith('image/') &&
-					`${item.id} ${item.href}`.toLowerCase().includes('cover')
-			)
-		if (coverItem) {
-			const coverBytes = archive.readEntryBytes(coverItem.href)
-			if (coverBytes) {
-				coverSrc = `data:${guessImageMimeType(coverItem.href, coverItem.mediaType)};base64,${bytesToBase64(coverBytes)}`
+	let children: EbookOutputChaptersInner['children'] = []
+
+	if (tocEntries.length > 0) {
+		for (const entry of tocEntries) {
+			const pathKey = entry.targetPath.toLowerCase()
+			const sectionId = sectionIdByPath.get(pathKey)
+			if (!sectionId) continue
+
+			const idMap = idMapByPath.get(pathKey)
+			const resolvedFragment = entry.fragment
+				? idMap?.get(entry.fragment) ??
+					(idMap?.has(entry.fragment) ? entry.fragment : undefined)
+				: undefined
+			const link = resolvedFragment || sectionId
+
+			children.push({
+				name:
+					entry.depth > 0
+						? `${'  '.repeat(Math.min(entry.depth, 3))}${entry.label}`
+						: entry.label,
+				link
+			})
+		}
+	} else {
+		children = preparedChapters
+			.map(chapter => {
+				const heading = extractHeadingTitle(chapter.rawHtml)
+				return heading ? { name: heading, link: chapter.sectionId } : null
+			})
+			.filter((item): item is { name: string; link: string } => item !== null)
+	}
+
+	// Mark exact anchor targets from TOC so progress calculation follows real chapters precisely.
+	if (children.length > 0) {
+		const tocTitleById = new Map<string, string>()
+		for (const child of children) {
+			const trimmedTitle = child.name.trim()
+			if (trimmedTitle && !tocTitleById.has(child.link)) {
+				tocTitleById.set(child.link, trimmedTitle)
 			}
+		}
+		for (let i = 0; i < sectionsHtml.length; i++) {
+			sectionsHtml[i] = sectionsHtml[i]!.replace(
+				/(<[^>]*\bid\s*=\s*"([^"]+)"[^>]*)(>)/gi,
+				(full, beforeClose: string, elemId: string, close: string) => {
+					const title = tocTitleById.get(elemId)
+					if (!title) return full
+					if (beforeClose.includes('data-reader-chapter="1"')) return full
+					const needsTitle = !beforeClose.includes('data-title=')
+					return `${beforeClose} data-reader-chapter="1"${needsTitle ? ` data-title="${escapeHtml(title)}"` : ''}${close}`
+				}
+			)
 		}
 	}
 
-	const coverBlock = coverSrc
-		? `<div style="margin-bottom: 40px; user-select: none;">
-				<img style='width:100%; height: 300px; object-fit: contain; object-position: center; padding-top: 40px'
-					 src="${escapeHtml(coverSrc)}" alt="${escapeHtml(bookTitle)}"
-					 onerror="this.style.display='none';"
-					  />
-			</div>`
-		: ''
+	const sharedCssBlock =
+		sharedCssChunks.length > 0
+			? `<style data-epub-css="1">\n${sharedCssChunks.join('\n')}\n</style>`
+			: ''
 
 	const file = `
-			${coverBlock}
+			${sharedCssBlock}
 			<div id="scroll-container">
 				${sectionsHtml.join('\n')}
 			</div>

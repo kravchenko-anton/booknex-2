@@ -28,12 +28,12 @@ export declare function extractStorageRelativePath(rawPathOrUrl: string): string
 export declare function resolveInsideStorage(storagePath: string, relativeStoragePath: string): string | null;
 export declare function readStoredEbookJson(storagePath: string, ebookPath: string): Promise<{
     sections: {
-        id: string;
         title: string;
+        id: string;
         chapters: {
             name: string;
-            id: string;
             text: string;
+            id: string;
             readingTime: number;
             romanNumber: string;
         }[];
@@ -58,6 +58,7 @@ export interface MigrationSummary {
     deletedJsonFiles: number;
     deletedImageFiles: number;
 }
+export declare function safeDeleteStorageFile(storagePath: string, relativePath: string): Promise<boolean>;
 export declare function migrateStoredBooksToEpub(options: {
     db: MigrationDatabaseClient;
     storagePath: string;

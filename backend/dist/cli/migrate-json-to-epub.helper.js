@@ -183,6 +183,10 @@ async function readBinaryAsset(storagePath, source) {
         const response = await fetch(remoteUrl);
         if (!response.ok)
             return null;
+        const rawContentType = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() || '';
+        if (rawContentType && !rawContentType.startsWith('image/')) {
+            return null;
+        }
         const bytes = Buffer.from(await response.arrayBuffer());
         const { mediaType, ext } = guessMimeAndExt(remoteUrl, response.headers.get('content-type'));
         return {
@@ -466,7 +470,7 @@ ${navListItems.join('\n')}
         oldImagePaths: [...oldImagePaths]
     };
 }
-async function safeDeleteStorageFile(storagePath, relativePath) {
+export async function safeDeleteStorageFile(storagePath, relativePath) {
     const fullPath = resolveInsideStorage(storagePath, relativePath);
     if (!fullPath)
         return false;

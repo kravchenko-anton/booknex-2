@@ -241,6 +241,11 @@ async function readBinaryAsset(
 	try {
 		const response = await fetch(remoteUrl)
 		if (!response.ok) return null
+		const rawContentType =
+			response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() || ''
+		if (rawContentType && !rawContentType.startsWith('image/')) {
+			return null
+		}
 		const bytes = Buffer.from(await response.arrayBuffer())
 		const { mediaType, ext } = guessMimeAndExt(
 			remoteUrl,
@@ -617,7 +622,7 @@ export interface MigrationSummary {
 	deletedImageFiles: number
 }
 
-async function safeDeleteStorageFile(
+export async function safeDeleteStorageFile(
 	storagePath: string,
 	relativePath: string
 ): Promise<boolean> {
