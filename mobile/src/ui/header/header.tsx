@@ -6,7 +6,7 @@ import type { IconProperties } from '@/ui/icon/types'
 import { cn } from '@/utils'
 import { Color } from '@/shared/colors'
 import { appName } from '@/shared/utils'
-import { ArrowLeft } from '@/shared/icons/react-native'
+import { ArrowLeft, LogoMark } from '@/shared/icons/react-native'
 import type { FC, PropsWithChildren } from 'react'
 import { Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -58,14 +58,17 @@ export const Logo: FC<Omit<TextDefaultProperties, 'onPress'>> = ({
 	className,
 	...properties
 }) => (
-	<Title
-		size={'xxl'}
-		weight='bold'
-		className={cn('py-2', className)}
-		color={Color.white}
-		{...properties}>
-		{appName}
-	</Title>
+	<View className={cn('flex-row items-center py-2', className)}>
+		<LogoMark width={32} height={32} />
+		<Title
+			size={'xxl'}
+			weight='bold'
+			className='ml-2'
+			color={Color.white}
+			{...properties}>
+			{appName}
+		</Title>
+	</View>
 )
 export const Button: FC<
 	Pick<ButtonProperties, 'variant' | 'children' | 'onPress'>

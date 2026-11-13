@@ -42,7 +42,7 @@ const config: ExpoConfig = {
 	android: {
 		package: 'com.booknex.app',
 		adaptiveIcon: {
-			backgroundColor: '#111113',
+			backgroundColor: '#1F2123',
 			foregroundImage: './assets/android-icon-foreground.png',
 			backgroundImage: './assets/android-icon-background.png',
 			monochromeImage: './assets/android-icon-monochrome.png'
@@ -62,7 +62,8 @@ const config: ExpoConfig = {
 			'expo-splash-screen',
 			{
 				backgroundColor: '#111113',
-				image: './assets/icon.png'
+				image: './assets/splash-icon.png',
+				imageWidth: 200
 			}
 		],
 		...(googleSignInPlugin ?? []),
