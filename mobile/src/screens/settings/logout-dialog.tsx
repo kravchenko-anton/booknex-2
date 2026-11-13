@@ -1,0 +1,25 @@
+import type { RouteProperties } from '@/navigation/navigation-types'
+import { useAuthStore } from '@/screens/auth/store/auth-store'
+import Alert from '@/ui/alert/alert'
+import { Logout } from '@/shared/icons/react-native'
+import { useShallow } from 'zustand/react/shallow'
+
+const LogoutAlert = ({ navigation }: RouteProperties) => {
+	const { logout } = useAuthStore(
+		useShallow(state => ({
+			logout: state.logout
+		}))
+	)
+	return (
+		<Alert
+			icon={Logout}
+			description='Are you sure you want to logout?'
+			acceptText='Logout'
+			type='danger'
+			onClose={() => navigation?.goBack()}
+			onAccept={logout}
+		/>
+	)
+}
+
+export default LogoutAlert

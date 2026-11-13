@@ -1,0 +1,13 @@
+import * as Prisma from './internal/prismaNamespaceBrowser.js';
+export { Prisma };
+export * as $Enums from './enums.js';
+export * from './enums.js';
+export type Genre = Prisma.GenreModel;
+export type Author = Prisma.AuthorModel;
+export type Book = Prisma.BookModel;
+export type BookSeries = Prisma.BookSeriesModel;
+export type Collection = Prisma.CollectionModel;
+export type Reaction = Prisma.ReactionModel;
+export type BookTemplate = Prisma.BookTemplateModel;
+export type User = Prisma.UserModel;
+export type ReadingHistory = Prisma.ReadingHistoryModel;

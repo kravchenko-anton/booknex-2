@@ -1,0 +1,56 @@
+import {
+	AuthApi,
+	BookApi,
+	CatalogApi,
+	EbookApi,
+	GenreApi,
+	ParserApi,
+	ReactionApi,
+	RecommendationApi,
+	StorageApi,
+	UserApi
+} from '@/shared/api-client'
+import { env } from '@/env-config'
+import { instance } from './interceptors'
+
+const mobileInstance: any = instance
+const serverUrl = env.SERVER_URL
+const baseParameters = {
+	basePath: serverUrl,
+	isJsonMime: () => true
+}
+const auth = new AuthApi(baseParameters, serverUrl, undefined)
+
+const book = new BookApi(baseParameters, serverUrl, mobileInstance)
+
+const catalog = new CatalogApi(baseParameters, serverUrl, mobileInstance)
+
+const ebook = new EbookApi(baseParameters, serverUrl, mobileInstance)
+
+const genre = new GenreApi(baseParameters, serverUrl, mobileInstance)
+
+const parser = new ParserApi(baseParameters, serverUrl, mobileInstance)
+
+const recommendation = new RecommendationApi(
+	baseParameters,
+	serverUrl,
+	mobileInstance
+)
+
+const storage = new StorageApi(baseParameters, serverUrl, mobileInstance)
+
+const user = new UserApi(baseParameters, serverUrl, mobileInstance)
+const reaction = new ReactionApi(baseParameters, serverUrl, mobileInstance)
+
+export default {
+	auth,
+	book,
+	catalog,
+	ebook,
+	genre,
+	parser,
+	reaction,
+	recommendation,
+	storage,
+	user
+}

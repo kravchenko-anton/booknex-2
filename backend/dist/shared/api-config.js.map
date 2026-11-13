@@ -1,0 +1,1 @@
+{"version":3,"file":"api-config.js","sourceRoot":"","sources":["../../src/shared/api-config.ts"],"names":[],"mappings":"AAAA,MAAM,CAAC,MAAM,UAAU,GAAG,CAAC,IAAY,EAAE,EAAE;IAC1C,IAAI,IAAI,EAAE,UAAU,CAAC,MAAM,CAAC;QAAE,OAAO,IAAI,CAAA;IACzC,OAAO,6CAA6C,IAAI,EAAE,CAAA;AAC3D,CAAC,CAAA"}
