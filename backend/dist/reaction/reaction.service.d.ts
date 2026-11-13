@@ -30,7 +30,7 @@ export declare class ReactionService {
         endOffset: number;
         userId: string;
     }>;
-    reactionByBook(booId: string, userId: string): Promise<{
+    reactionByBook(slugOrId: string, userId: string): Promise<{
         type: string;
         text: string;
         id: string;
@@ -40,19 +40,12 @@ export declare class ReactionService {
         endOffset: number;
     }[]>;
     reactionList(userId: string): Promise<({
-        count: number;
-        slug: string;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            description: string;
-            name: string;
-            picture: string;
-            createdAt: Date;
-            updatedAt: Date;
-        };
-    } | undefined)[]>;
+        title: string;
+        slug: string;
+        author: string;
+        count: number;
+    } | null)[]>;
     remove(id: string, userId: string): Promise<{
         type: string;
         text: string;

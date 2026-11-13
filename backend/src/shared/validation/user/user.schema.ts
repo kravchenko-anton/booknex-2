@@ -58,6 +58,7 @@ export const UserLibraryOutputSchema = z.object({
 })
 
 export const HistorySchema = z.object({
+	clientSessionId: z.string(),
 	startDate: z.date(),
 	endDate: z.date(),
 	startProgress: z.number(),

@@ -12,7 +12,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { AuthDto, AuthOutput, GoogleAuthDto, RefreshDto } from './auth.dto.js';
+import { AppleAuthDto, AuthOutput, GoogleAuthDto, RefreshDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 let AuthController = class AuthController {
     authService;
@@ -22,11 +22,8 @@ let AuthController = class AuthController {
     async googleSign(dto) {
         return this.authService.googleSign(dto);
     }
-    async mailRegister(dto) {
-        return this.authService.register(dto);
-    }
-    async mailLogin(dto) {
-        return this.authService.login(dto);
+    async appleSign(dto) {
+        return this.authService.appleSign(dto);
     }
     async refreshToken(dto) {
         return this.authService.refresh(dto.refreshToken);
@@ -48,35 +45,20 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], AuthController.prototype, "googleSign", null);
 __decorate([
-    Post('/mail-register'),
-    ApiBody({
-        type: AuthDto,
-        description: 'Register new user'
-    }),
+    Post('/apple-sign'),
     ApiOkResponse({
         description: 'Return access and refresh token',
         type: AuthOutput
     }),
-    __param(0, Body()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [AuthDto]),
-    __metadata("design:returntype", Promise)
-], AuthController.prototype, "mailRegister", null);
-__decorate([
-    Post('/mail-login'),
     ApiBody({
-        type: AuthDto,
-        description: 'Login user'
-    }),
-    ApiOkResponse({
-        description: 'Return access and refresh token',
-        type: AuthOutput
+        type: AppleAuthDto,
+        description: 'Sign in with Apple account'
     }),
     __param(0, Body()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [AuthDto]),
+    __metadata("design:paramtypes", [AppleAuthDto]),
     __metadata("design:returntype", Promise)
-], AuthController.prototype, "mailLogin", null);
+], AuthController.prototype, "appleSign", null);
 __decorate([
     Post('/refresh'),
     ApiBody({

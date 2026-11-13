@@ -43,9 +43,10 @@ export const useStatisticsWithSync = () => {
 		pendingClear.current = false
 		clearHistory()
 	}, [isSuccess, clearHistory])
+
 	useEffect(() => {
-		if (isConnected && isFocus) refetch()
-	}, [])
+		if (isConnected && isFocus) void refetch()
+	}, [isConnected, isFocus, refetch])
 
 	return { isLoading, statistic: statistics, refetch }
 }

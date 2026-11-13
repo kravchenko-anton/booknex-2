@@ -1,21 +1,20 @@
 import { Prisma } from '../generated/prisma/client.js';
 export declare const infoBySlug: {
-    title: boolean;
-    isPublic: boolean;
-    id: boolean;
-    chapters: boolean;
-    picture: boolean;
+    title: true;
+    slug: true;
+    isPublic: true;
+    id: true;
+    chapters: true;
+    picture: true;
     author: {
         select: {
-            id: boolean;
-            name: boolean;
-            avatar: boolean;
+            id: true;
+            name: true;
         };
     };
-    description: boolean;
-    mainGenre: boolean;
-    readingTime: boolean;
-    rating: boolean;
+    description: true;
+    readingTime: true;
+    rating: true;
     genres: {
         select: Pick<Prisma.GenreSelect<import("@prisma/client/runtime/client").DefaultArgs>, "id" | "name" | "icon" | "emoji">;
     };
@@ -41,6 +40,7 @@ export declare const bookCatalogFields: ({ page, perPage, searchTerm }: {
         author: true;
         chapters: true;
         title: true;
+        slug: true;
         picture: true;
         id: true;
         genres: {

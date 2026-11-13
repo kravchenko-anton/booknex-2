@@ -239,6 +239,7 @@ export type BookWhereInput = {
     readingBy?: Prisma.UserListRelationFilter;
     readingHistory?: Prisma.ReadingHistoryListRelationFilter;
     reactions?: Prisma.ReactionListRelationFilter;
+    impressions?: Prisma.ImpressionListRelationFilter;
     bookSeries?: Prisma.XOR<Prisma.BookSeriesNullableScalarRelationFilter, Prisma.BookSeriesWhereInput> | null;
     Collections?: Prisma.CollectionListRelationFilter;
     author?: Prisma.XOR<Prisma.AuthorScalarRelationFilter, Prisma.AuthorWhereInput>;
@@ -269,6 +270,7 @@ export type BookOrderByWithRelationInput = {
     readingBy?: Prisma.UserOrderByRelationAggregateInput;
     readingHistory?: Prisma.ReadingHistoryOrderByRelationAggregateInput;
     reactions?: Prisma.ReactionOrderByRelationAggregateInput;
+    impressions?: Prisma.ImpressionOrderByRelationAggregateInput;
     bookSeries?: Prisma.BookSeriesOrderByWithRelationInput;
     Collections?: Prisma.CollectionOrderByRelationAggregateInput;
     author?: Prisma.AuthorOrderByWithRelationInput;
@@ -302,6 +304,7 @@ export type BookWhereUniqueInput = Prisma.AtLeast<{
     readingBy?: Prisma.UserListRelationFilter;
     readingHistory?: Prisma.ReadingHistoryListRelationFilter;
     reactions?: Prisma.ReactionListRelationFilter;
+    impressions?: Prisma.ImpressionListRelationFilter;
     bookSeries?: Prisma.XOR<Prisma.BookSeriesNullableScalarRelationFilter, Prisma.BookSeriesWhereInput> | null;
     Collections?: Prisma.CollectionListRelationFilter;
     author?: Prisma.XOR<Prisma.AuthorScalarRelationFilter, Prisma.AuthorWhereInput>;
@@ -377,6 +380,7 @@ export type BookCreateInput = {
     readingBy?: Prisma.UserCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
@@ -406,6 +410,7 @@ export type BookUncheckedCreateInput = {
     readingBy?: Prisma.UserUncheckedCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutBookInput;
     Collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutBooksInput;
 };
 export type BookUpdateInput = {
@@ -431,6 +436,7 @@ export type BookUpdateInput = {
     readingBy?: Prisma.UserUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
@@ -460,6 +466,7 @@ export type BookUncheckedUpdateInput = {
     readingBy?: Prisma.UserUncheckedUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUncheckedUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutBookNestedInput;
     Collections?: Prisma.CollectionUncheckedUpdateManyWithoutBooksNestedInput;
 };
 export type BookCreateManyInput = {
@@ -931,6 +938,18 @@ export type BookUpdateOneRequiredWithoutReadingHistoryNestedInput = {
     connect?: Prisma.BookWhereUniqueInput;
     update?: Prisma.XOR<Prisma.XOR<Prisma.BookUpdateToOneWithWhereWithoutReadingHistoryInput, Prisma.BookUpdateWithoutReadingHistoryInput>, Prisma.BookUncheckedUpdateWithoutReadingHistoryInput>;
 };
+export type BookCreateNestedOneWithoutImpressionsInput = {
+    create?: Prisma.XOR<Prisma.BookCreateWithoutImpressionsInput, Prisma.BookUncheckedCreateWithoutImpressionsInput>;
+    connectOrCreate?: Prisma.BookCreateOrConnectWithoutImpressionsInput;
+    connect?: Prisma.BookWhereUniqueInput;
+};
+export type BookUpdateOneRequiredWithoutImpressionsNestedInput = {
+    create?: Prisma.XOR<Prisma.BookCreateWithoutImpressionsInput, Prisma.BookUncheckedCreateWithoutImpressionsInput>;
+    connectOrCreate?: Prisma.BookCreateOrConnectWithoutImpressionsInput;
+    upsert?: Prisma.BookUpsertWithoutImpressionsInput;
+    connect?: Prisma.BookWhereUniqueInput;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.BookUpdateToOneWithWhereWithoutImpressionsInput, Prisma.BookUpdateWithoutImpressionsInput>, Prisma.BookUncheckedUpdateWithoutImpressionsInput>;
+};
 export type BookCreateWithoutGenresInput = {
     id?: string;
     createdAt?: Date | string;
@@ -953,6 +972,7 @@ export type BookCreateWithoutGenresInput = {
     readingBy?: Prisma.UserCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
@@ -981,6 +1001,7 @@ export type BookUncheckedCreateWithoutGenresInput = {
     readingBy?: Prisma.UserUncheckedCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutBookInput;
     Collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutBooksInput;
 };
 export type BookCreateOrConnectWithoutGenresInput = {
@@ -1009,6 +1030,7 @@ export type BookCreateWithoutMainGenreInput = {
     readingBy?: Prisma.UserCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
@@ -1037,6 +1059,7 @@ export type BookUncheckedCreateWithoutMainGenreInput = {
     readingBy?: Prisma.UserUncheckedCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutBookInput;
     Collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutBooksInput;
 };
 export type BookCreateOrConnectWithoutMainGenreInput = {
@@ -1119,6 +1142,7 @@ export type BookCreateWithoutAuthorInput = {
     readingBy?: Prisma.UserCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
 };
@@ -1146,6 +1170,7 @@ export type BookUncheckedCreateWithoutAuthorInput = {
     readingBy?: Prisma.UserUncheckedCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutBookInput;
     Collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutBooksInput;
 };
 export type BookCreateOrConnectWithoutAuthorInput = {
@@ -1192,6 +1217,7 @@ export type BookCreateWithoutBookSeriesInput = {
     readingBy?: Prisma.UserCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
 };
@@ -1219,6 +1245,7 @@ export type BookUncheckedCreateWithoutBookSeriesInput = {
     readingBy?: Prisma.UserUncheckedCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutBookInput;
     Collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutBooksInput;
 };
 export type BookCreateOrConnectWithoutBookSeriesInput = {
@@ -1265,6 +1292,7 @@ export type BookCreateWithoutCollectionsInput = {
     readingBy?: Prisma.UserCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
 };
@@ -1293,6 +1321,7 @@ export type BookUncheckedCreateWithoutCollectionsInput = {
     readingBy?: Prisma.UserUncheckedCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutBookInput;
 };
 export type BookCreateOrConnectWithoutCollectionsInput = {
     where: Prisma.BookWhereUniqueInput;
@@ -1333,6 +1362,7 @@ export type BookCreateWithoutReactionsInput = {
     savedBy?: Prisma.UserCreateNestedManyWithoutSavedBooksInput;
     readingBy?: Prisma.UserCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
@@ -1361,6 +1391,7 @@ export type BookUncheckedCreateWithoutReactionsInput = {
     savedBy?: Prisma.UserUncheckedCreateNestedManyWithoutSavedBooksInput;
     readingBy?: Prisma.UserUncheckedCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutBookInput;
     Collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutBooksInput;
 };
 export type BookCreateOrConnectWithoutReactionsInput = {
@@ -1398,6 +1429,7 @@ export type BookUpdateWithoutReactionsInput = {
     savedBy?: Prisma.UserUpdateManyWithoutSavedBooksNestedInput;
     readingBy?: Prisma.UserUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
@@ -1426,6 +1458,7 @@ export type BookUncheckedUpdateWithoutReactionsInput = {
     savedBy?: Prisma.UserUncheckedUpdateManyWithoutSavedBooksNestedInput;
     readingBy?: Prisma.UserUncheckedUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutBookNestedInput;
     Collections?: Prisma.CollectionUncheckedUpdateManyWithoutBooksNestedInput;
 };
 export type BookCreateWithoutSavedByInput = {
@@ -1450,6 +1483,7 @@ export type BookCreateWithoutSavedByInput = {
     readingBy?: Prisma.UserCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
@@ -1478,6 +1512,7 @@ export type BookUncheckedCreateWithoutSavedByInput = {
     readingBy?: Prisma.UserUncheckedCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutBookInput;
     Collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutBooksInput;
 };
 export type BookCreateOrConnectWithoutSavedByInput = {
@@ -1506,6 +1541,7 @@ export type BookCreateWithoutFinishedByInput = {
     readingBy?: Prisma.UserCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
@@ -1534,6 +1570,7 @@ export type BookUncheckedCreateWithoutFinishedByInput = {
     readingBy?: Prisma.UserUncheckedCreateNestedManyWithoutReadingBooksInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutBookInput;
     Collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutBooksInput;
 };
 export type BookCreateOrConnectWithoutFinishedByInput = {
@@ -1562,6 +1599,7 @@ export type BookCreateWithoutReadingByInput = {
     savedBy?: Prisma.UserCreateNestedManyWithoutSavedBooksInput;
     readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
@@ -1590,6 +1628,7 @@ export type BookUncheckedCreateWithoutReadingByInput = {
     savedBy?: Prisma.UserUncheckedCreateNestedManyWithoutSavedBooksInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutBookInput;
     reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutBookInput;
     Collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutBooksInput;
 };
 export type BookCreateOrConnectWithoutReadingByInput = {
@@ -1657,6 +1696,7 @@ export type BookCreateWithoutReadingHistoryInput = {
     savedBy?: Prisma.UserCreateNestedManyWithoutSavedBooksInput;
     readingBy?: Prisma.UserCreateNestedManyWithoutReadingBooksInput;
     reactions?: Prisma.ReactionCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionCreateNestedManyWithoutBookInput;
     bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
     Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
     author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
@@ -1685,6 +1725,7 @@ export type BookUncheckedCreateWithoutReadingHistoryInput = {
     savedBy?: Prisma.UserUncheckedCreateNestedManyWithoutSavedBooksInput;
     readingBy?: Prisma.UserUncheckedCreateNestedManyWithoutReadingBooksInput;
     reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutBookInput;
+    impressions?: Prisma.ImpressionUncheckedCreateNestedManyWithoutBookInput;
     Collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutBooksInput;
 };
 export type BookCreateOrConnectWithoutReadingHistoryInput = {
@@ -1722,6 +1763,7 @@ export type BookUpdateWithoutReadingHistoryInput = {
     savedBy?: Prisma.UserUpdateManyWithoutSavedBooksNestedInput;
     readingBy?: Prisma.UserUpdateManyWithoutReadingBooksNestedInput;
     reactions?: Prisma.ReactionUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
@@ -1749,6 +1791,128 @@ export type BookUncheckedUpdateWithoutReadingHistoryInput = {
     finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
     savedBy?: Prisma.UserUncheckedUpdateManyWithoutSavedBooksNestedInput;
     readingBy?: Prisma.UserUncheckedUpdateManyWithoutReadingBooksNestedInput;
+    reactions?: Prisma.ReactionUncheckedUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutBookNestedInput;
+    Collections?: Prisma.CollectionUncheckedUpdateManyWithoutBooksNestedInput;
+};
+export type BookCreateWithoutImpressionsInput = {
+    id?: string;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    title: string;
+    slug: string;
+    description: string;
+    recommendable?: boolean;
+    picture: string;
+    ebook: string;
+    readingTime?: number;
+    chapters?: number;
+    pagesCount?: number;
+    rating?: number;
+    isPublic?: boolean;
+    keyPoints: string;
+    mainGenre: Prisma.GenreCreateNestedOneWithoutMainBooksInput;
+    genres?: Prisma.GenreCreateNestedManyWithoutBooksInput;
+    finishedBy?: Prisma.UserCreateNestedManyWithoutFinishedBooksInput;
+    savedBy?: Prisma.UserCreateNestedManyWithoutSavedBooksInput;
+    readingBy?: Prisma.UserCreateNestedManyWithoutReadingBooksInput;
+    readingHistory?: Prisma.ReadingHistoryCreateNestedManyWithoutBookInput;
+    reactions?: Prisma.ReactionCreateNestedManyWithoutBookInput;
+    bookSeries?: Prisma.BookSeriesCreateNestedOneWithoutBooksInput;
+    Collections?: Prisma.CollectionCreateNestedManyWithoutBooksInput;
+    author: Prisma.AuthorCreateNestedOneWithoutBooksInput;
+};
+export type BookUncheckedCreateWithoutImpressionsInput = {
+    id?: string;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    title: string;
+    slug: string;
+    description: string;
+    recommendable?: boolean;
+    picture: string;
+    ebook: string;
+    readingTime?: number;
+    chapters?: number;
+    pagesCount?: number;
+    rating?: number;
+    isPublic?: boolean;
+    mainGenreId: string;
+    keyPoints: string;
+    authorId: string;
+    bookSeriesId?: string | null;
+    genres?: Prisma.GenreUncheckedCreateNestedManyWithoutBooksInput;
+    finishedBy?: Prisma.UserUncheckedCreateNestedManyWithoutFinishedBooksInput;
+    savedBy?: Prisma.UserUncheckedCreateNestedManyWithoutSavedBooksInput;
+    readingBy?: Prisma.UserUncheckedCreateNestedManyWithoutReadingBooksInput;
+    readingHistory?: Prisma.ReadingHistoryUncheckedCreateNestedManyWithoutBookInput;
+    reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutBookInput;
+    Collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutBooksInput;
+};
+export type BookCreateOrConnectWithoutImpressionsInput = {
+    where: Prisma.BookWhereUniqueInput;
+    create: Prisma.XOR<Prisma.BookCreateWithoutImpressionsInput, Prisma.BookUncheckedCreateWithoutImpressionsInput>;
+};
+export type BookUpsertWithoutImpressionsInput = {
+    update: Prisma.XOR<Prisma.BookUpdateWithoutImpressionsInput, Prisma.BookUncheckedUpdateWithoutImpressionsInput>;
+    create: Prisma.XOR<Prisma.BookCreateWithoutImpressionsInput, Prisma.BookUncheckedCreateWithoutImpressionsInput>;
+    where?: Prisma.BookWhereInput;
+};
+export type BookUpdateToOneWithWhereWithoutImpressionsInput = {
+    where?: Prisma.BookWhereInput;
+    data: Prisma.XOR<Prisma.BookUpdateWithoutImpressionsInput, Prisma.BookUncheckedUpdateWithoutImpressionsInput>;
+};
+export type BookUpdateWithoutImpressionsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    title?: Prisma.StringFieldUpdateOperationsInput | string;
+    slug?: Prisma.StringFieldUpdateOperationsInput | string;
+    description?: Prisma.StringFieldUpdateOperationsInput | string;
+    recommendable?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    picture?: Prisma.StringFieldUpdateOperationsInput | string;
+    ebook?: Prisma.StringFieldUpdateOperationsInput | string;
+    readingTime?: Prisma.IntFieldUpdateOperationsInput | number;
+    chapters?: Prisma.IntFieldUpdateOperationsInput | number;
+    pagesCount?: Prisma.IntFieldUpdateOperationsInput | number;
+    rating?: Prisma.FloatFieldUpdateOperationsInput | number;
+    isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
+    mainGenre?: Prisma.GenreUpdateOneRequiredWithoutMainBooksNestedInput;
+    genres?: Prisma.GenreUpdateManyWithoutBooksNestedInput;
+    finishedBy?: Prisma.UserUpdateManyWithoutFinishedBooksNestedInput;
+    savedBy?: Prisma.UserUpdateManyWithoutSavedBooksNestedInput;
+    readingBy?: Prisma.UserUpdateManyWithoutReadingBooksNestedInput;
+    readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutBookNestedInput;
+    reactions?: Prisma.ReactionUpdateManyWithoutBookNestedInput;
+    bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
+    Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
+    author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
+};
+export type BookUncheckedUpdateWithoutImpressionsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    title?: Prisma.StringFieldUpdateOperationsInput | string;
+    slug?: Prisma.StringFieldUpdateOperationsInput | string;
+    description?: Prisma.StringFieldUpdateOperationsInput | string;
+    recommendable?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    picture?: Prisma.StringFieldUpdateOperationsInput | string;
+    ebook?: Prisma.StringFieldUpdateOperationsInput | string;
+    readingTime?: Prisma.IntFieldUpdateOperationsInput | number;
+    chapters?: Prisma.IntFieldUpdateOperationsInput | number;
+    pagesCount?: Prisma.IntFieldUpdateOperationsInput | number;
+    rating?: Prisma.FloatFieldUpdateOperationsInput | number;
+    isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    mainGenreId?: Prisma.StringFieldUpdateOperationsInput | string;
+    keyPoints?: Prisma.StringFieldUpdateOperationsInput | string;
+    authorId?: Prisma.StringFieldUpdateOperationsInput | string;
+    bookSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    genres?: Prisma.GenreUncheckedUpdateManyWithoutBooksNestedInput;
+    finishedBy?: Prisma.UserUncheckedUpdateManyWithoutFinishedBooksNestedInput;
+    savedBy?: Prisma.UserUncheckedUpdateManyWithoutSavedBooksNestedInput;
+    readingBy?: Prisma.UserUncheckedUpdateManyWithoutReadingBooksNestedInput;
+    readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUncheckedUpdateManyWithoutBookNestedInput;
     Collections?: Prisma.CollectionUncheckedUpdateManyWithoutBooksNestedInput;
 };
@@ -1793,6 +1957,7 @@ export type BookUpdateWithoutGenresInput = {
     readingBy?: Prisma.UserUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
@@ -1821,6 +1986,7 @@ export type BookUncheckedUpdateWithoutGenresInput = {
     readingBy?: Prisma.UserUncheckedUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUncheckedUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutBookNestedInput;
     Collections?: Prisma.CollectionUncheckedUpdateManyWithoutBooksNestedInput;
 };
 export type BookUncheckedUpdateManyWithoutGenresInput = {
@@ -1865,6 +2031,7 @@ export type BookUpdateWithoutMainGenreInput = {
     readingBy?: Prisma.UserUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
@@ -1893,6 +2060,7 @@ export type BookUncheckedUpdateWithoutMainGenreInput = {
     readingBy?: Prisma.UserUncheckedUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUncheckedUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutBookNestedInput;
     Collections?: Prisma.CollectionUncheckedUpdateManyWithoutBooksNestedInput;
 };
 export type BookUncheckedUpdateManyWithoutMainGenreInput = {
@@ -1956,6 +2124,7 @@ export type BookUpdateWithoutAuthorInput = {
     readingBy?: Prisma.UserUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
 };
@@ -1983,6 +2152,7 @@ export type BookUncheckedUpdateWithoutAuthorInput = {
     readingBy?: Prisma.UserUncheckedUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUncheckedUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutBookNestedInput;
     Collections?: Prisma.CollectionUncheckedUpdateManyWithoutBooksNestedInput;
 };
 export type BookUncheckedUpdateManyWithoutAuthorInput = {
@@ -2046,6 +2216,7 @@ export type BookUpdateWithoutBookSeriesInput = {
     readingBy?: Prisma.UserUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
 };
@@ -2073,6 +2244,7 @@ export type BookUncheckedUpdateWithoutBookSeriesInput = {
     readingBy?: Prisma.UserUncheckedUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUncheckedUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutBookNestedInput;
     Collections?: Prisma.CollectionUncheckedUpdateManyWithoutBooksNestedInput;
 };
 export type BookUncheckedUpdateManyWithoutBookSeriesInput = {
@@ -2117,6 +2289,7 @@ export type BookUpdateWithoutCollectionsInput = {
     readingBy?: Prisma.UserUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
 };
@@ -2145,6 +2318,7 @@ export type BookUncheckedUpdateWithoutCollectionsInput = {
     readingBy?: Prisma.UserUncheckedUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUncheckedUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutBookNestedInput;
 };
 export type BookUncheckedUpdateManyWithoutCollectionsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -2188,6 +2362,7 @@ export type BookUpdateWithoutSavedByInput = {
     readingBy?: Prisma.UserUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
@@ -2216,6 +2391,7 @@ export type BookUncheckedUpdateWithoutSavedByInput = {
     readingBy?: Prisma.UserUncheckedUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUncheckedUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutBookNestedInput;
     Collections?: Prisma.CollectionUncheckedUpdateManyWithoutBooksNestedInput;
 };
 export type BookUncheckedUpdateManyWithoutSavedByInput = {
@@ -2260,6 +2436,7 @@ export type BookUpdateWithoutFinishedByInput = {
     readingBy?: Prisma.UserUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
@@ -2288,6 +2465,7 @@ export type BookUncheckedUpdateWithoutFinishedByInput = {
     readingBy?: Prisma.UserUncheckedUpdateManyWithoutReadingBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUncheckedUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutBookNestedInput;
     Collections?: Prisma.CollectionUncheckedUpdateManyWithoutBooksNestedInput;
 };
 export type BookUncheckedUpdateManyWithoutFinishedByInput = {
@@ -2332,6 +2510,7 @@ export type BookUpdateWithoutReadingByInput = {
     savedBy?: Prisma.UserUpdateManyWithoutSavedBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUpdateManyWithoutBookNestedInput;
     bookSeries?: Prisma.BookSeriesUpdateOneWithoutBooksNestedInput;
     Collections?: Prisma.CollectionUpdateManyWithoutBooksNestedInput;
     author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput;
@@ -2360,6 +2539,7 @@ export type BookUncheckedUpdateWithoutReadingByInput = {
     savedBy?: Prisma.UserUncheckedUpdateManyWithoutSavedBooksNestedInput;
     readingHistory?: Prisma.ReadingHistoryUncheckedUpdateManyWithoutBookNestedInput;
     reactions?: Prisma.ReactionUncheckedUpdateManyWithoutBookNestedInput;
+    impressions?: Prisma.ImpressionUncheckedUpdateManyWithoutBookNestedInput;
     Collections?: Prisma.CollectionUncheckedUpdateManyWithoutBooksNestedInput;
 };
 export type BookUncheckedUpdateManyWithoutReadingByInput = {
@@ -2389,6 +2569,7 @@ export type BookCountOutputType = {
     readingBy: number;
     readingHistory: number;
     reactions: number;
+    impressions: number;
     Collections: number;
 };
 export type BookCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2398,6 +2579,7 @@ export type BookCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
     readingBy?: boolean | BookCountOutputTypeCountReadingByArgs;
     readingHistory?: boolean | BookCountOutputTypeCountReadingHistoryArgs;
     reactions?: boolean | BookCountOutputTypeCountReactionsArgs;
+    impressions?: boolean | BookCountOutputTypeCountImpressionsArgs;
     Collections?: boolean | BookCountOutputTypeCountCollectionsArgs;
 };
 export type BookCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2420,6 +2602,9 @@ export type BookCountOutputTypeCountReadingHistoryArgs<ExtArgs extends runtime.T
 };
 export type BookCountOutputTypeCountReactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     where?: Prisma.ReactionWhereInput;
+};
+export type BookCountOutputTypeCountImpressionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.ImpressionWhereInput;
 };
 export type BookCountOutputTypeCountCollectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     where?: Prisma.CollectionWhereInput;
@@ -2450,6 +2635,7 @@ export type BookSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
     readingBy?: boolean | Prisma.Book$readingByArgs<ExtArgs>;
     readingHistory?: boolean | Prisma.Book$readingHistoryArgs<ExtArgs>;
     reactions?: boolean | Prisma.Book$reactionsArgs<ExtArgs>;
+    impressions?: boolean | Prisma.Book$impressionsArgs<ExtArgs>;
     bookSeries?: boolean | Prisma.Book$bookSeriesArgs<ExtArgs>;
     Collections?: boolean | Prisma.Book$CollectionsArgs<ExtArgs>;
     author?: boolean | Prisma.AuthorDefaultArgs<ExtArgs>;
@@ -2530,6 +2716,7 @@ export type BookInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     readingBy?: boolean | Prisma.Book$readingByArgs<ExtArgs>;
     readingHistory?: boolean | Prisma.Book$readingHistoryArgs<ExtArgs>;
     reactions?: boolean | Prisma.Book$reactionsArgs<ExtArgs>;
+    impressions?: boolean | Prisma.Book$impressionsArgs<ExtArgs>;
     bookSeries?: boolean | Prisma.Book$bookSeriesArgs<ExtArgs>;
     Collections?: boolean | Prisma.Book$CollectionsArgs<ExtArgs>;
     author?: boolean | Prisma.AuthorDefaultArgs<ExtArgs>;
@@ -2555,6 +2742,7 @@ export type $BookPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
         readingBy: Prisma.$UserPayload<ExtArgs>[];
         readingHistory: Prisma.$ReadingHistoryPayload<ExtArgs>[];
         reactions: Prisma.$ReactionPayload<ExtArgs>[];
+        impressions: Prisma.$ImpressionPayload<ExtArgs>[];
         bookSeries: Prisma.$BookSeriesPayload<ExtArgs> | null;
         Collections: Prisma.$CollectionPayload<ExtArgs>[];
         author: Prisma.$AuthorPayload<ExtArgs>;
@@ -2637,6 +2825,7 @@ export interface Prisma__BookClient<T, Null = never, ExtArgs extends runtime.Typ
     readingBy<T extends Prisma.Book$readingByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Book$readingByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     readingHistory<T extends Prisma.Book$readingHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Book$readingHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReadingHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     reactions<T extends Prisma.Book$reactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Book$reactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
+    impressions<T extends Prisma.Book$impressionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Book$impressionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImpressionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     bookSeries<T extends Prisma.Book$bookSeriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Book$bookSeriesArgs<ExtArgs>>): Prisma.Prisma__BookSeriesClient<runtime.Types.Result.GetResult<Prisma.$BookSeriesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
     Collections<T extends Prisma.Book$CollectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Book$CollectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CollectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     author<T extends Prisma.AuthorDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthorDefaultArgs<ExtArgs>>): Prisma.Prisma__AuthorClient<runtime.Types.Result.GetResult<Prisma.$AuthorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
@@ -2829,6 +3018,17 @@ export type Book$reactionsArgs<ExtArgs extends runtime.Types.Extensions.Internal
     take?: number;
     skip?: number;
     distinct?: Prisma.ReactionScalarFieldEnum | Prisma.ReactionScalarFieldEnum[];
+};
+export type Book$impressionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.ImpressionSelect<ExtArgs> | null;
+    omit?: Prisma.ImpressionOmit<ExtArgs> | null;
+    include?: Prisma.ImpressionInclude<ExtArgs> | null;
+    where?: Prisma.ImpressionWhereInput;
+    orderBy?: Prisma.ImpressionOrderByWithRelationInput | Prisma.ImpressionOrderByWithRelationInput[];
+    cursor?: Prisma.ImpressionWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.ImpressionScalarFieldEnum | Prisma.ImpressionScalarFieldEnum[];
 };
 export type Book$bookSeriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.BookSeriesSelect<ExtArgs> | null;

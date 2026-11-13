@@ -26,6 +26,7 @@ export declare class CreateBookDto extends CreateBookDto_base {
 }
 declare const ShortBook_base: new () => {
     id: string;
+    slug: string;
     title: string;
     picture: string;
     author: {
@@ -64,6 +65,7 @@ export declare class UpdateBookDto extends UpdateBookDto_base {
 }
 declare const Book_base: new () => {
     id: string;
+    slug: string;
     description: string;
     title: string;
     picture: string;
@@ -86,6 +88,7 @@ export declare class Book extends Book_base {
 }
 declare const FullBook_base: new () => {
     id: string;
+    slug: string;
     statistics: {
         endDate: Date;
         progressDelta: number;
@@ -124,6 +127,7 @@ export declare class FullBook extends FullBook_base {
 declare const CatalogOutput_base: new () => {
     data: {
         id: string;
+        slug: string;
         description: string;
         title: string;
         picture: string;
@@ -149,6 +153,7 @@ export declare class CatalogOutput extends CatalogOutput_base {
 }
 declare const InfoBySlug_base: new () => {
     id: string;
+    slug: string;
     description: string;
     title: string;
     picture: string;
@@ -168,6 +173,7 @@ declare const InfoBySlug_base: new () => {
     }[];
     fromSameAuthor: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {

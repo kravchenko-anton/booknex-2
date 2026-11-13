@@ -1,6 +1,7 @@
 import { z } from 'zod';
 export declare const ShortBookSchema: z.ZodObject<{
     id: z.ZodString;
+    slug: z.ZodString;
     title: z.ZodString;
     picture: z.ZodString;
     author: z.ZodObject<{
@@ -16,6 +17,7 @@ export declare const ShortBookSchema: z.ZodObject<{
     rating: z.ZodNumber;
 }, "strip", z.ZodTypeAny, {
     id: string;
+    slug: string;
     title: string;
     picture: string;
     author: {
@@ -25,6 +27,7 @@ export declare const ShortBookSchema: z.ZodObject<{
     rating: number;
 }, {
     id: string;
+    slug: string;
     title: string;
     picture: string;
     author: {
@@ -56,6 +59,7 @@ export declare const BookSchema: z.ZodObject<{
     }>, "many">;
 } & {
     id: z.ZodString;
+    slug: z.ZodString;
     title: z.ZodString;
     picture: z.ZodString;
     author: z.ZodObject<{
@@ -71,6 +75,7 @@ export declare const BookSchema: z.ZodObject<{
     rating: z.ZodNumber;
 }, "strip", z.ZodTypeAny, {
     id: string;
+    slug: string;
     description: string;
     title: string;
     picture: string;
@@ -90,6 +95,7 @@ export declare const BookSchema: z.ZodObject<{
     }[];
 }, {
     id: string;
+    slug: string;
     description: string;
     title: string;
     picture: string;
@@ -131,6 +137,7 @@ export declare const FullBookSchema: z.ZodObject<{
     }>, "many">;
 } & {
     id: z.ZodString;
+    slug: z.ZodString;
     title: z.ZodString;
     picture: z.ZodString;
     author: z.ZodObject<{
@@ -180,6 +187,7 @@ export declare const FullBookSchema: z.ZodObject<{
     }>, "many">;
 }, "strict", z.ZodTypeAny, {
     id: string;
+    slug: string;
     statistics: {
         endDate: Date;
         progressDelta: number;
@@ -214,6 +222,7 @@ export declare const FullBookSchema: z.ZodObject<{
     };
 }, {
     id: string;
+    slug: string;
     statistics: {
         endDate: Date;
         progressDelta: number;
@@ -271,6 +280,7 @@ export declare const CatalogOutputSchema: z.ZodObject<{
         }>, "many">;
     } & {
         id: z.ZodString;
+        slug: z.ZodString;
         title: z.ZodString;
         picture: z.ZodString;
         author: z.ZodObject<{
@@ -286,6 +296,7 @@ export declare const CatalogOutputSchema: z.ZodObject<{
         rating: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
         id: string;
+        slug: string;
         description: string;
         title: string;
         picture: string;
@@ -305,6 +316,7 @@ export declare const CatalogOutputSchema: z.ZodObject<{
         }[];
     }, {
         id: string;
+        slug: string;
         description: string;
         title: string;
         picture: string;
@@ -329,6 +341,7 @@ export declare const CatalogOutputSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     data: {
         id: string;
+        slug: string;
         description: string;
         title: string;
         picture: string;
@@ -352,6 +365,7 @@ export declare const CatalogOutputSchema: z.ZodObject<{
 }, {
     data: {
         id: string;
+        slug: string;
         description: string;
         title: string;
         picture: string;
@@ -396,6 +410,7 @@ export declare const infoBySlugSchema: z.ZodObject<{
     }>, "many">;
 } & {
     id: z.ZodString;
+    slug: z.ZodString;
     title: z.ZodString;
     picture: z.ZodString;
     author: z.ZodObject<{
@@ -412,6 +427,7 @@ export declare const infoBySlugSchema: z.ZodObject<{
 } & {
     fromSameAuthor: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
+        slug: z.ZodString;
         title: z.ZodString;
         picture: z.ZodString;
         author: z.ZodObject<{
@@ -427,6 +443,7 @@ export declare const infoBySlugSchema: z.ZodObject<{
         rating: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -436,6 +453,7 @@ export declare const infoBySlugSchema: z.ZodObject<{
         rating: number;
     }, {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -446,6 +464,7 @@ export declare const infoBySlugSchema: z.ZodObject<{
     }>, "many">;
 }, "strip", z.ZodTypeAny, {
     id: string;
+    slug: string;
     description: string;
     title: string;
     picture: string;
@@ -465,6 +484,7 @@ export declare const infoBySlugSchema: z.ZodObject<{
     }[];
     fromSameAuthor: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -475,6 +495,7 @@ export declare const infoBySlugSchema: z.ZodObject<{
     }[];
 }, {
     id: string;
+    slug: string;
     description: string;
     title: string;
     picture: string;
@@ -494,6 +515,7 @@ export declare const infoBySlugSchema: z.ZodObject<{
     }[];
     fromSameAuthor: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {

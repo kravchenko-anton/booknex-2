@@ -28,6 +28,7 @@ export declare class UserService {
         _count: {
             selectedGenres: number;
             reactions: number;
+            impressions: number;
             savedBooks: number;
             finishedBooks: number;
             readingBooks: number;
@@ -120,6 +121,16 @@ export declare class UserService {
             endOffset: number;
             userId: string;
         }[];
+        impressions: {
+            id: string;
+            rating: number;
+            createdAt: Date;
+            updatedAt: Date;
+            bookId: string;
+            userId: string;
+            tags: string[];
+            comment: string | null;
+        }[];
     }>;
     syncHistory(dto: ReadingHistory[], userId: string): Promise<void>;
     adjustGoal(userId: string, goal: number): Promise<void>;
@@ -137,6 +148,7 @@ export declare class UserService {
                 progress: number;
             };
             id: string;
+            slug: string;
             title: string;
             picture: string;
             author: {
@@ -151,6 +163,7 @@ export declare class UserService {
         }[];
         finishedBooks: {
             id: string;
+            slug: string;
             title: string;
             picture: string;
             author: {
@@ -165,6 +178,7 @@ export declare class UserService {
         }[];
         savedBooks: {
             id: string;
+            slug: string;
             title: string;
             picture: string;
             author: {

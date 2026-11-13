@@ -14,6 +14,11 @@ declare const GoogleAuthDto_base: new () => {
 };
 export declare class GoogleAuthDto extends GoogleAuthDto_base {
 }
+declare const AppleAuthDto_base: new () => {
+    socialId: string;
+};
+export declare class AppleAuthDto extends AppleAuthDto_base {
+}
 declare const RefreshDto_base: new () => {
     refreshToken: string;
 };

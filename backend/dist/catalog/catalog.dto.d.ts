@@ -7,6 +7,7 @@ declare const FeaturedOutput_base: new () => {
     }[];
     picksOfWeek: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -17,6 +18,7 @@ declare const FeaturedOutput_base: new () => {
     }[];
     bestSellingBooks: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -27,6 +29,7 @@ declare const FeaturedOutput_base: new () => {
     }[];
     newReleases: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -36,15 +39,24 @@ declare const FeaturedOutput_base: new () => {
         rating: number;
     }[];
     booksBySelectedGenres: {
-        id: string;
-        title: string;
-        picture: string;
-        author: {
+        books: {
+            id: string;
+            slug: string;
+            title: string;
+            picture: string;
+            author: {
+                id: string;
+                name: string;
+            };
+            rating: number;
+        }[];
+        genre: {
             id: string;
             name: string;
+            icon: string;
+            emoji: string;
         };
-        rating: number;
-    }[][];
+    }[];
 };
 export declare class FeaturedOutput extends FeaturedOutput_base {
 }

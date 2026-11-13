@@ -57,5 +57,8 @@ export interface PrismaClient<in LogOpts extends Prisma.LogLevel = never, in out
     get readingHistory(): Prisma.ReadingHistoryDelegate<ExtArgs, {
         omit: OmitOpts;
     }>;
+    get impression(): Prisma.ImpressionDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
 }
 export declare function getPrismaClientClass(): PrismaClientConstructor;

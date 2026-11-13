@@ -24,6 +24,7 @@ export interface ReadingHistoryType {
 }
 export function asReadingHistory(history: ReadingHistoryType[]) {
 	return history.map(item => ({
+		clientSessionId: item.id,
 		startDate: item.startDate,
 		endDate: item.endDate,
 		startProgress: item.startProgress,
@@ -63,10 +64,6 @@ export const useReadingProgressStore = create<
 			newProgress: newHistory => {
 				const history = getState().history
 				if (history.some(h => h.id === newHistory.id)) {
-					console.log('⚠️ update progress', {
-						id: newHistory.id,
-						readTime: newHistory.readingTimeMs
-					})
 					return set(state => ({
 						...state,
 						history: state.history.map(({ ...h }) =>
@@ -75,13 +72,8 @@ export const useReadingProgressStore = create<
 					}))
 				}
 
-				console.log('⚠️ new progress', {
-					id: newHistory.id,
-					readTime: newHistory.readingTimeMs
-				})
 				set(state => ({
 					...state,
-					needSync: true,
 					history: [...state.history, newHistory]
 				}))
 			},

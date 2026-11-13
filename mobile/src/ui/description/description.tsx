@@ -1,6 +1,11 @@
 import { Color } from '@/shared/colors'
-import { useState } from 'react'
-import { Text, View } from 'react-native'
+import { useEffect, useState } from 'react'
+import {
+	Text,
+	View,
+	type NativeSyntheticEvent,
+	type TextLayoutEventData
+} from 'react-native'
 import { fontSettings } from '../title/settings'
 import type { DescriptionProperties } from './types'
 
@@ -9,45 +14,62 @@ export const Description = ({
 	color = Color.gray,
 	weight = 'regular',
 	size = 20,
-	defaultSentences = 3,
+	collapsedLines = 4,
 	center = false,
 	style,
 	className,
 	...properties
 }: DescriptionProperties) => {
 	const [expanded, setExpanded] = useState(false)
-	if (!children && children !== 0) return null
+	const [canExpand, setCanExpand] = useState(false)
+
+	const text = children == null ? '' : children.toString()
+
+	useEffect(() => {
+		setExpanded(false)
+		setCanExpand(false)
+	}, [text])
+
+	if (!text) return null
+
 	const textStyle = {
 		fontFamily: fontSettings[weight],
 		fontSize: size,
 		color,
-		textAlign: center ? 'center' : ('left' as 'center' | 'left')
+		textAlign: center ? ('center' as const) : ('left' as const)
 	}
 
-	const originalText = children.toString()
-	const sentences = originalText.split(/(?<=[!.?])\s+/)
-	const text = expanded
-		? originalText
-		: sentences.slice(0, defaultSentences).join(' ')
+	const onTextLayout = (
+		event: NativeSyntheticEvent<TextLayoutEventData>
+	) => {
+		if (expanded) return
+		if (event.nativeEvent.lines.length >= collapsedLines) {
+			setCanExpand(true)
+		}
+	}
+
 	return (
 		<View style={style} className={className}>
-			<Text style={textStyle} {...properties}>
+			<Text
+				style={textStyle}
+				numberOfLines={expanded ? undefined : collapsedLines}
+				ellipsizeMode='tail'
+				onTextLayout={onTextLayout}
+				{...properties}>
 				{text}
 			</Text>
-			{!expanded && sentences.length > defaultSentences && (
+			{canExpand ? (
 				<Text
 					style={{
-						fontFamily: fontSettings[weight],
-						fontSize: size,
+						...textStyle,
 						color: Color.primary,
-						textAlign: center ? 'center' : 'left',
-						textDecorationLine: 'underline',
-						marginTop: 4
+						marginTop: 6
 					}}
-					onPress={() => setExpanded(true)}>
-					more
+					accessibilityRole='button'
+					onPress={() => setExpanded(value => !value)}>
+					{expanded ? 'Show less' : 'Show more'}
 				</Text>
-			)}
+			) : null}
 		</View>
 	)
 }

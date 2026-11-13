@@ -3,6 +3,7 @@ import { ShortGenreSchema } from '../genre/short-genre.schema.js';
 import { BaseCatalogSchema } from '../index.js';
 export const ShortBookSchema = z.object({
     id: z.string(),
+    slug: z.string(),
     title: z.string(),
     picture: z.string(),
     author: z.object({

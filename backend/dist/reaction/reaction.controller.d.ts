@@ -17,19 +17,12 @@ export declare class ReactionController {
         userId: string;
     }>;
     reactionList(userId: string): Promise<({
-        count: number;
-        slug: string;
-        title: string;
         picture: string;
-        author: {
-            id: string;
-            description: string;
-            name: string;
-            picture: string;
-            createdAt: Date;
-            updatedAt: Date;
-        };
-    } | undefined)[]>;
+        title: string;
+        slug: string;
+        author: string;
+        count: number;
+    } | null)[]>;
     reactionByBook(id: string, userId: string): Promise<ReactionByBookOutput[]>;
     update(userId: string, dto: UpdateReaction): Promise<{
         type: string;

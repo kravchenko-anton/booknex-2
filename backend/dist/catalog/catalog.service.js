@@ -35,38 +35,43 @@ let CatalogService = class CatalogService {
     async featured(userId) {
         const alreadyUsedBookSlugs = [];
         const pushBooks = (books) => {
-            alreadyUsedBookSlugs.push(...books.map(book => book.id));
+            alreadyUsedBookSlugs.push(...books.map(book => book.slug));
             return books;
         };
         const userSelectedGenres = await this.recommendationService.userSelectedGenresById(userId);
-        const booksBySelectedGenres = userSelectedGenres.map(genre => this.prisma.book.findMany({
-            take: 10,
-            include: {
-                author: {
-                    select: {
-                        id: true,
-                        name: true
+        const picksOfWeek = await this.picksOfTheWeek(alreadyUsedBookSlugs).then(pushBooks);
+        const genres = await this.prisma.genre.findMany({});
+        const bestSellingBooks = await this.bestSellersBooks(alreadyUsedBookSlugs).then(pushBooks);
+        const newReleases = await this.newReleases(alreadyUsedBookSlugs).then(pushBooks);
+        const booksBySelectedGenres = [];
+        for (const genre of userSelectedGenres) {
+            const books = await this.prisma.book.findMany({
+                take: 10,
+                select: returnBookObject,
+                where: {
+                    isPublic: true,
+                    genres: {
+                        some: {
+                            id: genre.id
+                        }
+                    },
+                    slug: {
+                        notIn: alreadyUsedBookSlugs
                     }
                 }
-            },
-            where: {
-                isPublic: true,
-                genres: {
-                    some: {
-                        id: genre.id
-                    }
-                },
-                slug: {
-                    notIn: alreadyUsedBookSlugs
-                }
-            }
-        }));
+            });
+            pushBooks(books);
+            booksBySelectedGenres.push({
+                genre,
+                books
+            });
+        }
         return {
-            picksOfWeek: await this.picksOfTheWeek(alreadyUsedBookSlugs).then(pushBooks),
-            genres: await this.prisma.genre.findMany({}),
-            bestSellingBooks: await this.bestSellersBooks(alreadyUsedBookSlugs).then(pushBooks),
-            newReleases: await this.newReleases(alreadyUsedBookSlugs).then(pushBooks),
-            booksBySelectedGenres: await Promise.all(booksBySelectedGenres)
+            picksOfWeek,
+            genres,
+            bestSellingBooks,
+            newReleases,
+            booksBySelectedGenres
         };
     }
     async picksOfTheWeek(skippedBookSlugs = []) {

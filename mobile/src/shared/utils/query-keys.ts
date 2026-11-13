@@ -1,7 +1,8 @@
 export const QueryKeys = {
 	library: ['user-library'],
 	userStatistics: ['user-statisticds'],
-	featured: ['featured'],
+	// v2: booksBySelectedGenres is { genre, books }[] (was ShortBook[][])
+	featured: ['featured', 'v2'],
 	recommendationGenres: ['recommendation-genres'],
 	searchByTerm: (searchTerm: string) => ['search-by-term', searchTerm],
 	reaction: {

@@ -55,7 +55,7 @@ const Settings = () => {
 						onPress={() => navigate('Logout')}
 					/>
 				</View>
-				<Title size='sm' className='mb-4 mt-auto text-center'>
+				<Title size='sm' center className='mb-4 mt-auto w-full text-center'>
 					Version: {appVersion}
 				</Title>
 			</View>

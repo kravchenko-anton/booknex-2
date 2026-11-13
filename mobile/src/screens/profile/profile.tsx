@@ -12,10 +12,22 @@ import { Settings as SettingsIcon } from '@/shared/icons/react-native'
 import { useRef } from 'react'
 import { RefreshControl, View } from 'react-native'
 
+const formatGoalMinutes = (ms: number) => {
+	const minutes = fromMsToMinutes(ms)
+	if (minutes <= 0) return '0'
+	if (minutes < 1) return minutes.toFixed(1)
+	return String(Math.round(minutes))
+}
+
 const Profile = () => {
 	const sheetReference = useRef<BottomSheetModal>(null)
 	const { statistic, refetch } = useStatisticsWithSync()
 	const { navigate } = useTypedNavigation()
+	const todayProgress = statistic?.progressByCurrentWeek?.find(
+		item => item.isCurrentDay
+	)
+	const goalMinutes = statistic?.goalMinutes || 10
+
 	return (
 		<>
 			<Header.Head>
@@ -41,7 +53,7 @@ const Profile = () => {
 					}>
 					<GoalSelectModal
 						sheetRef={sheetReference}
-						currentGoal={statistic.goalMinutes || 10}
+						currentGoal={goalMinutes}
 						refetch={() => refetch()}
 					/>
 					<View className='bg-foreground border-bordered mt-4 rounded-lg border-[1px] p-2'>
@@ -55,8 +67,7 @@ const Profile = () => {
 								weight='bold'
 								color={Color.gray}
 								size='sm'>
-								Read at least {statistic.goalMinutes || 10} minutes a day to
-								keep your progress
+								Read at least {goalMinutes} minutes a day to keep your progress
 							</Title>
 						</View>
 						<View className='mx-auto -mb-8'>
@@ -70,11 +81,7 @@ const Profile = () => {
 								backgroundColor={Color.bordered}
 								arcSweepAngle={240}
 								rotation={240}
-								fill={
-									statistic.progressByCurrentWeek?.find(
-										item => item.isCurrentDay
-									)?.dayProgress || 0
-								}>
+								fill={todayProgress?.dayProgress || 0}>
 								{() => (
 									<View className=' -mt-10'>
 										<Title
@@ -83,18 +90,10 @@ const Profile = () => {
 											color={Color.white}
 											size='xxxl'
 											className='mb-0.5'>
-											{
-												// to clock format
-
-												fromMsToMinutes(
-													statistic.progressByCurrentWeek?.find(
-														item => item.isCurrentDay
-													)?.readingTimeMs || 0
-												).toFixed(2)
-											}
+											{formatGoalMinutes(todayProgress?.readingTimeMs || 0)}
 										</Title>
 										<Title center weight='bold' color={Color.gray} size='sm'>
-											of {statistic.goalMinutes || 10} minutes goal
+											of {goalMinutes} minutes goal
 										</Title>
 									</View>
 								)}
@@ -103,7 +102,6 @@ const Profile = () => {
 
 						<View className='flex-row items-center justify-between gap-2'>
 							{statistic.progressByCurrentWeek?.map(item => {
-								console.log('item', item)
 								const isDayCompleted = item.dayProgress >= 100
 								return (
 									<View key={item.day}>
@@ -159,15 +157,14 @@ const Profile = () => {
 								)
 							})}
 						</View>
-						{/*TODO: добавить позднее*/}
-						{/*<Title*/}
-						{/*	weight='bold'*/}
-						{/*	color={Color.gray}*/}
-						{/*	numberOfLines={2}*/}
-						{/*	size='sm'*/}
-						{/*	className='mx-auto mt-2'>*/}
-						{/*	your steak: {statistic.userSteak} days*/}
-						{/*</Title>*/}
+						<Title
+							weight='bold'
+							color={Color.gray}
+							numberOfLines={2}
+							size='sm'
+							className='mx-auto mt-2'>
+							Streak: {statistic.userSteak} days
+						</Title>
 						<View className='mb-4 pt-4'>
 							<Title
 								weight='bold'

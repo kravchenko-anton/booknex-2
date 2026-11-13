@@ -15,6 +15,7 @@ export declare class GenreService {
         emoji: string;
         books: {
             id: string;
+            slug: string;
             title: string;
             picture: string;
             author: {

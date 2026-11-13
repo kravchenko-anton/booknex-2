@@ -2,6 +2,7 @@ import { z } from 'zod';
 export declare const FeaturedOutputSchema: z.ZodObject<{
     picksOfWeek: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
+        slug: z.ZodString;
         title: z.ZodString;
         picture: z.ZodString;
         author: z.ZodObject<{
@@ -17,6 +18,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
         rating: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -26,6 +28,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
         rating: number;
     }, {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -52,6 +55,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
     }>, "many">;
     bestSellingBooks: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
+        slug: z.ZodString;
         title: z.ZodString;
         picture: z.ZodString;
         author: z.ZodObject<{
@@ -67,6 +71,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
         rating: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -76,6 +81,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
         rating: number;
     }, {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -86,6 +92,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
     }>, "many">;
     newReleases: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
+        slug: z.ZodString;
         title: z.ZodString;
         picture: z.ZodString;
         author: z.ZodObject<{
@@ -101,6 +108,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
         rating: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -110,6 +118,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
         rating: number;
     }, {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -118,40 +127,97 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
         };
         rating: number;
     }>, "many">;
-    booksBySelectedGenres: z.ZodArray<z.ZodArray<z.ZodObject<{
-        id: z.ZodString;
-        title: z.ZodString;
-        picture: z.ZodString;
-        author: z.ZodObject<{
+    booksBySelectedGenres: z.ZodArray<z.ZodObject<{
+        genre: z.ZodObject<{
             id: z.ZodString;
             name: z.ZodString;
+            icon: z.ZodString;
+            emoji: z.ZodString;
         }, "strip", z.ZodTypeAny, {
             id: string;
             name: string;
+            icon: string;
+            emoji: string;
         }, {
             id: string;
             name: string;
+            icon: string;
+            emoji: string;
         }>;
-        rating: z.ZodNumber;
+        books: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            slug: z.ZodString;
+            title: z.ZodString;
+            picture: z.ZodString;
+            author: z.ZodObject<{
+                id: z.ZodString;
+                name: z.ZodString;
+            }, "strip", z.ZodTypeAny, {
+                id: string;
+                name: string;
+            }, {
+                id: string;
+                name: string;
+            }>;
+            rating: z.ZodNumber;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            slug: string;
+            title: string;
+            picture: string;
+            author: {
+                id: string;
+                name: string;
+            };
+            rating: number;
+        }, {
+            id: string;
+            slug: string;
+            title: string;
+            picture: string;
+            author: {
+                id: string;
+                name: string;
+            };
+            rating: number;
+        }>, "many">;
     }, "strip", z.ZodTypeAny, {
-        id: string;
-        title: string;
-        picture: string;
-        author: {
+        books: {
+            id: string;
+            slug: string;
+            title: string;
+            picture: string;
+            author: {
+                id: string;
+                name: string;
+            };
+            rating: number;
+        }[];
+        genre: {
             id: string;
             name: string;
+            icon: string;
+            emoji: string;
         };
-        rating: number;
     }, {
-        id: string;
-        title: string;
-        picture: string;
-        author: {
+        books: {
+            id: string;
+            slug: string;
+            title: string;
+            picture: string;
+            author: {
+                id: string;
+                name: string;
+            };
+            rating: number;
+        }[];
+        genre: {
             id: string;
             name: string;
+            icon: string;
+            emoji: string;
         };
-        rating: number;
-    }>, "many">, "many">;
+    }>, "many">;
 }, "strip", z.ZodTypeAny, {
     genres: {
         id: string;
@@ -161,6 +227,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
     }[];
     picksOfWeek: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -171,6 +238,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
     }[];
     bestSellingBooks: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -181,6 +249,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
     }[];
     newReleases: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -190,15 +259,24 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
         rating: number;
     }[];
     booksBySelectedGenres: {
-        id: string;
-        title: string;
-        picture: string;
-        author: {
+        books: {
+            id: string;
+            slug: string;
+            title: string;
+            picture: string;
+            author: {
+                id: string;
+                name: string;
+            };
+            rating: number;
+        }[];
+        genre: {
             id: string;
             name: string;
+            icon: string;
+            emoji: string;
         };
-        rating: number;
-    }[][];
+    }[];
 }, {
     genres: {
         id: string;
@@ -208,6 +286,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
     }[];
     picksOfWeek: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -218,6 +297,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
     }[];
     bestSellingBooks: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -228,6 +308,7 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
     }[];
     newReleases: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -237,13 +318,22 @@ export declare const FeaturedOutputSchema: z.ZodObject<{
         rating: number;
     }[];
     booksBySelectedGenres: {
-        id: string;
-        title: string;
-        picture: string;
-        author: {
+        books: {
+            id: string;
+            slug: string;
+            title: string;
+            picture: string;
+            author: {
+                id: string;
+                name: string;
+            };
+            rating: number;
+        }[];
+        genre: {
             id: string;
             name: string;
+            icon: string;
+            emoji: string;
         };
-        rating: number;
-    }[][];
+    }[];
 }>;

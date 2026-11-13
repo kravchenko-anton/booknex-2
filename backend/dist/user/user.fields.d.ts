@@ -19,6 +19,7 @@ export declare const userLibraryFields: (userId: string) => {
                     take: number;
                 };
                 id?: boolean | undefined;
+                slug?: boolean | undefined;
                 title?: boolean | undefined;
                 picture?: boolean | undefined;
                 author?: boolean | Prisma.AuthorDefaultArgs<import("@prisma/client/runtime/client").DefaultArgs> | undefined;
@@ -29,13 +30,13 @@ export declare const userLibraryFields: (userId: string) => {
             };
         };
         finishedBooks: {
-            select: Pick<Prisma.BookSelect<import("@prisma/client/runtime/client").DefaultArgs>, "id" | "title" | "picture" | "author" | "rating">;
+            select: Pick<Prisma.BookSelect<import("@prisma/client/runtime/client").DefaultArgs>, "id" | "slug" | "title" | "picture" | "author" | "rating">;
             where: {
                 isPublic: true;
             };
         };
         savedBooks: {
-            select: Pick<Prisma.BookSelect<import("@prisma/client/runtime/client").DefaultArgs>, "id" | "title" | "picture" | "author" | "rating">;
+            select: Pick<Prisma.BookSelect<import("@prisma/client/runtime/client").DefaultArgs>, "id" | "slug" | "title" | "picture" | "author" | "rating">;
             where: {
                 isPublic: true;
             };

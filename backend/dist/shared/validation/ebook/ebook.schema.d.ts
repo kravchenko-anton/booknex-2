@@ -38,6 +38,7 @@ export declare const EbookOutputSchema: z.ZodObject<{
     }>, "many">;
 } & Pick<{
     id: z.ZodString;
+    slug: z.ZodString;
     title: z.ZodString;
     picture: z.ZodString;
     author: z.ZodObject<{

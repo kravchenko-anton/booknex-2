@@ -8,7 +8,7 @@ import { Apple, Google } from '@/shared/icons/react-native'
 import { Login as LoginIllustration } from '@/shared/illustrations/react-native'
 import { env } from '@/env-config'
 import Constants from 'expo-constants'
-import { useEffect, useLayoutEffect, useState, type FC } from 'react'
+import { useLayoutEffect, type FC } from 'react'
 import { Linking, NativeModules, Platform, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 
@@ -27,6 +27,9 @@ const isGoogleNativeAvailable = () => {
 	}
 }
 
+/** Sync gate — avoid async import/`isAvailableAsync` which delays the button (esp. over tunnel). */
+const isAppleSignInVisible = () => Platform.OS === 'ios'
+
 const Welcome: FC = () => {
 	const { googleLogin, appleLogin } = useAuthStore(
 		useShallow(state => ({
@@ -35,7 +38,6 @@ const Welcome: FC = () => {
 		}))
 	)
 	const { isLoading: authLoading } = useAuthorize()
-	const [appleAvailable, setAppleAvailable] = useState(false)
 
 	useLayoutEffect(() => {
 		if (!isGoogleNativeAvailable()) return
@@ -51,13 +53,6 @@ const Welcome: FC = () => {
 				})
 			}
 		)
-	}, [])
-
-	useEffect(() => {
-		if (Platform.OS !== 'ios') return
-		void import('expo-apple-authentication').then(AppleAuthentication => {
-			void AppleAuthentication.isAvailableAsync().then(setAppleAvailable)
-		})
 	}, [])
 
 	const signIn = async () => {
@@ -148,7 +143,7 @@ const Welcome: FC = () => {
 					onPress={signIn}>
 					Continue with Google
 				</Button>
-				{appleAvailable ? (
+				{isAppleSignInVisible() ? (
 					<Button
 						size='md'
 						isLoading={authLoading === 'apple'}

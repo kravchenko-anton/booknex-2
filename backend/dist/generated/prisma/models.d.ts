@@ -7,4 +7,5 @@ export type * from './models/Reaction.js';
 export type * from './models/BookTemplate.js';
 export type * from './models/User.js';
 export type * from './models/ReadingHistory.js';
+export type * from './models/Impression.js';
 export type * from './commonInputTypes.js';

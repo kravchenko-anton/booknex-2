@@ -15,3 +15,4 @@ export type Reaction = Prisma.ReactionModel;
 export type BookTemplate = Prisma.BookTemplateModel;
 export type User = Prisma.UserModel;
 export type ReadingHistory = Prisma.ReadingHistoryModel;
+export type Impression = Prisma.ImpressionModel;

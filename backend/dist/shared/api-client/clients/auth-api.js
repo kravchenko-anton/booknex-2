@@ -24,6 +24,27 @@ export const AuthApiAxiosParamCreator = function (configuration) {
                 options: localVarRequestOptions,
             };
         },
+        appleSign: async (appleAuthDto, options = {}) => {
+            assertParamExists('appleSign', 'appleAuthDto', appleAuthDto);
+            const localVarPath = `/auth/apple-sign`;
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options };
+            const localVarHeaderParameter = {};
+            const localVarQueryParameter = {};
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = { ...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers };
+            localVarRequestOptions.data = serializeDataIfNeeded(appleAuthDto, localVarRequestOptions, configuration);
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         mailLogin: async (authDto, options = {}) => {
             assertParamExists('mailLogin', 'authDto', authDto);
             const localVarPath = `/auth/mail-login`;
@@ -98,6 +119,12 @@ export const AuthApiFp = function (configuration) {
             const localVarOperationServerBasePath = operationServerMap['AuthApi.googleSign']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        async appleSign(appleAuthDto, options) {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.appleSign(appleAuthDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthApi.appleSign']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
         async mailLogin(authDto, options) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.mailLogin(authDto, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -124,6 +151,9 @@ export const AuthApiFactory = function (configuration, basePath, axios) {
         googleSign(googleAuthDto, options) {
             return localVarFp.googleSign(googleAuthDto, options).then((request) => request(axios, basePath));
         },
+        appleSign(appleAuthDto, options) {
+            return localVarFp.appleSign(appleAuthDto, options).then((request) => request(axios, basePath));
+        },
         mailLogin(authDto, options) {
             return localVarFp.mailLogin(authDto, options).then((request) => request(axios, basePath));
         },
@@ -138,6 +168,9 @@ export const AuthApiFactory = function (configuration, basePath, axios) {
 export class AuthApi extends BaseAPI {
     googleSign(googleAuthDto, options) {
         return AuthApiFp(this.configuration).googleSign(googleAuthDto, options).then((request) => request(this.axios, this.basePath));
+    }
+    appleSign(appleAuthDto, options) {
+        return AuthApiFp(this.configuration).appleSign(appleAuthDto, options).then((request) => request(this.axios, this.basePath));
     }
     mailLogin(authDto, options) {
         return AuthApiFp(this.configuration).mailLogin(authDto, options).then((request) => request(this.axios, this.basePath));

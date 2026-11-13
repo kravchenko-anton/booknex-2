@@ -8,6 +8,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { serverError } from '../utils/helpers/server-error.js';
+import { resolveBookId } from '../utils/helpers/resolve-book-id.js';
 import { PrismaService } from '../utils/services/prisma.service.js';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { globalErrors } from '../shared/errors.js';
@@ -17,11 +18,12 @@ let ReactionService = class ReactionService {
         this.prisma = prisma;
     }
     async create(userId, createReactionDto) {
+        const bookId = await resolveBookId(this.prisma, createReactionDto.bookId);
         const reactionsInXpath = await this.prisma.reaction.findMany({
             where: {
                 userId,
                 xpath: createReactionDto.xpath,
-                bookId: createReactionDto.bookId
+                bookId
             }
         });
         for (const reaction of reactionsInXpath) {
@@ -35,7 +37,8 @@ let ReactionService = class ReactionService {
         return this.prisma.reaction.create({
             data: {
                 userId,
-                ...createReactionDto
+                ...createReactionDto,
+                bookId
             }
         });
     }
@@ -54,10 +57,11 @@ let ReactionService = class ReactionService {
             data: updateReactionDto
         });
     }
-    async reactionByBook(booId, userId) {
+    async reactionByBook(slugOrId, userId) {
+        const bookId = await resolveBookId(this.prisma, slugOrId);
         return this.prisma.reaction.findMany({
             where: {
-                id: booId,
+                bookId,
                 userId,
                 book: {
                     isPublic: true
@@ -92,30 +96,40 @@ let ReactionService = class ReactionService {
                 }
             }
         });
-        const booIds = reactionsCount.map(reaction => reaction.bookId);
+        const bookIds = reactionsCount.map(reaction => reaction.bookId);
         const books = await this.prisma.book.findMany({
             where: {
-                slug: {
-                    in: booIds
+                id: {
+                    in: bookIds
                 },
                 isPublic: true
             },
             select: {
+                id: true,
                 picture: true,
                 title: true,
                 slug: true,
-                author: true
+                author: {
+                    select: {
+                        name: true
+                    }
+                }
             }
         });
-        return reactionsCount.map(reaction => {
-            const book = books.find(book => book.slug === reaction.bookId);
+        return reactionsCount
+            .map(reaction => {
+            const book = books.find(item => item.id === reaction.bookId);
             if (!book)
-                return;
+                return null;
             return {
-                ...book,
+                picture: book.picture,
+                title: book.title,
+                slug: book.slug,
+                author: book.author.name,
                 count: reaction._count.id
             };
-        });
+        })
+            .filter(Boolean);
     }
     async remove(id, userId) {
         const reactionById = await this.prisma.reaction.findUnique({

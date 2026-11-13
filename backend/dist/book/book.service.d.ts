@@ -8,6 +8,7 @@ export declare class BookService {
     infoBySlug(slug: string): Promise<{
         fromSameAuthor: {
             id: string;
+            slug: string;
             title: string;
             picture: string;
             author: {
@@ -21,13 +22,13 @@ export declare class BookService {
             rating: number;
         }[];
         id: string;
+        slug: string;
         description: string;
         title: string;
         picture: string;
         author: {
             id: string;
             name: string;
-            avatar: never;
         };
         rating: number;
         readingTime: number;
@@ -39,14 +40,6 @@ export declare class BookService {
             icon: string;
             emoji: string;
         }[];
-        mainGenre: {
-            id: string;
-            name: string;
-            icon: string;
-            emoji: string;
-            createdAt: Date;
-            updatedAt: Date;
-        };
     }>;
     infoBySlugAdmin(id: string): Promise<{
         statistics: import("../utils/services/statisticReduce.service.js").StatisticReduceOutputType;
@@ -129,6 +122,7 @@ export declare class BookService {
             readingBy: number;
             readingHistory: number;
             reactions: number;
+            impressions: number;
             bookSeries: number;
             Collections: number;
             author: number;
@@ -159,6 +153,16 @@ export declare class BookService {
             endOffset: number;
             userId: string;
         }[];
+        impressions: {
+            id: string;
+            rating: number;
+            createdAt: Date;
+            updatedAt: Date;
+            bookId: string;
+            userId: string;
+            tags: string[];
+            comment: string | null;
+        }[];
         bookSeries: {
             id: string;
             description: string;
@@ -178,6 +182,7 @@ export declare class BookService {
     catalog(searchTerm: string, page: number): Promise<{
         data: {
             id: string;
+            slug: string;
             description: string;
             title: string;
             picture: string;

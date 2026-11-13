@@ -121,6 +121,8 @@ const App = () => {
 				client={queryClient}
 				persistOptions={{
 					persister: clientPersister,
+					// Bust stale featured shape (ShortBook[][] → { genre, books }[])
+					buster: '2026-11-13-featured-genre-rows',
 					dehydrateOptions: {
 						// Paused mutations without mutationFn defaults hang forever after rehydrate.
 						shouldDehydrateMutation: () => false

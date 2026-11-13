@@ -22,7 +22,12 @@ import { minutesToTime } from '@/shared/helpers/time-converter'
 import { QueryKeys } from '@/shared/utils/query-keys'
 import { ArrowLeft, Share } from '@/shared/icons/react-native'
 import type { FC } from 'react'
-import { View } from 'react-native'
+import { Linking, Pressable, View } from 'react-native'
+
+const BOOK_SOURCE = {
+	label: 'Standard Ebooks',
+	url: 'https://standardebooks.org/'
+} as const
 
 const Book: FC = () => {
 	const { params } = useTypedRoute<'Book'>()
@@ -108,9 +113,25 @@ const Book: FC = () => {
 				)}
 			/>
 
-			<Description size={16} className='mt-2 px-2 pb-4' weight='light'>
+			<Description size={16} className='mt-2 px-2' weight='light'>
 				{book.description}
 			</Description>
+
+			<View className='mt-4 px-2 pb-4'>
+				<Title size='sm' color={Color.gray} weight='regular'>
+					Source
+				</Title>
+				<Pressable
+					accessibilityRole='link'
+					accessibilityLabel={`Open ${BOOK_SOURCE.label}`}
+					hitSlop={8}
+					onPress={() => Linking.openURL(BOOK_SOURCE.url)}
+					className='mt-1 self-start'>
+					<Title size='md' color={Color.primary} weight='semiBold'>
+						{BOOK_SOURCE.label}
+					</Title>
+				</Pressable>
+			</View>
 
 			<BannerList
 				title='From the same author'

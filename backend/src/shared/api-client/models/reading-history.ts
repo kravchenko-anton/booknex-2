@@ -25,6 +25,12 @@ export interface ReadingHistory {
      * @type {string}
      * @memberof ReadingHistory
      */
+    'clientSessionId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ReadingHistory
+     */
     'startDate': string;
     /**
      * 

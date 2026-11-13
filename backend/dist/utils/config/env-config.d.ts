@@ -4,6 +4,7 @@ export declare const envConfigSchema: z.ZodObject<{
     DATABASE_URL: z.ZodString;
     GOOGLE_CLIENT_ID: z.ZodString;
     GOOGLE_CLIENT_SECRET: z.ZodString;
+    APPLE_CLIENT_ID: z.ZodDefault<z.ZodString>;
     NODE_ENV: z.ZodString;
     SENTRY_DSN: z.ZodString;
     MAX_UPLOAD_SIZE: z.ZodEffects<z.ZodString, number, string>;
@@ -18,6 +19,7 @@ export declare const envConfigSchema: z.ZodObject<{
     DATABASE_URL: string;
     GOOGLE_CLIENT_ID: string;
     GOOGLE_CLIENT_SECRET: string;
+    APPLE_CLIENT_ID: string;
     NODE_ENV: string;
     SENTRY_DSN: string;
     MAX_UPLOAD_SIZE: number;
@@ -39,6 +41,7 @@ export declare const envConfigSchema: z.ZodObject<{
     SERVER_URL: string;
     STORAGE_URL: string;
     STORAGE_PATH: string;
+    APPLE_CLIENT_ID?: string | undefined;
     LIBRETRANSLATE_URL?: string | undefined;
     LIBRETRANSLATE_API_KEY?: string | undefined;
 }>;

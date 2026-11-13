@@ -9,7 +9,8 @@ export type DescriptionProperties = Omit<
 	ColorProperties & {
 		center?: boolean
 		children: string | number | null
-		defaultSentences?: number
+		/** Lines shown before expand. Default 4. */
+		collapsedLines?: number
 		size?: number
 		weight?: keyof typeof fontSettings
 	}

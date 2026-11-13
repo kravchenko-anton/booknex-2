@@ -169,6 +169,7 @@ export declare const ModelName: {
     readonly BookTemplate: "BookTemplate";
     readonly User: "User";
     readonly ReadingHistory: "ReadingHistory";
+    readonly Impression: "Impression";
 };
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
 export interface TypeMapCb<GlobalOmitOptions = {}> extends runtime.Types.Utils.Fn<{
@@ -181,7 +182,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         omit: GlobalOmitOptions;
     };
     meta: {
-        modelProps: "genre" | "author" | "book" | "bookSeries" | "collection" | "reaction" | "bookTemplate" | "user" | "readingHistory";
+        modelProps: "genre" | "author" | "book" | "bookSeries" | "collection" | "reaction" | "bookTemplate" | "user" | "readingHistory" | "impression";
         txIsolationLevel: TransactionIsolationLevel;
     };
     model: {
@@ -851,6 +852,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
                 };
             };
         };
+        Impression: {
+            payload: Prisma.$ImpressionPayload<ExtArgs>;
+            fields: Prisma.ImpressionFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.ImpressionFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpressionPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.ImpressionFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpressionPayload>;
+                };
+                findFirst: {
+                    args: Prisma.ImpressionFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpressionPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.ImpressionFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpressionPayload>;
+                };
+                findMany: {
+                    args: Prisma.ImpressionFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpressionPayload>[];
+                };
+                create: {
+                    args: Prisma.ImpressionCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpressionPayload>;
+                };
+                createMany: {
+                    args: Prisma.ImpressionCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.ImpressionCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpressionPayload>[];
+                };
+                delete: {
+                    args: Prisma.ImpressionDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpressionPayload>;
+                };
+                update: {
+                    args: Prisma.ImpressionUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpressionPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.ImpressionDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.ImpressionUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.ImpressionUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpressionPayload>[];
+                };
+                upsert: {
+                    args: Prisma.ImpressionUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpressionPayload>;
+                };
+                aggregate: {
+                    args: Prisma.ImpressionAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateImpression>;
+                };
+                groupBy: {
+                    args: Prisma.ImpressionGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ImpressionGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.ImpressionCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ImpressionCountAggregateOutputType> | number;
+                };
+            };
+        };
     };
 } & {
     other: {
@@ -993,6 +1068,17 @@ export declare const ReadingHistoryScalarFieldEnum: {
     readonly userId: "userId";
 };
 export type ReadingHistoryScalarFieldEnum = (typeof ReadingHistoryScalarFieldEnum)[keyof typeof ReadingHistoryScalarFieldEnum];
+export declare const ImpressionScalarFieldEnum: {
+    readonly id: "id";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+    readonly rating: "rating";
+    readonly tags: "tags";
+    readonly comment: "comment";
+    readonly userId: "userId";
+    readonly bookId: "bookId";
+};
+export type ImpressionScalarFieldEnum = (typeof ImpressionScalarFieldEnum)[keyof typeof ImpressionScalarFieldEnum];
 export declare const SortOrder: {
     readonly asc: "asc";
     readonly desc: "desc";
@@ -1058,6 +1144,7 @@ export type GlobalOmitConfig = {
     bookTemplate?: Prisma.BookTemplateOmit;
     user?: Prisma.UserOmit;
     readingHistory?: Prisma.ReadingHistoryOmit;
+    impression?: Prisma.ImpressionOmit;
 };
 export type LogLevel = 'info' | 'query' | 'warn' | 'error';
 export type LogDefinition = {

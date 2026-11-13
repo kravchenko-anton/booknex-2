@@ -5,6 +5,7 @@ declare const FindOneGenreOutput_base: new () => {
     emoji: string;
     books: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {

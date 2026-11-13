@@ -5,5 +5,8 @@ export interface FeaturedOutput {
     'genres': Array<UserCatalogOutputDataInnerSelectedGenresInner>;
     'bestSellingBooks': Array<UserLibraryOutputFinishedBooksInner>;
     'newReleases': Array<UserLibraryOutputFinishedBooksInner>;
-    'booksBySelectedGenres': Array<Array<UserLibraryOutputFinishedBooksInner>>;
+    'booksBySelectedGenres': Array<{
+        genre: UserCatalogOutputDataInnerSelectedGenresInner;
+        books: Array<UserLibraryOutputFinishedBooksInner>;
+    }>;
 }

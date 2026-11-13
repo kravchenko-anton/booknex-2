@@ -1,5 +1,6 @@
 export const authErrors = {
     invalidGoogleToken: 'Invalid google token',
+    invalidAppleToken: 'Invalid apple token',
     passwordOrEmailInvalid: 'Email or password invalid',
     InvalidRefreshToken: 'Invalid refresh token',
     userExist: 'User already exist',

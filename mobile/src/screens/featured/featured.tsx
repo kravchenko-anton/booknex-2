@@ -3,17 +3,27 @@ import { trackMetric } from '@/utils/metrics'
 import api from '@/api'
 import { useTypedNavigation } from '@/hooks'
 import ManageRecommendationMenu from '@/screens/update-recommendation/manage-recommendation-menu'
-import { BookCard, Flatlist, Loader, ScrollLayout } from '@/ui'
+import { BookCard, Flatlist, Loader, ScrollLayout, Title } from '@/ui'
 import BannerList from '@/ui/book-lists/banner-list'
 import Header from '@/ui/header/header'
 import { SvgButton } from '@/ui/svg-button/svg-button'
-import * as Sentry from '@sentry/react-native'
 import { useQuery } from '@tanstack/react-query'
 import { Color } from '@/shared/colors'
+import type { FeaturedOutput } from '@/shared/api-client'
 import { QueryKeys } from '@/shared/utils/query-keys'
 import { Search } from '@/shared/icons/react-native'
 import { useEffect } from 'react'
-import { RefreshControl } from 'react-native'
+import { Pressable, RefreshControl } from 'react-native'
+
+const isGenreBooksRow = (
+	row: unknown
+): row is FeaturedOutput['booksBySelectedGenres'][number] =>
+	!!row &&
+	typeof row === 'object' &&
+	!Array.isArray(row) &&
+	'genre' in row &&
+	!!(row as { genre?: unknown }).genre &&
+	Array.isArray((row as { books?: unknown }).books)
 
 const Featured = () => {
 	const {
@@ -23,7 +33,16 @@ const Featured = () => {
 	} = useQuery({
 		queryKey: QueryKeys.featured,
 		queryFn: () => api.catalog.featured(),
-		select: data => data.data,
+		select: data => {
+			const featured = data.data
+			return {
+				...featured,
+				genres: (featured.genres ?? []).filter(Boolean),
+				booksBySelectedGenres: (
+					featured.booksBySelectedGenres ?? []
+				).filter(isGenreBooksRow)
+			}
+		},
 		staleTime: 1000 * 60 * 60 * 24
 	})
 	useEffect(() => {
@@ -33,13 +52,24 @@ const Featured = () => {
 	const { navigate } = useTypedNavigation()
 	return (
 		<>
-			<Header.Head>
-				<Header.Logo className='pl-2' />
-				<Header.Icon
-					className='pr-2'
-					icon={Search}
+			<Header.Head className='border-b-0 px-2 pb-2'>
+				<Header.Logo />
+				<Pressable
+					accessibilityRole='button'
+					accessibilityLabel='Search'
+					hitSlop={6}
 					onPress={() => navigate('Search')}
-				/>
+					className='bg-muted border-bordered flex-row items-center rounded-full border px-3 py-2'>
+					<Search width={16} height={16} color={Color.gray} />
+					<Title
+						size='sm'
+						weight='medium'
+						color={Color.gray}
+						className='ml-1.5'
+						numberOfLines={1}>
+						Search
+					</Title>
+				</Pressable>
 			</Header.Head>
 			{featured ? (
 				<ScrollLayout

@@ -3,7 +3,8 @@ import { LogBox } from 'react-native'
 
 const logDevError = (scope: string, error: unknown) => {
 	if (!__DEV__) return
-	console.error(`[Booknex:${scope}]`, error)
+	const stack = error instanceof Error ? error.stack : undefined
+	console.error(`[Booknex:${scope}]`, error, stack ?? '')
 }
 
 export const installDevErrorLogging = () => {

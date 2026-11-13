@@ -8,6 +8,7 @@ export const StorageFolderEnum = {
 };
 export const AuthType = {
     email: 'email',
-    google: 'google'
+    google: 'google',
+    apple: 'apple'
 };
 //# sourceMappingURL=enums.js.map

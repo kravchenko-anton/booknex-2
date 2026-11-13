@@ -1,5 +1,5 @@
 import api from '@/api'
-import { Button } from '@/ui'
+import { Button, Title } from '@/ui'
 import { BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet'
 import { useMutation } from '@tanstack/react-query'
 import { Color } from '@/shared/colors'
@@ -8,7 +8,6 @@ import type { FC, RefObject } from 'react'
 import { View } from 'react-native'
 import { FlatList } from 'react-native-gesture-handler'
 
-//TODO: доделать adjust goals и сделать нормально
 interface GoalSelectModalProperties {
 	sheetRef: RefObject<BottomSheetModal>
 	currentGoal: number
@@ -38,7 +37,7 @@ export const GoalSelectModal: FC<GoalSelectModalProperties> = ({
 			enablePanDownToClose
 			enableOverDrag
 			ref={sheetRef}
-			snapPoints={[100]}
+			snapPoints={[180]}
 			handleIndicatorStyle={{ backgroundColor: Color.gray }}
 			backgroundStyle={{
 				backgroundColor: Color.foreground
@@ -57,16 +56,19 @@ export const GoalSelectModal: FC<GoalSelectModalProperties> = ({
 					enableTouchThrough
 				/>
 			)}>
-			<View className='mt-3'>
+			<View className='mt-2 px-3'>
+				<Title weight='bold' color={Color.white} size='md' className='mb-3'>
+					Daily goal (minutes)
+				</Title>
 				<FlatList
 					horizontal
 					showsHorizontalScrollIndicator={false}
 					data={allowedGoals}
+					keyExtractor={goal => String(goal)}
 					renderItem={({ item: goal }) => (
 						<Button
 							size='md'
 							variant={goal === currentGoal ? 'primary' : 'muted'}
-							key={goal}
 							disabled={updateGoalLoading}
 							className='mb-2 mr-3 rounded-lg px-6'
 							onPress={() => {

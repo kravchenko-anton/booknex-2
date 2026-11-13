@@ -1,8 +1,9 @@
 import { ReturnGenreObject } from '../genre/return.genre.object.js';
 import { validator } from '../utils/validation/validator.js';
 import { slugify } from '../shared/helpers/slugify.js';
-export const infoBySlug = {
+export const infoBySlug = validator()({
     title: true,
+    slug: true,
     isPublic: true,
     id: true,
     chapters: true,
@@ -10,16 +11,14 @@ export const infoBySlug = {
     author: {
         select: {
             id: true,
-            name: true,
-            avatar: true
+            name: true
         }
     },
     description: true,
-    mainGenre: false,
     readingTime: true,
     rating: true,
     genres: { select: ReturnGenreObject }
-};
+});
 export const infoBySlugAdminFields = (bookId) => validator()({
     id: true,
     chapters: true,
@@ -68,6 +67,7 @@ export const bookCatalogFields = ({ page, perPage, searchTerm }) => ({
         author: true,
         chapters: true,
         title: true,
+        slug: true,
         picture: true,
         id: true,
         genres: { select: ReturnGenreObject },

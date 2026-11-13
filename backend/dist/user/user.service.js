@@ -17,6 +17,7 @@ const require = createRequire(import.meta.url);
 dayjs.extend(require('dayjs/plugin/utc'));
 import { globalErrors } from '../shared/errors.js';
 import { slugSelect } from '../utils/common/return.default.object.js';
+import { resolveBookIds } from '../utils/helpers/resolve-book-id.js';
 import { serverError } from '../utils/helpers/server-error.js';
 import { PrismaService } from '../utils/services/prisma.service.js';
 import { returnUserObject } from './return.user.object.js';
@@ -41,19 +42,30 @@ let UserService = class UserService {
     async syncHistory(dto, userId) {
         if (dto.length === 0)
             return;
+        const bookIdMap = await resolveBookIds(this.prisma, dto.map(history => history.bookId));
+        const rows = dto.flatMap(history => {
+            const bookId = bookIdMap.get(history.bookId);
+            if (!bookId)
+                return [];
+            return [
+                {
+                    readingTimeMs: history.readingTimeMs,
+                    endDate: dayjs(history.endDate).utc().toDate(),
+                    progressDelta: history.progressDelta,
+                    startProgress: history.startProgress,
+                    endProgress: history.endProgress,
+                    scrollPosition: history.scrollPosition,
+                    startDate: dayjs(history.startDate).utc().toDate(),
+                    userId,
+                    bookId
+                }
+            ];
+        });
+        if (rows.length === 0)
+            return;
         await this.prisma.readingHistory.createMany({
             skipDuplicates: true,
-            data: dto.map(history => ({
-                readingTimeMs: history.readingTimeMs,
-                endDate: dayjs(history.endDate).utc().toDate(),
-                progressDelta: history.progressDelta,
-                startProgress: history.startProgress,
-                endProgress: history.endProgress,
-                scrollPosition: history.scrollPosition,
-                startDate: dayjs(history.startDate).utc().toDate(),
-                userId: userId,
-                bookId: history.bookId
-            }))
+            data: rows
         });
     }
     async adjustGoal(userId, goal) {

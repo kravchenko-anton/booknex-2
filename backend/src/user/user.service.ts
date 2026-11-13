@@ -49,9 +49,10 @@ export class UserService {
 		)
 		const rows = dto.flatMap(history => {
 			const bookId = bookIdMap.get(history.bookId)
-			if (!bookId) return []
+			if (!bookId || !history.clientSessionId) return []
 			return [
 				{
+					clientSessionId: history.clientSessionId,
 					readingTimeMs: history.readingTimeMs,
 					endDate: dayjs(history.endDate).utc().toDate(),
 					progressDelta: history.progressDelta,
@@ -65,10 +66,22 @@ export class UserService {
 			]
 		})
 		if (rows.length === 0) return
-		await this.prisma.readingHistory.createMany({
-			skipDuplicates: true,
-			data: rows
-		})
+		await this.prisma.$transaction(
+			rows.map(row =>
+				this.prisma.readingHistory.upsert({
+					where: { clientSessionId: row.clientSessionId },
+					create: row,
+					update: {
+						readingTimeMs: row.readingTimeMs,
+						endDate: row.endDate,
+						endProgress: row.endProgress,
+						progressDelta: row.progressDelta,
+						scrollPosition: row.scrollPosition,
+						startProgress: row.startProgress
+					}
+				})
+			)
+		)
 	}
 
 	async adjustGoal(userId: string, goal: number) {

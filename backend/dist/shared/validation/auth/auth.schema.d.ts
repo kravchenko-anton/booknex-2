@@ -20,6 +20,13 @@ export declare const GoogleAuthSchema: z.ZodObject<{
 }, {
     socialId: string;
 }>;
+export declare const AppleAuthSchema: z.ZodObject<{
+    socialId: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    socialId: string;
+}, {
+    socialId: string;
+}>;
 export declare const AuthUserSchema: z.ZodObject<{
     email: z.ZodString;
     role: z.ZodNativeEnum<{

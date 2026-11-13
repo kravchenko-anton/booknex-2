@@ -36,7 +36,7 @@ __decorate([
 ], GenreController.prototype, "catalog", null);
 __decorate([
     Auth(),
-    Get('/by-id/:slug'),
+    Get('/by-id/:id'),
     ApiOkResponse({ type: FindOneGenreOutput }),
     __param(0, Param('id')),
     __metadata("design:type", Function),

@@ -60,7 +60,7 @@ __decorate([
     Auth(),
     Get('/reaction-by-bookId/:id'),
     ApiOkResponse({ type: ReactionByBookOutput, isArray: true }),
-    __param(0, Param('bookSlug')),
+    __param(0, Param('id')),
     __param(1, CurrentUser('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String]),

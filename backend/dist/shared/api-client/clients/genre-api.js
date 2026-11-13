@@ -5,7 +5,7 @@ export const GenreApiAxiosParamCreator = function (configuration) {
     return {
         byId: async (id, options = {}) => {
             assertParamExists('byId', 'id', id);
-            const localVarPath = `/genre/by-id/{slug}`
+            const localVarPath = `/genre/by-id/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;

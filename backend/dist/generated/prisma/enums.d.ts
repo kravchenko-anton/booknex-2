@@ -11,5 +11,6 @@ export type StorageFolderEnum = (typeof StorageFolderEnum)[keyof typeof StorageF
 export declare const AuthType: {
     readonly email: "email";
     readonly google: "google";
+    readonly apple: "apple";
 };
 export type AuthType = (typeof AuthType)[keyof typeof AuthType];

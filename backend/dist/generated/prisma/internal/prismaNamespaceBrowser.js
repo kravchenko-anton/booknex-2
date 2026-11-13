@@ -17,7 +17,8 @@ export const ModelName = {
     Reaction: 'Reaction',
     BookTemplate: 'BookTemplate',
     User: 'User',
-    ReadingHistory: 'ReadingHistory'
+    ReadingHistory: 'ReadingHistory',
+    Impression: 'Impression'
 };
 export const TransactionIsolationLevel = runtime.makeStrictEnum({
     ReadUncommitted: 'ReadUncommitted',
@@ -126,6 +127,16 @@ export const ReadingHistoryScalarFieldEnum = {
     progressDelta: 'progressDelta',
     bookId: 'bookId',
     userId: 'userId'
+};
+export const ImpressionScalarFieldEnum = {
+    id: 'id',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt',
+    rating: 'rating',
+    tags: 'tags',
+    comment: 'comment',
+    userId: 'userId',
+    bookId: 'bookId'
 };
 export const SortOrder = {
     asc: 'asc',

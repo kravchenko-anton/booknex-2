@@ -56,9 +56,13 @@ const Navigation: FC = () => {
 		}))
 	)
 	const [hydrated, setHydrated] = useState(useAuthStore.persist.hasHydrated())
+	const clearHistory = useReadingProgressStore(state => state.clearHistory)
 	const { mutateAsync: syncHistory } = useMutation({
 		mutationKey: MutationKeys.user.syncHistory,
-		mutationFn: (dto: ReadingHistory[]) => api.user.syncHistory(dto)
+		mutationFn: (dto: ReadingHistory[]) => api.user.syncHistory(dto),
+		onSuccess: () => {
+			clearHistory()
+		}
 	})
 	const navReference =
 		useNavigationContainerRef<TypeRootStackParameterListType>()
@@ -117,8 +121,9 @@ const Navigation: FC = () => {
 								slug: latestHistory.bookSlug,
 								initialScrollPosition: latestHistory.scrollPosition
 							})
-						if (user && initialHistory.length > 0)
-							syncHistory(asReadingHistory(initialHistory))
+						if (user && initialHistory.length > 0) {
+							void syncHistory(asReadingHistory(initialHistory))
+						}
 						SplashScreen.hideAsync()
 					}}>
 					<Stack.Navigator

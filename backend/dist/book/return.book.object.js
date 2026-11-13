@@ -1,5 +1,6 @@
 export const returnBookObject = {
     id: true,
+    slug: true,
     title: true,
     picture: true,
     author: {

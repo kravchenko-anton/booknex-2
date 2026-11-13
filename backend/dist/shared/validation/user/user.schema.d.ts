@@ -288,6 +288,7 @@ export declare const UserCatalogOutputSchema: z.ZodObject<{
 export declare const UserLibraryOutputSchema: z.ZodObject<{
     readingBooks: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
+        slug: z.ZodString;
         title: z.ZodString;
         picture: z.ZodString;
         author: z.ZodObject<{
@@ -314,6 +315,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
         }>>;
     }, "strip", z.ZodTypeAny, {
         id: string;
+        slug: string;
         readingHistory: {
             progress: number;
             scrollPosition: number;
@@ -327,6 +329,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
         rating: number;
     }, {
         id: string;
+        slug: string;
         readingHistory: {
             progress: number;
             scrollPosition: number;
@@ -341,6 +344,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
     }>, "many">;
     finishedBooks: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
+        slug: z.ZodString;
         title: z.ZodString;
         picture: z.ZodString;
         author: z.ZodObject<{
@@ -356,6 +360,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
         rating: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -365,6 +370,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
         rating: number;
     }, {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -375,6 +381,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
     }>, "many">;
     savedBooks: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
+        slug: z.ZodString;
         title: z.ZodString;
         picture: z.ZodString;
         author: z.ZodObject<{
@@ -390,6 +397,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
         rating: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -399,6 +407,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
         rating: number;
     }, {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -410,6 +419,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     savedBooks: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -420,6 +430,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
     }[];
     finishedBooks: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -430,6 +441,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
     }[];
     readingBooks: {
         id: string;
+        slug: string;
         readingHistory: {
             progress: number;
             scrollPosition: number;
@@ -445,6 +457,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
 }, {
     savedBooks: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -455,6 +468,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
     }[];
     finishedBooks: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -465,6 +479,7 @@ export declare const UserLibraryOutputSchema: z.ZodObject<{
     }[];
     readingBooks: {
         id: string;
+        slug: string;
         readingHistory: {
             progress: number;
             scrollPosition: number;

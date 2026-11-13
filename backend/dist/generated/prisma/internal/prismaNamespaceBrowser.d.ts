@@ -20,6 +20,7 @@ export declare const ModelName: {
     readonly BookTemplate: "BookTemplate";
     readonly User: "User";
     readonly ReadingHistory: "ReadingHistory";
+    readonly Impression: "Impression";
 };
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
 export declare const TransactionIsolationLevel: {
@@ -140,6 +141,17 @@ export declare const ReadingHistoryScalarFieldEnum: {
     readonly userId: "userId";
 };
 export type ReadingHistoryScalarFieldEnum = (typeof ReadingHistoryScalarFieldEnum)[keyof typeof ReadingHistoryScalarFieldEnum];
+export declare const ImpressionScalarFieldEnum: {
+    readonly id: "id";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+    readonly rating: "rating";
+    readonly tags: "tags";
+    readonly comment: "comment";
+    readonly userId: "userId";
+    readonly bookId: "bookId";
+};
+export type ImpressionScalarFieldEnum = (typeof ImpressionScalarFieldEnum)[keyof typeof ImpressionScalarFieldEnum];
 export declare const SortOrder: {
     readonly asc: "asc";
     readonly desc: "desc";

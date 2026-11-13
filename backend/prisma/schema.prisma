@@ -160,17 +160,18 @@ model ReadingHistory {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  startDate      DateTime
-  endDate        DateTime
-  readingTimeMs  Int
-  scrollPosition Int
-  startProgress  Float
-  endProgress    Float
-  progressDelta  Float
-  book           Book     @relation(fields: [bookId], references: [id])
-  user           User     @relation(fields: [userId], references: [id])
-  bookId         String
-  userId         String
+  clientSessionId String?  @unique
+  startDate       DateTime
+  endDate         DateTime
+  readingTimeMs   Int
+  scrollPosition  Int
+  startProgress   Float
+  endProgress     Float
+  progressDelta   Float
+  book            Book     @relation(fields: [bookId], references: [id])
+  user            User     @relation(fields: [userId], references: [id])
+  bookId          String
+  userId          String
 
   @@index([userId], name: "reading_history_user_id_index")
 }

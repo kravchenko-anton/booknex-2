@@ -9,6 +9,7 @@ export declare class CatalogService {
     constructor(prisma: PrismaService, recommendationService: RecommendationService, cacheManager: cacheManagerType.Cache);
     search(query: string): import("../generated/prisma/internal/prismaNamespace.js").PrismaPromise<{
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -33,31 +34,29 @@ export declare class CatalogService {
         }[];
         bestSellingBooks: ShortBook[];
         newReleases: ShortBook[];
-        booksBySelectedGenres: ({
-            author: {
+        booksBySelectedGenres: {
+            genre: {
                 id: string;
                 name: string;
+                icon: string;
+                emoji: string;
             };
-        } & {
-            id: string;
-            slug: string;
-            description: string;
-            title: string;
-            picture: string;
-            rating: number;
-            readingTime: number;
-            chapters: number;
-            isPublic: boolean;
-            createdAt: Date;
-            updatedAt: Date;
-            recommendable: boolean;
-            ebook: string;
-            pagesCount: number;
-            mainGenreId: string;
-            keyPoints: string;
-            authorId: string;
-            bookSeriesId: string | null;
-        })[][];
+            books: {
+                id: string;
+                slug: string;
+                title: string;
+                picture: string;
+                author: {
+                    id: string;
+                    description: string;
+                    name: string;
+                    picture: string;
+                    createdAt: Date;
+                    updatedAt: Date;
+                };
+                rating: number;
+            }[];
+        }[];
     }>;
     picksOfTheWeek(skippedBookSlugs?: string[]): Promise<ShortBook[]>;
     private bestSellersBooks;

@@ -1,3 +1,4 @@
+export * from './apple-auth-dto.js';
 export * from './auth-dto.js';
 export * from './auth-output.js';
 export * from './auth-output-user.js';
@@ -23,6 +24,7 @@ export * from './full-book-statistics-inner.js';
 export * from './google-auth-dto.js';
 export * from './gpt-explain.js';
 export * from './info-by-slug.js';
+export * from './impression-dto.js';
 export * from './parser-dto.js';
 export * from './reaction-by-book-output.js';
 export * from './reaction-list-output.js';

@@ -68,6 +68,7 @@ export declare class UserCatalogOutput extends UserCatalogOutput_base {
 declare const UserLibraryOutput_base: new () => {
     savedBooks: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -78,6 +79,7 @@ declare const UserLibraryOutput_base: new () => {
     }[];
     finishedBooks: {
         id: string;
+        slug: string;
         title: string;
         picture: string;
         author: {
@@ -88,6 +90,7 @@ declare const UserLibraryOutput_base: new () => {
     }[];
     readingBooks: {
         id: string;
+        slug: string;
         readingHistory: {
             progress: number;
             scrollPosition: number;

@@ -28,7 +28,7 @@ export const ReactionApiAxiosParamCreator = function (configuration) {
         reactionByBook: async (bookSlug, options = {}) => {
             assertParamExists('reactionByBook', 'bookSlug', bookSlug);
             const localVarPath = `/reaction/reaction-by-bookId/{id}`
-                .replace(`{${"bookSlug"}}`, encodeURIComponent(String(bookSlug)));
+                .replace(`{${"id"}}`, encodeURIComponent(String(bookSlug)));
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
             if (configuration) {

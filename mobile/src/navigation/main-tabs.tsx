@@ -150,25 +150,6 @@ const MainTabs = () => (
 			})}
 		/>
 		<Tab.Screen
-			name='Library'
-			component={LibraryStack}
-			options={{
-				tabBarLabel: 'Library',
-				tabBarIcon: tabIcon(
-					'bookmark',
-					'bookmark.fill',
-					require('../../assets/tabs/bookmark.png')
-				)
-			}}
-			listeners={({ navigation, route }) => ({
-				tabPress: () => {
-					const state = navigation.getState()
-					if (state.routes[state.index]?.key !== route.key) return
-					navigation.navigate('Library', { screen: 'Library' })
-				}
-			})}
-		/>
-		<Tab.Screen
 			name='Profile'
 			component={ProfileStack}
 			options={{
@@ -184,6 +165,26 @@ const MainTabs = () => (
 					const state = navigation.getState()
 					if (state.routes[state.index]?.key !== route.key) return
 					navigation.navigate('Profile', { screen: 'Profile' })
+				}
+			})}
+		/>
+		<Tab.Screen
+			name='Library'
+			component={LibraryStack}
+			options={{
+				tabBarLabel: 'Library',
+				role: 'prominent',
+				tabBarIcon: tabIcon(
+					'bookmark',
+					'bookmark.fill',
+					require('../../assets/tabs/bookmark.png')
+				)
+			}}
+			listeners={({ navigation, route }) => ({
+				tabPress: () => {
+					const state = navigation.getState()
+					if (state.routes[state.index]?.key !== route.key) return
+					navigation.navigate('Library', { screen: 'Library' })
 				}
 			})}
 		/>

@@ -4,6 +4,7 @@ export const envConfigSchema = z.object({
     DATABASE_URL: z.string(),
     GOOGLE_CLIENT_ID: z.string(),
     GOOGLE_CLIENT_SECRET: z.string(),
+    APPLE_CLIENT_ID: z.string().default('com.booknex.app'),
     NODE_ENV: z.string(),
     SENTRY_DSN: z.string(),
     MAX_UPLOAD_SIZE: z.string().transform(v => parseInt(v)),

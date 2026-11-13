@@ -6,6 +6,9 @@ export const FeaturedOutputSchema = z.object({
     genres: z.array(ShortGenreSchema),
     bestSellingBooks: z.array(ShortBookSchema),
     newReleases: z.array(ShortBookSchema),
-    booksBySelectedGenres: z.array(z.array(ShortBookSchema))
+    booksBySelectedGenres: z.array(z.object({
+        genre: ShortGenreSchema,
+        books: z.array(ShortBookSchema)
+    }))
 });
 //# sourceMappingURL=catalog.schema.js.map
