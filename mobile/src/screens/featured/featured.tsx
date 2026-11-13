@@ -1,5 +1,6 @@
 import { authorName } from '@/utils/author-name'
 import { trackMetric } from '@/utils/metrics'
+import { trackEvent } from '@/utils/posthog'
 import api from '@/api'
 import { useTypedNavigation } from '@/hooks'
 import ManageRecommendationMenu from '@/screens/update-recommendation/manage-recommendation-menu'
@@ -47,8 +48,14 @@ const Featured = () => {
 		staleTime: 1000 * 60 * 60 * 24
 	})
 	useEffect(() => {
-		if (isSuccess) trackMetric('get-featured')
-	}, [isSuccess])
+		if (!isSuccess || !featured) return
+		trackEvent('featured_catalog_loaded', {
+			genres_count: featured.genres.length,
+			recommended_rows_count: featured.booksBySelectedGenres.length,
+			picks_count: featured.picksOfWeek?.length ?? 0
+		})
+		trackMetric('get-featured', 1, undefined, { skipPostHog: true })
+	}, [featured, isSuccess])
 
 	const { navigate } = useTypedNavigation()
 	return (

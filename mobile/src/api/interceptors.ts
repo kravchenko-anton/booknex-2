@@ -14,6 +14,7 @@ import {
 	isCancel,
 	type InternalAxiosRequestConfig
 } from 'axios'
+import { getPostHogTracingHeaders } from '@/utils/posthog'
 import { errorToast } from '@/utils/toast'
 
 interface TimedRequestConfig<D = unknown> extends InternalAxiosRequestConfig<D> {
@@ -31,6 +32,15 @@ export const markRequestStart = <D = unknown>(
 	config: TimedRequestConfig<D>
 ) => {
 	config._startedAt = Date.now()
+	if (config.headers) {
+		const tracingHeaders = getPostHogTracingHeaders()
+		for (const [key, value] of Object.entries(tracingHeaders)) {
+			config.headers.set?.(key, value)
+			if (!config.headers.set) {
+				;(config.headers as Record<string, string>)[key] = value
+			}
+		}
+	}
 	return config
 }
 

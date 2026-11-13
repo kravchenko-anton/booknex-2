@@ -1,6 +1,7 @@
 import api from '@/api'
 import { Button, Title } from '@/ui'
 import { haptics } from '@/utils/haptics'
+import { syncPersonProperties, trackEvent } from '@/utils/posthog'
 import { errorToast } from '@/utils/toast'
 import { BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet'
 import { useMutation } from '@tanstack/react-query'
@@ -81,6 +82,11 @@ export const GoalSelectModal: FC<GoalSelectModalProperties> = ({
 							onPress={() => {
 								void updateGoal(goal)
 									.then(() => {
+										trackEvent('daily_goal_updated', {
+											goal_minutes: goal,
+											previous_goal_minutes: currentGoal
+										})
+										syncPersonProperties({ goal_minutes: goal })
 										sheetRef.current?.close()
 									})
 									.catch(error => {

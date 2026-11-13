@@ -1,5 +1,10 @@
 import { useTypedNavigation } from '@/hooks'
 import { useCustomizationStore } from '@/screens/reader/components/reader-customization/customization-store'
+import {
+	calculateAutoScrollPxPerSec,
+	FOCUS_SPEED_STEP,
+	useFocusStore
+} from '@/screens/reader/functions/focus-store'
 import { confirmReaderLinkPress } from '@/screens/reader/functions/handle-reader-link'
 import { injectReaderJavaScript } from '@/screens/reader/functions/inject-javascript'
 import {
@@ -19,7 +24,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { EbookOutput } from '@/shared/api-client'
 import { QueryKeys } from '@/shared/utils/query-keys'
 import type { TranslateRequest } from '@/screens/reader/components/translator/translator'
+import {
+	addAnalyticsBreadcrumb,
+	syncPersonProperties,
+	trackEvent
+} from '@/utils/posthog'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { AppState, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type WebView from 'react-native-webview'
 
@@ -45,6 +56,10 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 	const { colorScheme, ...restUiProperties } = useCustomizationStore(
 		state => state
 	)
+	const { width: viewportWidth } = useWindowDimensions()
+	const scrollSpeed = useFocusStore(state => state.scrollSpeed)
+	const setScrollSpeed = useFocusStore(state => state.setScrollSpeed)
+	const stepScrollSpeed = useFocusStore(state => state.stepScrollSpeed)
 	const { reactionBookList = [], createReaction } = useReactions(slug)
 
 	const {
@@ -71,24 +86,60 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		clearProgress,
 		markReadingActivity,
 		sessionId,
-		getLiveSessionMs
+		getLiveSessionMs,
+		getLiveVisitMs,
+		focusStatus,
+		startFocus,
+		pauseFocus,
+		toggleFocus,
+		liveFocusMs,
+		liveTotalMs
 	} = useReadingProgress({ slug, readerLoading, initialScrollPosition })
+
+	const openedSlugRef = useRef<string | null>(null)
+	const readySlugRef = useRef<string | null>(null)
+	const loadStartedAtRef = useRef(Date.now())
+	const reportedFocusMsRef = useRef(0)
+	const reportedTotalMsRef = useRef(0)
+	const segmentStartProgressRef = useRef(0)
+	const usedFocusInSegmentRef = useRef(false)
+	const latestSessionSnapshotRef = useRef({
+		slug,
+		bookTitle: '',
+		progress: 0,
+		chapterTitle: '',
+		themeSlug: colorScheme.slug,
+		themeTitle: colorScheme.title,
+		fontTitle: restUiProperties.font.title,
+		fontSize: restUiProperties.fontSize,
+		scrollSpeed
+	})
+	latestSessionSnapshotRef.current = {
+		slug,
+		bookTitle: ebook?.title ?? '',
+		progress: readingProgress.progress,
+		chapterTitle: readingProgress.chapter?.title ?? '',
+		themeSlug: colorScheme.slug,
+		themeTitle: colorScheme.title,
+		fontTitle: restUiProperties.font.title,
+		fontSize: restUiProperties.fontSize,
+		scrollSpeed
+	}
+
+	const injectJavaScript = useCallback((script: string) => {
+		injectReaderJavaScript(viewerReference.current, script)
+	}, [])
 
 	const { onFinish } = useFinishBook(clearProgress)
 	const { openModal, modalRefs, reactionModal } = useModalReference(
 		setReaderHeaderVisible,
 		{
-			onOpenModal: () =>
-				injectReaderJavaScript(
-					viewerReference.current,
-					`removeAllTextSelection()`
-				)
+			onOpenModal: () => {
+				pauseFocus('paused', { persist: true })
+				injectJavaScript(`removeAllTextSelection()`)
+			}
 		}
 	)
-
-	const injectJavaScript = useCallback((script: string) => {
-		injectReaderJavaScript(viewerReference.current, script)
-	}, [])
 
 	const { top: topInset, bottom: bottomInset } = useSafeAreaInsets()
 	const styleTag = getStyleTag({
@@ -100,6 +151,11 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 
 	const onLinkPress = useCallback(
 		({ href, text }: { href: string; text?: string }) => {
+			trackEvent('reader_link_clicked', {
+				book_slug: slug,
+				link_type: href.startsWith('#') ? 'internal' : 'external',
+				href: href.slice(0, 200)
+			})
 			confirmReaderLinkPress({
 				href,
 				text,
@@ -107,7 +163,7 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 					injectJavaScript(`scrollToChapter(${JSON.stringify(targetId)})`)
 			})
 		},
-		[injectJavaScript]
+		[injectJavaScript, slug]
 	)
 
 	const { onMessage } = useReaderMessage({
@@ -115,6 +171,17 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		onFinishBookPress: onFinish,
 		onContentLoadEnd: () => {
 			setReaderLoading(false)
+			if (readySlugRef.current !== slug) {
+				readySlugRef.current = slug
+				const snapshot = latestSessionSnapshotRef.current
+				trackEvent('reader_ready', {
+					book_slug: slug,
+					book_title: snapshot.bookTitle,
+					load_duration_ms: Math.max(0, Date.now() - loadStartedAtRef.current),
+					reader_theme: snapshot.themeSlug,
+					reader_font: snapshot.fontTitle
+				})
+			}
 		},
 		onToggleChrome: () => {
 			markReadingActivity()
@@ -127,6 +194,7 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		},
 		setActiveReactionPressed: id => {
 			markReadingActivity()
+			pauseFocus('paused', { persist: true })
 			setActiveReactionPressedId(
 				reactionBookList.find(reaction => reaction.id === id)?.id || null
 			)
@@ -134,11 +202,83 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		},
 		onTranslate: ({ text, targetLang }) => {
 			markReadingActivity()
+			pauseFocus('paused', { persist: true })
 			setTranslateRequest({ id: Date.now(), text, targetLang })
 			openModal.translate()
 		},
-		onLinkPress
+		onLinkPress,
+		onFocusReachedEnd: () => {
+			pauseFocus('paused', { persist: true })
+		}
 	})
+
+	const isFocusRunning = focusStatus === 'running'
+	const autoScrollPxPerSec = calculateAutoScrollPxPerSec({
+		speed: scrollSpeed,
+		fontSize: restUiProperties.fontSize,
+		lineHeight: restUiProperties.lineHeight,
+		padding: restUiProperties.padding,
+		viewportWidth
+	})
+	const prevFocusRunningRef = useRef(false)
+
+	useEffect(() => {
+		if (readerLoading) {
+			prevFocusRunningRef.current = false
+			return
+		}
+		if (isFocusRunning !== prevFocusRunningRef.current) {
+			prevFocusRunningRef.current = isFocusRunning
+			injectJavaScript(
+				`if (typeof window.setFocusAutoScroll === 'function') { window.setFocusAutoScroll(${isFocusRunning}, ${autoScrollPxPerSec}); }`
+			)
+			return
+		}
+		if (isFocusRunning) {
+			injectJavaScript(
+				`if (typeof window.updateFocusScrollSpeed === 'function') { window.updateFocusScrollSpeed(${autoScrollPxPerSec}); }`
+			)
+		}
+	}, [autoScrollPxPerSec, injectJavaScript, isFocusRunning, readerLoading])
+
+	const handleToggleFocus = useCallback(() => {
+		markReadingActivity()
+		const started = toggleFocus()
+		if (started) {
+			usedFocusInSegmentRef.current = true
+			injectJavaScript(`if (typeof removeAllTextSelection === 'function') { removeAllTextSelection(); }`)
+		}
+		const snapshot = latestSessionSnapshotRef.current
+		trackEvent('focus_mode_toggled', {
+			enabled: started,
+			book_slug: slug,
+			book_title: snapshot.bookTitle,
+			scroll_speed: snapshot.scrollSpeed,
+			progress_percent: snapshot.progress,
+			chapter_title: snapshot.chapterTitle
+		})
+		addAnalyticsBreadcrumb(
+			started ? 'Started focus mode' : 'Paused focus mode',
+			{ book_slug: slug, scroll_speed: snapshot.scrollSpeed }
+		)
+		return started
+	}, [injectJavaScript, markReadingActivity, slug, toggleFocus])
+
+	const handleStepSpeed = useCallback(
+		(direction: 1 | -1) => {
+			markReadingActivity()
+			stepScrollSpeed(direction * FOCUS_SPEED_STEP)
+		},
+		[markReadingActivity, stepScrollSpeed]
+	)
+
+	const handleSetSpeed = useCallback(
+		(speed: number) => {
+			markReadingActivity()
+			setScrollSpeed(speed)
+		},
+		[markReadingActivity, setScrollSpeed]
+	)
 
 	// eslint-disable-next-line
 	const [defaultProperties] = useState({
@@ -198,6 +338,109 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		injectJavaScript(reactionsScript(reactionBookList))
 	}, [injectJavaScript, reactionBookList, readerLoading])
 
+	useEffect(() => {
+		loadStartedAtRef.current = Date.now()
+		reportedFocusMsRef.current = 0
+		reportedTotalMsRef.current = 0
+		segmentStartProgressRef.current = 0
+		usedFocusInSegmentRef.current = false
+	}, [slug])
+
+	useEffect(() => {
+		if (isFocusRunning) {
+			usedFocusInSegmentRef.current = true
+		}
+	}, [isFocusRunning])
+
+	useEffect(() => {
+		if (!ebook || !slug || openedSlugRef.current === slug) return
+		openedSlugRef.current = slug
+		const snapshot = latestSessionSnapshotRef.current
+		segmentStartProgressRef.current = snapshot.progress
+		trackEvent('reader_opened', {
+			book_slug: slug,
+			book_title: ebook.title,
+			chapters_count: ebook.chapters?.length ?? 0,
+			is_resuming: initialScrollPosition > 0,
+			reader_theme: snapshot.themeSlug,
+			reader_theme_title: snapshot.themeTitle,
+			reader_font: snapshot.fontTitle,
+			reader_font_size: snapshot.fontSize,
+			focus_scroll_speed: snapshot.scrollSpeed
+		})
+		syncPersonProperties({
+			last_book_slug: slug,
+			last_book_title: ebook.title,
+			has_opened_reader: true
+		})
+		addAnalyticsBreadcrumb('Opened reader', {
+			slug,
+			title: ebook.title
+		})
+	}, [ebook, initialScrollPosition, slug])
+
+	const flushReadingSessionEnd = useCallback(
+		(reason: 'background' | 'exit') => {
+			if (openedSlugRef.current !== slug) return
+			const { focusMs, totalMs } = getLiveVisitMs()
+			const deltaFocusMs = Math.max(
+				0,
+				Math.round(focusMs - reportedFocusMsRef.current)
+			)
+			const deltaTotalMs = Math.max(
+				deltaFocusMs,
+				Math.round(totalMs - reportedTotalMsRef.current)
+			)
+			if (deltaTotalMs < 1000 && deltaFocusMs < 1000) return
+
+			const snapshot = latestSessionSnapshotRef.current
+			const progressDelta = Number(
+				(snapshot.progress - segmentStartProgressRef.current).toFixed(2)
+			)
+			reportedFocusMsRef.current = focusMs
+			reportedTotalMsRef.current = totalMs
+			segmentStartProgressRef.current = snapshot.progress
+			const usedFocus = deltaFocusMs > 0 || usedFocusInSegmentRef.current
+			usedFocusInSegmentRef.current = false
+
+			trackEvent('reading_session_ended', {
+				reason,
+				book_slug: slug,
+				book_title: snapshot.bookTitle,
+				reading_time_ms: deltaTotalMs,
+				reading_time_seconds: Math.round(deltaTotalMs / 1000),
+				focus_time_ms: deltaFocusMs,
+				passive_time_ms: Math.max(0, deltaTotalMs - deltaFocusMs),
+				focus_percentage:
+					deltaTotalMs > 0
+						? Math.min(100, Math.round((deltaFocusMs / deltaTotalMs) * 100))
+						: 0,
+				used_focus_mode: usedFocus,
+				progress_percent: snapshot.progress,
+				progress_delta: progressDelta,
+				chapter_title: snapshot.chapterTitle,
+				reader_theme: snapshot.themeSlug,
+				reader_theme_title: snapshot.themeTitle,
+				reader_font: snapshot.fontTitle,
+				reader_font_size: snapshot.fontSize,
+				focus_scroll_speed: snapshot.scrollSpeed
+			})
+		},
+		[getLiveVisitMs, slug]
+	)
+
+	useEffect(() => {
+		const subscription = AppState.addEventListener('change', nextState => {
+			if (nextState === 'background') {
+				flushReadingSessionEnd('background')
+			}
+		})
+		return () => {
+			subscription.remove()
+			flushReadingSessionEnd('exit')
+		}
+	}, [flushReadingSessionEnd])
+
 	return {
 		ebook,
 		readerLoading,
@@ -221,6 +464,15 @@ export const useReader = (slug: string, initialScrollPosition: number) => {
 		onLinkPress,
 		markReadingActivity,
 		readingSessionId: sessionId,
-		getLiveSessionMs
+		getLiveSessionMs,
+		focusStatus,
+		scrollSpeed,
+		liveFocusMs,
+		liveTotalMs,
+		onToggleFocus: handleToggleFocus,
+		onStartFocus: startFocus,
+		onPauseFocus: () => pauseFocus('paused', { persist: true }),
+		onStepSpeed: handleStepSpeed,
+		onSetSpeed: handleSetSpeed
 	}
 }

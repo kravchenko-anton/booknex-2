@@ -1,4 +1,5 @@
 import { trackMetric } from '@/utils/metrics'
+import { addAnalyticsBreadcrumb, trackEvent } from '@/utils/posthog'
 import { errorToast } from '@/utils/toast'
 import api from '@/api'
 import { useTypedNavigation } from '@/hooks'
@@ -10,9 +11,17 @@ import type { FC } from 'react'
 
 interface BookReadingButtonProperties {
 	slug: string
+	bookTitle?: string
+	author?: string
+	genres?: string[]
 }
 
-const ReadingButton: FC<BookReadingButtonProperties> = ({ slug }) => {
+const ReadingButton: FC<BookReadingButtonProperties> = ({
+	slug,
+	bookTitle,
+	author,
+	genres
+}) => {
 	const { navigate } = useTypedNavigation()
 	const queryClient = useQueryClient()
 	const { mutateAsync: startReading, isPending: startReadingLoading } =
@@ -20,7 +29,17 @@ const ReadingButton: FC<BookReadingButtonProperties> = ({ slug }) => {
 			mutationKey: MutationKeys.book.startReadingBySlug(slug),
 			mutationFn: (slug: string) => api.user.startReading(slug),
 			onSuccess: () => {
-				trackMetric('start-reading', 1)
+				trackEvent('book_started', {
+					book_slug: slug,
+					...(bookTitle ? { book_title: bookTitle } : {}),
+					...(author ? { book_author: author } : {}),
+					...(genres?.length ? { genres } : {}),
+					source: 'book_screen'
+				})
+				trackMetric('start-reading', 1, { slug }, { skipPostHog: true })
+				addAnalyticsBreadcrumb(`Started reading ${bookTitle || slug}`, {
+					book_slug: slug
+				})
 				queryClient.invalidateQueries({
 					queryKey: QueryKeys.library
 				})

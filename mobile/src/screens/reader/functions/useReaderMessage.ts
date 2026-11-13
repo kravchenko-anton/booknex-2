@@ -1,5 +1,6 @@
 import { haptics } from '@/utils/haptics'
 import { reportError } from '@/utils/error-tracking'
+import { trackEvent } from '@/utils/posthog'
 import { shareText } from '@/utils/share-text'
 import { errorToast } from '@/utils/toast'
 import type { CreateReaction } from '@/shared/api-client'
@@ -36,7 +37,8 @@ export enum ReaderMessageType {
 	Translate = 'translate',
 	Reaction = 'reaction',
 	ToggleChrome = 'toggle-chrome',
-	LinkPress = 'link-press'
+	LinkPress = 'link-press',
+	FocusReachedEnd = 'focus-reached-end'
 }
 export interface WebviewMessageType {
 	type: ReaderMessageType
@@ -75,6 +77,7 @@ export interface ReaderMessageProperties {
 	setActiveReactionPressed: (id: string) => void
 	onTranslate: (payload: { text: string; targetLang: string }) => void
 	onLinkPress: (payload: { href: string; text?: string }) => void
+	onFocusReachedEnd?: () => void
 }
 
 export const useReaderMessage = ({
@@ -86,7 +89,8 @@ export const useReaderMessage = ({
 	setActiveReactionPressed,
 	createReaction,
 	onTranslate,
-	onLinkPress
+	onLinkPress,
+	onFocusReachedEnd
 }: ReaderMessageProperties) => {
 	const onMessage = async (event: WebViewMessageEvent) => {
 		let parsedEvent: WebviewMessageType
@@ -111,6 +115,10 @@ export const useReaderMessage = ({
 			onToggleChrome()
 			return
 		}
+		if (type === ReaderMessageType.FocusReachedEnd) {
+			onFocusReachedEnd?.()
+			return
+		}
 		if (!payload) return
 		if (type === ReaderMessageType.LinkPress && payload.href) {
 			onLinkPress({ href: payload.href, text: payload.text })
@@ -118,10 +126,19 @@ export const useReaderMessage = ({
 		}
 		if (type === ReaderMessageType.Share) {
 			haptics.light()
+			trackEvent('text_shared', {
+				book_slug: slug,
+				text_length: payload.text?.length ?? 0
+			})
 			await shareText(payload.text)
 		}
 		if (type === ReaderMessageType.Translate && payload.text?.trim()) {
 			haptics.light()
+			trackEvent('text_translated', {
+				book_slug: slug,
+				text_length: payload.text.trim().length,
+				target_lang: deviceLanguage
+			})
 			onTranslate({
 				text: payload.text,
 				targetLang: deviceLanguage

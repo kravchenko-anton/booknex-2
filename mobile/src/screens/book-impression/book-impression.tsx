@@ -4,6 +4,7 @@ import { TagsSelect } from '@/screens/book-impression/tags-select'
 
 import api from '@/api'
 import { Button, Field, Icon, ScrollView, Title } from '@/ui'
+import { trackEvent } from '@/utils/posthog'
 import { errorToast, successToast } from '@/utils/toast'
 import type { ImpressionDto } from '@/shared/api-client'
 import {
@@ -41,6 +42,13 @@ const BookImpression: FC = () => {
 				rating: data.rating,
 				tags: data.tags,
 				comment: data.comment
+			})
+			trackEvent('book_impression_submitted', {
+				book_slug: params.slug,
+				rating: data.rating,
+				tags: data.tags,
+				tags_count: data.tags.length,
+				has_comment: Boolean(data.comment?.trim())
 			})
 			successToast('Thanks for your feedback!')
 			navigate('Library')

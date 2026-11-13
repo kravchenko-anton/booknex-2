@@ -50,6 +50,9 @@ function setReaderScrollTop(targetTop) {
   if (document.scrollingElement) document.scrollingElement.scrollTop = safeTop;
   if (document.documentElement) document.documentElement.scrollTop = safeTop;
   if (document.body) document.body.scrollTop = safeTop;
+  if (typeof window.__syncAutoScrollTop === 'function') {
+    window.__syncAutoScrollTop(safeTop);
+  }
   return safeTop;
 }
 

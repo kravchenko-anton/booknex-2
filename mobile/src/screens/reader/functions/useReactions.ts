@@ -3,6 +3,7 @@ import type { CreateReaction } from '@/shared/api-client'
 import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
 import { haptics } from '@/utils/haptics'
 import { trackMetric } from '@/utils/metrics'
+import { trackEvent } from '@/utils/posthog'
 import { errorToast } from '@/utils/toast'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -15,12 +16,22 @@ export const useReactions = (bookSlug: string) => {
 	} = useMutation({
 		mutationKey: MutationKeys.reaction.create,
 		mutationFn: (data: CreateReaction) => api.reaction.create(data),
-		onSuccess: async () => {
+		onSuccess: async (_response, variables) => {
 			haptics.success()
+			trackEvent('reaction_created', {
+				book_slug: bookSlug,
+				reaction_type: variables.type,
+				text_length: variables.text?.length ?? 0
+			})
 			await queryClient.invalidateQueries({
 				queryKey: QueryKeys.reaction.bySlug(bookSlug)
 			})
-			trackMetric('create-reaction')
+			trackMetric(
+				'create-reaction',
+				1,
+				{ book_slug: bookSlug, reaction_type: variables.type },
+				{ skipPostHog: true }
+			)
 		}
 	})
 

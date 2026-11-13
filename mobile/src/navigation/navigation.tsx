@@ -6,7 +6,7 @@ import type { TypeRootStackParameterListType } from '@/navigation/navigation-typ
 import { routes } from '@/navigation/user-routes'
 import { getRefreshToken } from '@/screens/auth/store/auth-helper'
 import { useAuthStore } from '@/screens/auth/store/auth-store'
-import { posthog } from '@/utils/posthog'
+import { normalizeScreenName, trackScreen } from '@/utils/posthog'
 import { useShallow } from 'zustand/react/shallow'
 import {
 	asReadingHistory,
@@ -24,7 +24,7 @@ import type { ReadingHistory } from '@/shared/api-client'
 import { Color } from '@/shared/colors'
 import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
 import * as SplashScreen from 'expo-splash-screen'
-import { type FC, useEffect, useState } from 'react'
+import { type FC, useCallback, useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 import {
 	initialWindowMetrics,
@@ -75,6 +75,27 @@ const Navigation: FC = () => {
 	})
 	const navReference =
 		useNavigationContainerRef<TypeRootStackParameterListType>()
+	const lastTrackedScreenSignatureRef = useRef<string | null>(null)
+
+	const syncCurrentScreen = useCallback(() => {
+		if (!navReference.isReady()) return
+		const route = navReference.getCurrentRoute()
+		if (!route?.name) return
+		const normalizedName = normalizeScreenName(route.name)
+		const slug =
+			route.params &&
+			typeof route.params === 'object' &&
+			'slug' in route.params
+				? String((route.params as { slug?: unknown }).slug ?? '')
+				: ''
+		const signature = `${route.key}:${route.name}:${slug}`
+		if (lastTrackedScreenSignatureRef.current === signature) return
+		lastTrackedScreenSignatureRef.current = signature
+		trackScreen(route.name, route.params)
+		void import('@/utils/error-tracking').then(({ setCurrentScreen }) =>
+			setCurrentScreen(normalizedName, route.params)
+		)
+	}, [navReference])
 
 	const checkRefreshToken = async (
 		route: keyof TypeRootStackParameterListType
@@ -105,6 +126,14 @@ const Navigation: FC = () => {
 		return unsubscribe
 	}, [])
 
+	useEffect(() => {
+		if (!hydrated) return
+		const frame = requestAnimationFrame(() => {
+			syncCurrentScreen()
+		})
+		return () => cancelAnimationFrame(frame)
+	}, [hydrated, syncCurrentScreen, user])
+
 	if (!hydrated) return null
 
 	return (
@@ -119,24 +148,10 @@ const Navigation: FC = () => {
 					ref={navReference}
 					fallback={<Loader />}
 					onStateChange={() => {
-						const route = navReference.getCurrentRoute()
-						if (route?.name) {
-							posthog?.screen(route.name)
-							void import('@/utils/error-tracking').then(
-								({ setCurrentScreen }) =>
-									setCurrentScreen(route.name, route.params)
-							)
-						}
+						syncCurrentScreen()
 					}}
 					onReady={() => {
-						const route = navReference.getCurrentRoute()
-						if (route?.name) {
-							posthog?.screen(route.name)
-							void import('@/utils/error-tracking').then(
-								({ setCurrentScreen }) =>
-									setCurrentScreen(route.name, route.params)
-							)
-						}
+						syncCurrentScreen()
 						if (user && latestHistory?.bookSlug)
 							navReference.navigate('Reader', {
 								slug: latestHistory.bookSlug,

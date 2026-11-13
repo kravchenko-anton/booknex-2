@@ -1,10 +1,11 @@
-import { HttpStatus, Injectable, Logger } from '@nestjs/common'
+import { HttpStatus, Injectable, Logger, Optional } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { OAuth2Client } from 'google-auth-library'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import { Role, type User } from '../generated/prisma/client.js'
 import { ReturnGenreObject } from '../genre/return.genre.object.js'
+import { PosthogService } from '../posthog/posthog.service.js'
 import { authErrors, globalErrors } from '../shared/errors.js'
 import { UserService } from '../user/user.service.js'
 import type { EnvConfig } from '../utils/config/env-config.js'
@@ -38,7 +39,8 @@ export class AuthService {
 		private readonly prisma: PrismaService,
 		private readonly jwt: JwtService,
 		private readonly usersService: UserService,
-		private readonly configService: ConfigService<EnvConfig>
+		private readonly configService: ConfigService<EnvConfig>,
+		@Optional() private readonly posthog?: PosthogService
 	) {
 		const rawClientIds = [
 			configService.getOrThrow('GOOGLE_CLIENT_ID'),
@@ -66,12 +68,27 @@ export class AuthService {
 			.catch((error: unknown) => {
 				const reason = error instanceof Error ? error.message : String(error)
 				this.logger.warn(`Google ID token verification failed: ${reason}`)
+				this.posthog?.capture({
+					event: 'server_auth_failed',
+					properties: {
+						provider: 'google',
+						reason: 'invalid_google_token',
+						error_message: reason
+					}
+				})
 				throw serverError(HttpStatus.BAD_REQUEST, authErrors.invalidGoogleToken)
 			})
 
 		const data = ticket.getPayload()
 		if (!data?.sub) {
 			this.logger.warn('Google ID token payload is missing sub')
+			this.posthog?.capture({
+				event: 'server_auth_failed',
+				properties: {
+					provider: 'google',
+					reason: 'missing_sub'
+				}
+			})
 			throw serverError(HttpStatus.BAD_REQUEST, authErrors.invalidGoogleToken)
 		}
 
@@ -101,12 +118,27 @@ export class AuthService {
 			.catch((error: unknown) => {
 				const reason = error instanceof Error ? error.message : String(error)
 				this.logger.warn(`Apple ID token verification failed: ${reason}`)
+				this.posthog?.capture({
+					event: 'server_auth_failed',
+					properties: {
+						provider: 'apple',
+						reason: 'invalid_apple_token',
+						error_message: reason
+					}
+				})
 				throw serverError(HttpStatus.BAD_REQUEST, authErrors.invalidAppleToken)
 			})
 
 		const sub = typeof payload.sub === 'string' ? payload.sub : null
 		if (!sub) {
 			this.logger.warn('Apple ID token payload is missing sub')
+			this.posthog?.capture({
+				event: 'server_auth_failed',
+				properties: {
+					provider: 'apple',
+					reason: 'missing_sub'
+				}
+			})
 			throw serverError(HttpStatus.BAD_REQUEST, authErrors.invalidAppleToken)
 		}
 
@@ -123,6 +155,36 @@ export class AuthService {
 		})
 	}
 
+	private trackAuthSuccess(
+		user: User,
+		authType: 'login' | 'register',
+		provider: SocialProvider,
+		linkedLegacyAccount = false
+	) {
+		this.posthog?.identifyUser({
+			distinctId: user.email,
+			userId: user.id,
+			authType: user.authType ?? provider,
+			fullName: user.fullName,
+			role: user.role,
+			goalMinutes: user.goalMinutes,
+			createdAt: user.createdAt
+		})
+		this.posthog?.capture({
+			distinctId: user.email,
+			event: 'server_user_authenticated',
+			properties: {
+				auth_type: authType,
+				provider,
+				user_id: user.id,
+				...(typeof user.goalMinutes === 'number'
+					? { goal_minutes: user.goalMinutes }
+					: {}),
+				...(linkedLegacyAccount ? { linked_legacy_account: true } : {})
+			}
+		})
+	}
+
 	private async signWithSocialProfile(profile: SocialProfile) {
 		const invalidTokenMessage =
 			profile.provider === 'google'
@@ -133,6 +195,7 @@ export class AuthService {
 			where: { socialId: profile.socialId }
 		})
 		if (existingBySocial) {
+			this.trackAuthSuccess(existingBySocial, 'login', profile.provider)
 			return {
 				type: 'login' as const,
 				user: this.userFields(existingBySocial),
@@ -144,6 +207,13 @@ export class AuthService {
 			this.logger.warn(
 				`${profile.provider} auth failed: new social user payload is missing email`
 			)
+			this.posthog?.capture({
+				event: 'server_auth_failed',
+				properties: {
+					provider: profile.provider,
+					reason: 'missing_email'
+				}
+			})
 			throw serverError(HttpStatus.BAD_REQUEST, invalidTokenMessage)
 		}
 
@@ -163,6 +233,7 @@ export class AuthService {
 				this.logger.log(
 					`Linked legacy account ${existingByEmail.id} to ${profile.provider}`
 				)
+				this.trackAuthSuccess(linkedUser, 'login', profile.provider, true)
 				return {
 					type: 'login' as const,
 					user: this.userFields(linkedUser),
@@ -177,12 +248,29 @@ export class AuthService {
 			) {
 				const providerLabel =
 					existingByEmail.authType === 'apple' ? 'Apple' : 'Google'
+				this.posthog?.capture({
+					distinctId: existingByEmail.email,
+					event: 'server_auth_failed',
+					properties: {
+						provider: profile.provider,
+						reason: 'provider_mismatch',
+						existing_provider: existingByEmail.authType
+					}
+				})
 				throw serverError(
 					HttpStatus.BAD_REQUEST,
 					`This email is already registered with ${providerLabel}. Please continue with ${providerLabel}.`
 				)
 			}
 
+			this.posthog?.capture({
+				distinctId: existingByEmail.email,
+				event: 'server_auth_failed',
+				properties: {
+					provider: profile.provider,
+					reason: 'user_already_exists'
+				}
+			})
 			throw serverError(HttpStatus.BAD_REQUEST, authErrors.userExist)
 		}
 
@@ -204,6 +292,8 @@ export class AuthService {
 				location: profile.location || 'unknown'
 			}
 		})
+
+		this.trackAuthSuccess(newUser, 'register', profile.provider)
 
 		return {
 			type: 'register' as const,

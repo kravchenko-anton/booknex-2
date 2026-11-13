@@ -8,6 +8,7 @@ import { useNetInfo } from '@react-native-community/netinfo'
 import { useIsFocused } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { QueryKeys } from '@/shared/utils/query-keys'
+import { syncPersonProperties } from '@/utils/posthog'
 import { useEffect, useRef } from 'react'
 
 export const useLibraryWithSync = () => {
@@ -38,6 +39,18 @@ export const useLibraryWithSync = () => {
 		}
 		wasReadyRef.current = isReady
 	}, [isConnected, isFocus, refetch])
+
+	useEffect(() => {
+		if (!library) return
+		syncPersonProperties({
+			reading_books_count: library.readingBooks.length,
+			finished_books_count: library.finishedBooks.length,
+			saved_books_count: library.savedBooks.length,
+			has_read_book:
+				library.readingBooks.length > 0 || library.finishedBooks.length > 0,
+			current_reading_titles: library.readingBooks.slice(0, 10).map(b => b.title)
+		})
+	}, [library])
 
 	return {
 		library,

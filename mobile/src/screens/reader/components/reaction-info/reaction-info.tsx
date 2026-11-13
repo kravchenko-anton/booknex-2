@@ -10,6 +10,7 @@ import SelectItem from '@/ui/select-list/select-list-item'
 import { SvgButton } from '@/ui/svg-button/svg-button'
 import { haptics } from '@/utils/haptics'
 import { trackMetric } from '@/utils/metrics'
+import { trackEvent } from '@/utils/posthog'
 import { shareReaction } from '@/utils/share-text'
 import { errorToast } from '@/utils/toast'
 import { BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet'
@@ -48,7 +49,8 @@ export const ReactionInfo: FC<ReactionModalProperties> = ({
 				await queryClient.invalidateQueries({
 					queryKey: QueryKeys.reaction.bySlug(slug)
 				})
-				trackMetric('remove-reaction')
+				trackEvent('reaction_deleted', { book_slug: slug, reaction_id: id })
+				trackMetric('remove-reaction', 1, { book_slug: slug }, { skipPostHog: true })
 				sheetRef.current?.close()
 			})
 			.catch(error => {
@@ -75,7 +77,17 @@ export const ReactionInfo: FC<ReactionModalProperties> = ({
 				await queryClient.invalidateQueries({
 					queryKey: QueryKeys.reaction.bySlug(slug)
 				})
-				trackMetric('update-reaction')
+				trackEvent('reaction_updated', {
+					book_slug: slug,
+					reaction_id: dto.id,
+					reaction_type: dto.type
+				})
+				trackMetric(
+					'update-reaction',
+					1,
+					{ book_slug: slug, reaction_type: dto.type },
+					{ skipPostHog: true }
+				)
 				sheetRef.current?.close()
 			})
 			.catch(error => {

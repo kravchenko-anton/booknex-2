@@ -5,6 +5,7 @@ import { globalErrors } from '@/shared/errors'
 import { errorCatch } from '@/shared/helpers/catch-error'
 import { reportError } from '@/utils/error-tracking'
 import { haptics } from '@/utils/haptics'
+import { trackEvent } from '@/utils/posthog'
 import {
 	BottomSheetBackdrop,
 	BottomSheetModal,
@@ -66,6 +67,11 @@ export const Translator: FC<TranslatorProperties> = ({
 		if (notifiedRequestIdRef.current === request.id) return
 		if (failed) {
 			notifiedRequestIdRef.current = request.id
+			trackEvent('text_translation_failed', {
+				target_lang: request.targetLang,
+				text_length: request.text.trim().length,
+				error_message: errorCatch(error)
+			})
 			reportError(error, {
 				scope: 'reader:translate',
 				action: 'Translate selected text'
@@ -75,9 +81,24 @@ export const Translator: FC<TranslatorProperties> = ({
 		}
 		if (translation) {
 			notifiedRequestIdRef.current = request.id
+			trackEvent('text_translation_succeeded', {
+				target_lang: request.targetLang,
+				detected_source_lang: data?.detectedSourceLang,
+				text_length: request.text.trim().length
+			})
 			haptics.success()
 		}
-	}, [failed, isPending, request?.id, showingThisRequest, translation])
+	}, [
+		data?.detectedSourceLang,
+		error,
+		failed,
+		isPending,
+		request?.id,
+		request?.targetLang,
+		request?.text,
+		showingThisRequest,
+		translation
+	])
 
 	return (
 		<BottomSheetModal

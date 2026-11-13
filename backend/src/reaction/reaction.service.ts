@@ -2,13 +2,17 @@ import type { UpdateReaction } from './reaction.dto.js'
 import { serverError } from '../utils/helpers/server-error.js'
 import { resolveBookId } from '../utils/helpers/resolve-book-id.js'
 import { PrismaService } from '../utils/services/prisma.service.js'
-import { HttpStatus, Injectable } from '@nestjs/common'
+import { HttpStatus, Injectable, Optional } from '@nestjs/common'
+import { PosthogService } from '../posthog/posthog.service.js'
 import type { CreateReaction } from '../shared/api-client/index.js'
 import { globalErrors } from '../shared/errors.js'
 
 @Injectable()
 export class ReactionService {
-	constructor(private readonly prisma: PrismaService) {}
+	constructor(
+		private readonly prisma: PrismaService,
+		@Optional() private readonly posthog?: PosthogService
+	) {}
 
 	async create(userId: string, createReactionDto: CreateReaction) {
 		const bookId = await resolveBookId(this.prisma, createReactionDto.bookId)
@@ -33,13 +37,25 @@ export class ReactionService {
 			}
 		}
 
-		return this.prisma.reaction.create({
+		const created = await this.prisma.reaction.create({
 			data: {
 				userId,
 				...createReactionDto,
 				bookId
 			}
 		})
+
+		this.posthog?.capture({
+			event: 'reaction_created_server',
+			properties: {
+				book_id: bookId,
+				reaction_type: createReactionDto.type,
+				has_note: Boolean(createReactionDto.description?.trim()),
+				text_length: createReactionDto.text.length
+			}
+		})
+
+		return created
 	}
 
 	async update(userId: string, updateReactionDto: UpdateReaction) {
@@ -49,13 +65,25 @@ export class ReactionService {
 		if (!reaction) {
 			throw serverError(HttpStatus.BAD_REQUEST, globalErrors.somethingWrong)
 		}
-		return this.prisma.reaction.update({
+		const updated = await this.prisma.reaction.update({
 			where: {
 				userId: userId,
 				id: updateReactionDto.id
 			},
 			data: updateReactionDto
 		})
+
+		this.posthog?.capture({
+			event: 'reaction_updated_server',
+			properties: {
+				reaction_id: updateReactionDto.id,
+				book_id: updated.bookId,
+				reaction_type: updated.type,
+				has_note: Boolean(updated.description?.trim())
+			}
+		})
+
+		return updated
 	}
 
 	async reactionByBook(slugOrId: string, userId: string) {
@@ -140,11 +168,22 @@ export class ReactionService {
 		if (!reactionById) {
 			throw serverError(HttpStatus.BAD_REQUEST, globalErrors.somethingWrong)
 		}
-		return this.prisma.reaction.delete({
+		const deleted = await this.prisma.reaction.delete({
 			where: {
 				id,
 				userId
 			}
 		})
+
+		this.posthog?.capture({
+			event: 'reaction_deleted_server',
+			properties: {
+				reaction_id: id,
+				book_id: deleted.bookId,
+				reaction_type: deleted.type
+			}
+		})
+
+		return deleted
 	}
 }

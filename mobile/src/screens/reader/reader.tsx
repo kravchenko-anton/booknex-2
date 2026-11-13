@@ -8,8 +8,22 @@ import ReaderMenu from '@/screens/reader/components/reader-menu/reader-menu'
 import ReaderViewer from '@/screens/reader/components/reader-viewer/reader-viewer'
 import { Translator } from '@/screens/reader/components/translator/translator'
 import { useReader } from '@/screens/reader/functions/useReader'
+import type { EbookOutputChaptersInner } from '@/shared/api-client'
+import { trackEvent } from '@/utils/posthog'
 import { Loader } from '@/ui'
 import { View } from 'react-native'
+
+const findChapterTitle = (
+	chapters: EbookOutputChaptersInner[] | undefined,
+	link: string
+): string | undefined => {
+	if (!chapters?.length) return undefined
+	for (const chapter of chapters) {
+		const matched = chapter.children?.find(child => child.link === link)
+		if (matched) return matched.name || chapter.title
+	}
+	return undefined
+}
 
 const ReaderContent = ({
 	slug,
@@ -50,8 +64,27 @@ const ReaderContent = ({
 				readingProgress={reader.readingProgress}
 				bookTitle={reader.ebook.title}
 				visible={reader.readerHeaderVisible}
+				loading={reader.readerLoading}
+				focusStatus={reader.focusStatus}
+				scrollSpeed={reader.scrollSpeed}
+				liveFocusMs={reader.liveFocusMs}
+				liveTotalMs={reader.liveTotalMs}
+				onToggleFocus={reader.onToggleFocus}
+				onStepSpeed={reader.onStepSpeed}
+				onSetSpeed={reader.onSetSpeed}
+				onToggleChrome={() => {
+					reader.markReadingActivity()
+					reader.setReaderHeaderVisible(visible => !visible)
+				}}
+				onCloseChrome={() => reader.setReaderHeaderVisible(false)}
 				onChapterIconPress={() => {
 					reader.markReadingActivity()
+					trackEvent('reader_chapters_opened', {
+						book_slug: slug,
+						book_title: reader.ebook?.title,
+						current_progress: reader.readingProgress.progress,
+						chapters_count: reader.ebook?.chapters?.length ?? 0
+					})
 					reader.openModal.chaptersList()
 				}}
 				onSelectThemeIconPress={() => {
@@ -60,6 +93,18 @@ const ReaderContent = ({
 				}}
 				onProgressChange={value => {
 					reader.markReadingActivity()
+					const targetProgress = Number(
+						(Math.min(1, Math.max(0, value)) * 100).toFixed(1)
+					)
+					trackEvent('reader_progress_scrubbed', {
+						book_slug: slug,
+						book_title: reader.ebook?.title,
+						from_progress: reader.readingProgress.progress,
+						target_progress: targetProgress,
+						delta_progress: Number(
+							(targetProgress - reader.readingProgress.progress).toFixed(1)
+						)
+					})
 					reader.injectJavaScript(`scrollToProgress(${JSON.stringify(value)})`)
 				}}
 			/>
@@ -71,6 +116,13 @@ const ReaderContent = ({
 				sheetRef={reader.modalRefs.chaptersListModalReference}
 				changeChapter={link => {
 					reader.markReadingActivity()
+					trackEvent('reader_chapter_selected', {
+						book_slug: slug,
+						book_title: reader.ebook?.title,
+						chapter_link: link,
+						chapter_title: findChapterTitle(reader.ebook?.chapters, link),
+						from_progress: reader.readingProgress.progress
+					})
 					reader.injectJavaScript(`scrollToChapter(${JSON.stringify(link)})`)
 				}}
 			/>

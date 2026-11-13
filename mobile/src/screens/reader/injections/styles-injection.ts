@@ -8,7 +8,7 @@ export interface ReaderStyleProperties extends CustomizationStoreType {
 }
 
 export const getReaderTopPadding = (padding: number, topInset = 0) =>
-	Math.max(topInset, 20) + padding + 12
+	Math.max(topInset, 20) + padding + 44
 
 export const getReaderBottomPadding = (padding: number, bottomInset = 0) =>
 	Math.max(bottomInset, 16) + padding + 24

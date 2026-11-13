@@ -6,8 +6,10 @@ import * as Sentry from '@sentry/node'
 import express from 'express'
 import helmet from 'helmet'
 import { OpenApiNestFactory } from 'nest-openapi-tools'
+import { PostHogInterceptor } from 'posthog-node/nestjs'
 import { PrismaClientExceptionFilter } from './utils/common/prisma-exception.filter.js'
 import { AppModule } from './app.module.js'
+import { PosthogService } from './posthog/posthog.service.js'
 import { HttpExceptionFilter } from './utils/common/http-exception.filter.js'
 import { SentryFilter } from './utils/common/sentry.js'
 import {
@@ -26,7 +28,17 @@ async function bootstrap() {
 		}
 		app.use('/files', express.static(storagePath))
 	}
-	app.useGlobalFilters(new HttpExceptionFilter())
+	const posthogService = app.get(PosthogService)
+	app.enableShutdownHooks()
+	app.useGlobalFilters(new HttpExceptionFilter(posthogService))
+	if (posthogService.client) {
+		app.useGlobalInterceptors(
+			new PostHogInterceptor(posthogService.client, {
+				captureExceptions: { minStatusToCapture: 500 },
+				getDistinctId: (req: { user?: { email?: string } }) => req?.user?.email
+			})
+		)
+	}
 	app.enableCors({})
 	app.use(helmet())
 	app.useGlobalPipes(new ZodValidationPipe())

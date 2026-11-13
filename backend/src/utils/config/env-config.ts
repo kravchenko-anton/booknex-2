@@ -29,7 +29,15 @@ export const envConfigSchema = z.object({
 		.string()
 		.url()
 		.default('https://libretranslate.com'),
-	LIBRETRANSLATE_API_KEY: z.string().optional()
+	LIBRETRANSLATE_API_KEY: z.string().optional(),
+	POSTHOG_API_KEY: z
+		.string()
+		.optional()
+		.transform(v => v?.trim() || undefined),
+	POSTHOG_HOST: z
+		.string()
+		.url()
+		.default('https://us.i.posthog.com')
 })
 
 export type EnvConfig = z.infer<typeof envConfigSchema>

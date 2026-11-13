@@ -10,6 +10,7 @@ import { settings } from '@/ui/book-card/settings'
 import ProgressBar from '@/ui/progress-bar/progress-bar'
 import SelectItem from '@/ui/select-list/select-list-item'
 import { haptics } from '@/utils/haptics'
+import { addAnalyticsBreadcrumb, trackEvent } from '@/utils/posthog'
 import { shareBookWithAuthor } from '@/utils/share-text'
 import { authorName } from '@/utils/author-name'
 import { errorToast, successToast } from '@/utils/toast'
@@ -72,6 +73,10 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 		try {
 			await removeFromLibrary(slug)
 			haptics.light()
+			trackEvent('book_removed_from_library', {
+				book_slug: slug
+			})
+			addAnalyticsBreadcrumb('Removed book from library', { slug })
 			await queryClient.invalidateQueries({
 				queryKey: QueryKeys.library
 			})
@@ -120,6 +125,11 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 								pressScale={0.97}
 								pressTranslateY={1}
 								onPress={() => {
+									trackEvent('reading_book_resumed', {
+										book_slug: book.slug,
+										book_title: book.title,
+										progress_percent: book.progress || 0
+									})
 									navigate('Reader', {
 										slug: book.slug,
 										initialScrollPosition: book.scrollPosition
@@ -237,6 +247,10 @@ export const ReadingList: FC<ReadingListProperties> = ({ data, navigate }) => {
 										})
 										.then(() => {
 											setActiveBookCached(true)
+											trackEvent('book_downloaded_offline', {
+												book_slug: slug,
+												book_title: activeBookModalContent?.title
+											})
 											successToast('Book downloaded successfully')
 										})
 										.catch(error => {

@@ -101,14 +101,32 @@ export const scrollCalculateProgress = `
 		if (window.__readerScrollListenerAttached) return;
 		window.__readerScrollListenerAttached = true;
 		var timerId = null;
+		var lastEmitAt = 0;
+		var THROTTLE_MS = 450;
+
+		function emitProgress() {
+			lastEmitAt = Date.now();
+			if (typeof recalculateReadingProgress === 'function') {
+				recalculateReadingProgress();
+			}
+		}
+
 		function onReaderScroll() {
 			window.__readerHasUserScrolled = true;
+			var now = Date.now();
+			if (now - lastEmitAt >= THROTTLE_MS) {
+				if (timerId) {
+					clearTimeout(timerId);
+					timerId = null;
+				}
+				emitProgress();
+				return;
+			}
 			if (timerId) clearTimeout(timerId);
 			timerId = setTimeout(function () {
-				if (typeof recalculateReadingProgress === 'function') {
-					recalculateReadingProgress();
-				}
-			}, 100);
+				timerId = null;
+				emitProgress();
+			}, 120);
 		}
 		window.addEventListener('scroll', onReaderScroll, { passive: true });
 		document.addEventListener('scroll', onReaderScroll, { capture: true, passive: true });

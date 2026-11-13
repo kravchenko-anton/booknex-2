@@ -20,10 +20,12 @@ import { RecommendationModule } from './recommendation/recommendation.module.js'
 import { StorageModule } from './storage/storage.module.js'
 import { UserModule } from './user/user.module.js'
 import { AppLoggerMiddleware } from './utils/logger/logger.js'
-import { ReadingModule } from './reading/reading.module.js';
+import { ReadingModule } from './reading/reading.module.js'
+import { PosthogModule } from './posthog/posthog.module.js'
 
 @Module({
 	imports: [
+		PosthogModule,
 		UserModule,
 		CatalogModule,
 		ConfigModule.forRoot({

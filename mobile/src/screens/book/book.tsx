@@ -17,13 +17,14 @@ import BannerList from '@/ui/book-lists/banner-list'
 import { SvgButton } from '@/ui/svg-button/svg-button'
 import { authorName } from '@/utils/author-name'
 import { openExternalUrl } from '@/utils/linking'
+import { trackEvent } from '@/utils/posthog'
 import { shareBook } from '@/utils/share-text'
 import { useQuery } from '@tanstack/react-query'
 import { Color } from '@/shared/colors'
 import { minutesToTime } from '@/shared/helpers/time-converter'
 import { QueryKeys } from '@/shared/utils/query-keys'
 import { ArrowLeft, Share } from '@/shared/icons/react-native'
-import type { FC } from 'react'
+import { useEffect, useRef, type FC } from 'react'
 import { View } from 'react-native'
 
 const BOOK_SOURCE = {
@@ -40,9 +41,27 @@ const Book: FC = () => {
 	})
 
 	const { navigate, goBack } = useTypedNavigation()
+	const trackedBookSlugRef = useRef<string | null>(null)
+	const resolvedSlug = book?.slug || params.slug
+	const resolvedAuthor = book ? authorName(book.author) : undefined
+	const resolvedGenres =
+		book?.genres?.map(genre => genre.name).filter(Boolean) ?? []
+
+	useEffect(() => {
+		if (!book || trackedBookSlugRef.current === resolvedSlug) return
+		trackedBookSlugRef.current = resolvedSlug
+		trackEvent('book_viewed', {
+			book_slug: resolvedSlug,
+			book_title: book.title,
+			book_author: resolvedAuthor,
+			rating: book.rating,
+			reading_time_minutes: book.readingTime,
+			genres: resolvedGenres
+		})
+	}, [book, resolvedAuthor, resolvedGenres, resolvedSlug])
 
 	if (!book) return <Loader />
-	const slug = book.slug || params.slug
+	const slug = resolvedSlug
 	return (
 		<ScrollLayout>
 			<View className='z-50 items-center justify-between overflow-hidden rounded-b-none rounded-t-2xl px-2 pb-4 pt-2'>
@@ -57,7 +76,13 @@ const Book: FC = () => {
 						variant='foreground'
 						icon={Share}
 						size='sm'
-						onPress={() => shareBook(book.title)}
+						onPress={() => {
+							trackEvent('book_shared', {
+								book_slug: slug,
+								book_title: book.title
+							})
+							void shareBook(book.title)
+						}}
 					/>
 				</View>
 				<Image
@@ -92,8 +117,13 @@ const Book: FC = () => {
 			</View>
 
 			<View className='flex-row justify-between px-1 pt-4'>
-				<ReadingButton slug={slug} />
-				<SaveButton slug={slug} />
+				<ReadingButton
+					slug={slug}
+					bookTitle={book.title}
+					author={resolvedAuthor}
+					genres={resolvedGenres}
+				/>
+				<SaveButton slug={slug} bookTitle={book.title} />
 			</View>
 			<Title size='xl' weight='bold' className='mt-4 px-2'>
 				What is it about?

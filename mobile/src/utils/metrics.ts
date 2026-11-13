@@ -1,12 +1,13 @@
 import { env } from '@/env-config'
 import { reportError } from '@/utils/error-tracking'
-import { posthog } from '@/utils/posthog'
+import { posthog, sanitizeAnalyticsProperties } from '@/utils/posthog'
 import * as Sentry from '@sentry/react-native'
 
-type MetricAttributes = Record<
-	string,
-	string | number | boolean | null | undefined
->
+type MetricAttributes = Record<string, unknown>
+
+interface TrackMetricOptions {
+	skipPostHog?: boolean
+}
 
 const sanitizeMetricAttributes = (
 	attributes?: MetricAttributes
@@ -14,7 +15,11 @@ const sanitizeMetricAttributes = (
 	if (!attributes) return undefined
 	const cleaned: Record<string, string | number | boolean> = {}
 	for (const [key, value] of Object.entries(attributes)) {
-		if (value !== null && value !== undefined) {
+		if (
+			typeof value === 'string' ||
+			typeof value === 'number' ||
+			typeof value === 'boolean'
+		) {
 			cleaned[key] = value
 		}
 	}
@@ -24,9 +29,10 @@ const sanitizeMetricAttributes = (
 export function trackMetric(
 	name: string,
 	value = 1,
-	attributes?: MetricAttributes
+	attributes?: MetricAttributes,
+	options?: TrackMetricOptions
 ) {
-	const cleanedAttributes = sanitizeMetricAttributes(attributes)
+	const cleanedSentryAttributes = sanitizeMetricAttributes(attributes)
 
 	if (env.SENTRY_DNC) {
 		try {
@@ -35,26 +41,26 @@ export function trackMetric(
 						count?: (
 							metricName: string,
 							metricValue?: number,
-							options?: {
+							opts?: {
 								attributes?: Record<string, string | number | boolean>
 							}
 						) => void
 						increment?: (
 							metricName: string,
 							metricValue?: number,
-							options?: {
+							opts?: {
 								attributes?: Record<string, string | number | boolean>
 							}
 						) => void
 				  }
 				| undefined
-			const options = cleanedAttributes
-				? { attributes: cleanedAttributes }
+			const sentryOptions = cleanedSentryAttributes
+				? { attributes: cleanedSentryAttributes }
 				: undefined
 			if (typeof metrics?.count === 'function') {
-				metrics.count(name, value, options)
+				metrics.count(name, value, sentryOptions)
 			} else if (typeof metrics?.increment === 'function') {
-				metrics.increment(name, value, options)
+				metrics.increment(name, value, sentryOptions)
 			}
 		} catch (error) {
 			reportError(error, {
@@ -65,10 +71,12 @@ export function trackMetric(
 		}
 	}
 
+	if (options?.skipPostHog || !posthog) return
+
 	try {
-		posthog?.capture(name, {
+		posthog.capture(name, {
 			value,
-			...cleanedAttributes
+			...sanitizeAnalyticsProperties(attributes)
 		})
 	} catch (error) {
 		reportError(error, {

@@ -10,6 +10,7 @@ import {
 	selectMenuActions,
 	textSelectMenu
 } from '@/screens/reader/scripts/text-selection-scripts'
+import { autoScrollScript } from '@/screens/reader/scripts/auto-scroll'
 import { utilsScripts } from '@/screens/reader/scripts/utils-scripts'
 import type { ReactionByBookOutput } from '@/shared/api-client'
 
@@ -57,6 +58,7 @@ export const composeReaderViewHtml = ({
 
 	<script>
 		${utilsScripts}
+		${autoScrollScript}
 		${calculateProgress}
 		${markSelectScript}
 

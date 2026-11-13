@@ -10,6 +10,7 @@ import {
 	useDailyGoalCelebrationStore
 } from '@/utils/daily-goal-celebration'
 import { haptics } from '@/utils/haptics'
+import { syncPersonProperties, trackEvent } from '@/utils/posthog'
 import { useQueryClient } from '@tanstack/react-query'
 import type { AxiosResponse } from 'axios'
 import { type FC, useCallback, useEffect, useRef, useState } from 'react'
@@ -104,6 +105,16 @@ export const ReaderGoalCelebration: FC<ReaderGoalCelebrationProperties> = ({
 				nextStreak === 1 ? '1 day streak' : `${nextStreak} days streak`
 
 			haptics.celebrate()
+			trackEvent('daily_goal_completed', {
+				goal_minutes: goalMinutes,
+				streak_days: nextStreak,
+				reading_time_ms: totalTodayMs,
+				source: 'reader'
+			})
+			syncPersonProperties({
+				goal_minutes: goalMinutes,
+				streak_days: nextStreak
+			})
 			setCelebrationState(previous => ({
 				visible: true,
 				triggerKey: previous.triggerKey + 1,

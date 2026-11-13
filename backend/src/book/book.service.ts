@@ -1,4 +1,5 @@
-import { HttpStatus, Injectable } from '@nestjs/common'
+import { HttpStatus, Injectable, Optional } from '@nestjs/common'
+import { PosthogService } from '../posthog/posthog.service.js'
 import { adminErrors, globalErrors } from '../shared/errors.js'
 import { slugify } from '../shared/helpers/slugify.js'
 import { StorageService } from '../storage/storage.service.js'
@@ -27,7 +28,8 @@ const FALLBACK_TITLE = 'Untitled book'
 export class BookService {
 	constructor(
 		private readonly prisma: PrismaService,
-		private storageService: StorageService
+		private storageService: StorageService,
+		@Optional() private readonly posthog?: PosthogService
 	) {}
 
 	async infoBySlug(slug: string, userId?: string | null) {
@@ -71,17 +73,42 @@ export class BookService {
 			file.mimetype === 'application/epub+zip' ||
 			file.originalname?.toLowerCase().endsWith('.epub')
 		if (!file.buffer || !isEpub) {
+			this.posthog?.capture({
+				event: 'book_upload_rejected',
+				properties: {
+					reason: 'invalid_epub_file',
+					mimetype: file.mimetype,
+					file_size_bytes: file.size ?? file.buffer?.length ?? 0
+				}
+			})
 			throw serverError(HttpStatus.BAD_REQUEST, adminErrors.invalidFile)
 		}
 
 		let metadata: Awaited<ReturnType<typeof extractEpubMetadata>>
 		try {
 			metadata = await extractEpubMetadata(file.buffer)
-		} catch {
+		} catch (error) {
+			this.posthog?.capture({
+				event: 'book_upload_rejected',
+				properties: {
+					reason: 'metadata_parse_failed',
+					mimetype: file.mimetype,
+					file_size_bytes: file.size ?? file.buffer.length,
+					error_message:
+						error instanceof Error ? error.message : String(error)
+				}
+			})
 			throw serverError(HttpStatus.BAD_REQUEST, adminErrors.invalidFile)
 		}
 
 		if (!metadata.chaptersCount) {
+			this.posthog?.capture({
+				event: 'book_upload_rejected',
+				properties: {
+					reason: 'empty_chapters',
+					file_size_bytes: file.size ?? file.buffer.length
+				}
+			})
 			throw serverError(HttpStatus.BAD_REQUEST, adminErrors.invalidFile)
 		}
 
@@ -153,11 +180,41 @@ export class BookService {
 			},
 			select: {
 				slug: true,
-				title: true
+				title: true,
+				owner: {
+					select: {
+						email: true
+					}
+				}
 			}
 		})
 
-		return book
+		const ownerEmail = book.owner?.email
+		if (ownerEmail) {
+			this.posthog?.setPersonProperties(ownerEmail, {
+				has_uploaded_books: true,
+				last_uploaded_book_slug: book.slug,
+				last_uploaded_book_title: book.title
+			})
+		}
+		this.posthog?.capture({
+			distinctId: ownerEmail,
+			event: 'book_uploaded_server',
+			properties: {
+				book_slug: book.slug,
+				book_title: book.title,
+				chapters_count: metadata.chaptersCount,
+				pages_count: metadata.pagesCount,
+				reading_time_minutes: metadata.readingTime,
+				file_size_bytes: file.size ?? file.buffer.length,
+				book_source: 'user_upload'
+			}
+		})
+
+		return {
+			slug: book.slug,
+			title: book.title
+		}
 	}
 
 	private normalizeTitle(raw: string) {

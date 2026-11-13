@@ -9,7 +9,18 @@ import {
 	reportError
 } from '@/utils/error-tracking'
 import { clientStorage } from '@/utils/mmkv-wrapper'
-import { posthog } from '@/utils/posthog'
+import { useAuthStore } from '@/screens/auth/store/auth-store'
+import { useCustomizationStore } from '@/screens/reader/components/reader-customization/customization-store'
+import { useFocusStore } from '@/screens/reader/functions/focus-store'
+import { useReadingProgressStore } from '@/screens/reader/functions/useReadingProgress/progress-store'
+import {
+	flushAnalytics,
+	identifyUser,
+	posthog,
+	registerSuperProperties,
+	syncPersonProperties,
+	trackEvent
+} from '@/utils/posthog'
 import { infoToast } from '@/utils/toast'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import NetInfo, { useNetInfo } from '@react-native-community/netinfo'
@@ -25,7 +36,9 @@ import {
 	SpaceGrotesk_700Bold
 } from '@expo-google-fonts/space-grotesk'
 import { loadAsync } from 'expo-font'
+import * as Application from 'expo-application'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { AppState, Platform } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated'
@@ -81,6 +94,109 @@ const spaceGrotesk = {
 	'SpaceGrotesk-Bold': SpaceGrotesk_700Bold
 }
 
+const AnalyticsLifecycleSync = () => {
+	const syncedStartupRef = useRef(false)
+
+	useEffect(() => {
+		const subscription = AppState.addEventListener('change', nextState => {
+			if (nextState === 'background' || nextState === 'inactive') {
+				void flushAnalytics()
+			}
+		})
+		return () => subscription.remove()
+	}, [])
+
+	useEffect(() => {
+		const trySyncStartup = () => {
+			if (syncedStartupRef.current) return
+			if (
+				!useAuthStore.persist.hasHydrated() ||
+				!useCustomizationStore.persist.hasHydrated() ||
+				!useFocusStore.persist.hasHydrated() ||
+				!useReadingProgressStore.persist.hasHydrated()
+			) {
+				return
+			}
+
+			syncedStartupRef.current = true
+			const authState = useAuthStore.getState()
+			const customization = useCustomizationStore.getState()
+			const focus = useFocusStore.getState()
+			const progress = useReadingProgressStore.getState()
+			const nowIso = new Date().toISOString()
+
+			if (authState.user?.email) {
+				identifyUser(authState.user, {
+					authProvider: authState.lastAuthProvider,
+					authType: authState.authType
+				})
+			}
+
+			const customizationProps = {
+				reader_theme: customization.colorScheme.slug,
+				reader_theme_title: customization.colorScheme.title,
+				reader_font: customization.font.fontFamily,
+				reader_font_title: customization.font.title,
+				reader_font_size: customization.fontSize,
+				reader_line_height: customization.lineHeight,
+				reader_padding: customization.padding,
+				focus_scroll_speed: focus.scrollSpeed
+			}
+
+			registerSuperProperties({
+				...customizationProps,
+				is_authenticated: Boolean(authState.user?.email),
+				...(authState.lastAuthProvider
+					? { auth_provider: authState.lastAuthProvider }
+					: {})
+			})
+
+			syncPersonProperties(
+				{
+					...customizationProps,
+					is_authenticated: Boolean(authState.user?.email),
+					last_seen_at: nowIso,
+					...(Application.nativeApplicationVersion
+						? { app_version: Application.nativeApplicationVersion }
+						: {}),
+					platform: Platform.OS
+				},
+				{
+					first_seen_at: nowIso,
+					...(Application.nativeApplicationVersion
+						? { first_seen_app_version: Application.nativeApplicationVersion }
+						: {}),
+					first_seen_os: Platform.OS
+				}
+			)
+
+			trackEvent('app_entered', {
+				is_authenticated: Boolean(authState.user?.email),
+				initial_screen: authState.user ? 'Main' : 'Welcome',
+				auth_provider: authState.lastAuthProvider ?? undefined,
+				...customizationProps,
+				unsynced_reading_sessions_count: progress.history.length
+			})
+		}
+
+		trySyncStartup()
+		const unsubscribers = [
+			useAuthStore.persist.onFinishHydration(trySyncStartup),
+			useCustomizationStore.persist.onFinishHydration(trySyncStartup),
+			useFocusStore.persist.onFinishHydration(trySyncStartup),
+			useReadingProgressStore.persist.onFinishHydration(trySyncStartup)
+		]
+
+		return () => {
+			for (const unsub of unsubscribers) {
+				unsub?.()
+			}
+		}
+	}, [])
+
+	return null
+}
+
 const AnalyticsProvider = ({ children }: { children: ReactNode }) => {
 	if (!posthog) return children
 	return (
@@ -90,6 +206,7 @@ const AnalyticsProvider = ({ children }: { children: ReactNode }) => {
 				captureScreens: false,
 				captureTouches: false
 			}}>
+			<AnalyticsLifecycleSync />
 			{children}
 		</PostHogProvider>
 	)

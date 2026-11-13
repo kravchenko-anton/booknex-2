@@ -453,6 +453,9 @@ html, body { font-family: serif; height: 100vh; overflow: hidden; }
 		const { utilsScripts } = loadMobileModule('scripts/utils-scripts.ts') as {
 			utilsScripts: string
 		}
+		const { autoScrollScript } = loadMobileModule('scripts/auto-scroll.ts') as {
+			autoScrollScript: string
+		}
 		const { getStyleTag, getReaderTopPadding } = loadMobileModule(
 			'injections/styles-injection.ts',
 			{
@@ -466,6 +469,7 @@ html, body { font-family: serif; height: 100vh; overflow: hidden; }
 		const { composeReaderViewHtml } = loadMobileModule(
 			'injections/compose-html-injection.ts',
 			{
+				'@/screens/reader/scripts/auto-scroll': { autoScrollScript },
 				'@/screens/reader/scripts/calculate-progress': {
 					calculateProgress,
 					scrollCalculateProgress
@@ -512,7 +516,7 @@ html, body { font-family: serif; height: 100vh; overflow: hidden; }
 		})
 
 		const expectedTopPadding = getReaderTopPadding(14, 44)
-		expect(expectedTopPadding).toBe(70)
+		expect(expectedTopPadding).toBe(102)
 		expect(themeCss).toContain(`padding-top: ${expectedTopPadding}px !important`)
 		expect(themeCss).toContain('overflow: visible !important;')
 		expect(themeCss).not.toContain('overscroll-behavior: none')
@@ -612,8 +616,18 @@ html, body { font-family: serif; height: 100vh; overflow: hidden; }
 		expect(latestChapterPayload.chapter?.chapterLink).toBe('epub-sec-2')
 		expect(latestChapterPayload.chapter?.chapterTitle).toBe('Chapter 2')
 
-		// 3. scrollToProgress(0.5) scrolls to half of scrollable height (1100px).
+		// 3. scrollToProgress(0.5) scrolls to half of scrollable height (1100px) and syncs auto-scroll virtualTop.
 		win.scrollToProgress(0.5)
 		expect(scrollCalls[scrollCalls.length - 1]?.top).toBe(1100)
+		const autoScrollApi = dom.window as unknown as {
+			setFocusAutoScroll: (enabled: boolean, pxPerSec?: number) => void
+			updateFocusScrollSpeed: (pxPerSec: number) => void
+			__readerAutoScrollState: { virtualTop: number; pxPerSec: number }
+		}
+		expect(typeof autoScrollApi.setFocusAutoScroll).toBe('function')
+		expect(typeof autoScrollApi.updateFocusScrollSpeed).toBe('function')
+		expect(autoScrollApi.__readerAutoScrollState.virtualTop).toBe(1100)
+		autoScrollApi.updateFocusScrollSpeed(28)
+		expect(autoScrollApi.__readerAutoScrollState.pxPerSec).toBe(28)
 	})
 })

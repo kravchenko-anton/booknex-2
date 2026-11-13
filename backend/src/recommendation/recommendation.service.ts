@@ -1,5 +1,6 @@
 import { ReturnGenreObject } from '../genre/return.genre.object.js'
-import { HttpStatus, Injectable } from '@nestjs/common'
+import { HttpStatus, Injectable, Optional } from '@nestjs/common'
+import { PosthogService } from '../posthog/posthog.service.js'
 import { adminErrors } from '../shared/errors.js'
 import { serverError } from '../utils/helpers/server-error.js'
 import { PrismaService } from '../utils/services/prisma.service.js'
@@ -7,7 +8,10 @@ import type { UpdateRecommendationDto } from './recommendation.dto.js'
 
 @Injectable()
 export class RecommendationService {
-	constructor(private prisma: PrismaService) {}
+	constructor(
+		private prisma: PrismaService,
+		@Optional() private readonly posthog?: PosthogService
+	) {}
 
 	async userSelectedGenresById(userId: string) {
 		const userSelectedGenres = await this.prisma.user.findUnique({
@@ -32,16 +36,34 @@ export class RecommendationService {
 				}
 			},
 			select: {
-				id: true
+				id: true,
+				name: true
 			}
 		})
 
-		await this.prisma.user.update({
+		const updatedUser = await this.prisma.user.update({
 			where: { id },
 			data: {
 				selectedGenres: {
-					set: selectedGenres
+					set: selectedGenres.map(genre => ({ id: genre.id }))
 				}
+			},
+			select: {
+				email: true
+			}
+		})
+
+		const genreNames = selectedGenres.map(genre => genre.name)
+		this.posthog?.setPersonProperties(updatedUser.email, {
+			selected_genres: genreNames,
+			selected_genres_count: genreNames.length
+		})
+		this.posthog?.capture({
+			distinctId: updatedUser.email,
+			event: 'recommendations_updated_server',
+			properties: {
+				genres_count: genreNames.length,
+				genre_names: genreNames
 			}
 		})
 	}

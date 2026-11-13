@@ -1,5 +1,6 @@
 import { haptics } from '@/utils/haptics'
 import { trackMetric } from '@/utils/metrics'
+import { trackEvent } from '@/utils/posthog'
 import { errorToast } from '@/utils/toast'
 import api from '@/api'
 import { AnimatedIcon } from '@/ui'
@@ -19,9 +20,10 @@ import {
 
 interface SaveButtonProperties {
 	slug: string
+	bookTitle?: string
 }
 
-const SaveButton: FC<SaveButtonProperties> = ({ slug }) => {
+const SaveButton: FC<SaveButtonProperties> = ({ slug, bookTitle }) => {
 	const queryClient = useQueryClient()
 	const popScale = useSharedValue(1)
 
@@ -32,15 +34,15 @@ const SaveButton: FC<SaveButtonProperties> = ({ slug }) => {
 	const { mutateAsync: toggleSave, isPending: toggleSaveLoading } = useMutation(
 		{
 			mutationKey: MutationKeys.book.toggleSaveBySlug,
-			mutationFn: (slug: string) => api.user.toggleSave(slug),
-			onSuccess: async () => {
+			mutationFn: (bookSlug: string) => api.user.toggleSave(bookSlug),
+			onSuccess: async (_data, bookSlug) => {
 				await queryClient.invalidateQueries({
-					queryKey: QueryKeys.book.isSaved(slug)
+					queryKey: QueryKeys.book.isSaved(bookSlug)
 				})
 				await queryClient.invalidateQueries({
 					queryKey: QueryKeys.library
 				})
-				trackMetric('toggle-save', 1, { slug })
+				trackMetric('toggle-save', 1, { slug: bookSlug }, { skipPostHog: true })
 			}
 		}
 	)
@@ -56,6 +58,12 @@ const SaveButton: FC<SaveButtonProperties> = ({ slug }) => {
 		haptics.selection()
 		void toggleSave(slug)
 			.then(() => {
+				trackEvent('book_saved_toggled', {
+					book_slug: slug,
+					...(bookTitle ? { book_title: bookTitle } : {}),
+					saved: !wasSaved,
+					action: wasSaved ? 'unsave' : 'save'
+				})
 				if (!wasSaved) {
 					haptics.success()
 					popScale.value = withSequence(

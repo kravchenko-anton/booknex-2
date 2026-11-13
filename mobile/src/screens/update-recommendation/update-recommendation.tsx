@@ -10,6 +10,7 @@ import type { UpdateRecommendationDto } from '@/shared/api-client'
 import { SvgButton } from '@/ui/svg-button/svg-button'
 import { Color } from '@/shared/colors'
 import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
+import { syncPersonProperties, trackEvent } from '@/utils/posthog'
 import { Close } from '@/shared/icons/react-native'
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
@@ -150,6 +151,19 @@ const UpdateRecommendation = () => {
 					onPress={async () => {
 						try {
 							await update({ genreSlugs: selectedGenres })
+							const selectedGenreNames =
+								genres
+									?.filter(genre => selectedGenres.includes(genre.id))
+									.map(genre => genre.name) ?? []
+							trackEvent('recommendations_updated', {
+								genres_count: selectedGenres.length,
+								genre_ids: selectedGenres,
+								genre_names: selectedGenreNames
+							})
+							syncPersonProperties({
+								selected_genres: selectedGenreNames,
+								selected_genres_count: selectedGenreNames.length
+							})
 							await queryClient.invalidateQueries({
 								queryKey: QueryKeys.featured
 							})

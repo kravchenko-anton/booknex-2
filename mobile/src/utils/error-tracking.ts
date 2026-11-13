@@ -49,7 +49,7 @@ export interface TrackedErrorRecord {
 }
 
 interface AnalyticsErrorSink {
-	captureError: (record: TrackedErrorRecord) => void
+	captureError: (record: TrackedErrorRecord, resolvedError?: Error) => void
 	addBreadcrumb: (action: string, data?: Record<string, unknown>) => void
 }
 
@@ -523,6 +523,8 @@ export const reportError = (
 		printDevError(record)
 	}
 
+	const resolvedError = toSentryError(error, record)
+
 	if (env.SENTRY_DNC && !context.skipSentry) {
 		try {
 			Sentry.withScope(scope => {
@@ -555,7 +557,7 @@ export const reportError = (
 					http: record.http,
 					extra: record.extra
 				})
-				Sentry.captureException(toSentryError(error, record))
+				Sentry.captureException(resolvedError)
 			})
 		} catch {
 			// Telemetry must never break user flows.
@@ -563,7 +565,7 @@ export const reportError = (
 	}
 
 	try {
-		analyticsSink?.captureError(record)
+		analyticsSink?.captureError(record, resolvedError)
 	} catch {
 		// Telemetry must never break user flows.
 	}

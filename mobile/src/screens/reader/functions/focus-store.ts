@@ -94,16 +94,57 @@ interface FocusStoreActions {
 	resetScrollSpeed: () => void
 }
 
+import {
+	registerSuperProperties,
+	syncPersonProperties,
+	trackEvent
+} from '@/utils/posthog'
+
 export const useFocusStore = create<FocusStoreState & FocusStoreActions>()(
 	persist(
-		set => ({
+		(set, get) => ({
 			scrollSpeed: FOCUS_SPEED_DEFAULT,
-			setScrollSpeed: speed => set({ scrollSpeed: clampScrollSpeed(speed) }),
-			stepScrollSpeed: delta =>
-				set(state => ({
-					scrollSpeed: clampScrollSpeed(state.scrollSpeed + delta)
-				})),
-			resetScrollSpeed: () => set({ scrollSpeed: FOCUS_SPEED_DEFAULT })
+			setScrollSpeed: speed => {
+				const previous = get().scrollSpeed
+				const next = clampScrollSpeed(speed)
+				set({ scrollSpeed: next })
+				registerSuperProperties({ focus_scroll_speed: next })
+				syncPersonProperties({ focus_scroll_speed: next })
+				if (next !== previous) {
+					trackEvent('focus_speed_changed', {
+						scroll_speed: next,
+						previous_scroll_speed: previous,
+						estimated_wpm: estimateFocusWpm(next)
+					})
+				}
+			},
+			stepScrollSpeed: delta => {
+				const previous = get().scrollSpeed
+				const next = clampScrollSpeed(previous + delta)
+				set({ scrollSpeed: next })
+				registerSuperProperties({ focus_scroll_speed: next })
+				syncPersonProperties({ focus_scroll_speed: next })
+				if (next !== previous) {
+					trackEvent('focus_speed_changed', {
+						scroll_speed: next,
+						previous_scroll_speed: previous,
+						estimated_wpm: estimateFocusWpm(next)
+					})
+				}
+			},
+			resetScrollSpeed: () => {
+				const previous = get().scrollSpeed
+				set({ scrollSpeed: FOCUS_SPEED_DEFAULT })
+				registerSuperProperties({ focus_scroll_speed: FOCUS_SPEED_DEFAULT })
+				syncPersonProperties({ focus_scroll_speed: FOCUS_SPEED_DEFAULT })
+				if (previous !== FOCUS_SPEED_DEFAULT) {
+					trackEvent('focus_speed_changed', {
+						scroll_speed: FOCUS_SPEED_DEFAULT,
+						previous_scroll_speed: previous,
+						estimated_wpm: estimateFocusWpm(FOCUS_SPEED_DEFAULT)
+					})
+				}
+			}
 		}),
 		{
 			name: 'reader-focus-storage',

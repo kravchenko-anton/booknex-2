@@ -55,7 +55,12 @@ export const ThemeStyleSettings: FC<ThemeStyleSettingsProperties> = ({
 								: Color.transparent
 					}}
 					onPress={() => {
-						trackMetric('change-theme')
+						trackMetric(
+							'change-theme',
+							1,
+							{ theme_slug: theme.slug, theme_title: theme.title },
+							{ skipPostHog: true }
+						)
 						changeTheme(theme.slug)
 					}}>
 					<Title

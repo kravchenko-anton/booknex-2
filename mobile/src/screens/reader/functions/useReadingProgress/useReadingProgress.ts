@@ -1,7 +1,9 @@
 import { useTypedNavigation } from '@/hooks'
+import type { FocusStatus } from '@/screens/reader/functions/focus-store'
 import type { WebviewMessageType } from '@/screens/reader/functions/useReaderMessage'
 import { useReadingProgressStore } from '@/screens/reader/functions/useReadingProgress/progress-store'
 import { getTimeDate } from '@/shared/utils'
+import { trackEvent } from '@/utils/posthog'
 import { useIsFocused } from '@react-navigation/native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, type AppStateStatus } from 'react-native'
@@ -9,6 +11,8 @@ import { AppState, type AppStateStatus } from 'react-native'
 const IDLE_PAUSE_MS = 45_000
 const SESSION_MAX_MS = 5 * 60 * 1000
 const SCROLL_ACTIVITY_THRESHOLD_PX = 2
+const PERIODIC_PERSIST_INTERVAL_MS = 5_000
+const READING_MILESTONES = [10, 25, 50, 75, 90, 98] as const
 
 interface ReadingProgressProperties {
 	slug: string
@@ -54,10 +58,22 @@ export const useReadingProgress = ({
 		}
 	})
 
+	const [focusStatus, setFocusStatus] = useState<FocusStatus>('idle')
+	const [liveFocusMs, setLiveFocusMs] = useState(0)
+	const [liveTotalMs, setLiveTotalMs] = useState(0)
+
 	const sessionKeyRef = useRef(readingSessionKey)
 	const activeMsRef = useRef(0)
 	const segmentStartedAtRef = useRef<number | null>(null)
 	const lastActivityAtRef = useRef(getTimeDate().getTime())
+
+	const focusStatusRef = useRef<FocusStatus>('idle')
+	const chunkFocusMsRef = useRef(0)
+	const focusSegmentStartedAtRef = useRef<number | null>(null)
+	const visitCompletedFocusMsRef = useRef(0)
+	const visitCompletedTotalMsRef = useRef(0)
+	const lastPeriodicPersistAtRef = useRef(0)
+
 	const lastProgressValueRef = useRef<number | null>(null)
 	const lastScrollTopRef = useRef<number | null>(null)
 	const lastPayloadRef = useRef<Pick<
@@ -73,6 +89,11 @@ export const useReadingProgress = ({
 	const startProgressRef = useRef(0)
 	const sessionStartDateRef = useRef(getTimeDate())
 	const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+	const milestonesHitRef = useRef<Set<number>>(new Set())
+
+	useEffect(() => {
+		milestonesHitRef.current.clear()
+	}, [slug])
 
 	sessionKeyRef.current = readingSessionKey
 	isFocusedRef.current = isScreenFocused
@@ -98,16 +119,53 @@ export const useReadingProgress = ({
 		)
 	}, [])
 
+	const getChunkFocusMs = useCallback((atNow = getTimeDate().getTime()) => {
+		if (
+			focusStatusRef.current !== 'running' ||
+			focusSegmentStartedAtRef.current == null
+		) {
+			return chunkFocusMsRef.current
+		}
+		return (
+			chunkFocusMsRef.current +
+			Math.max(0, atNow - focusSegmentStartedAtRef.current)
+		)
+	}, [])
+
+	const getChunkTotalMs = useCallback(
+		(atNow = getTimeDate().getTime()) =>
+			Math.max(getActiveMs(atNow), getChunkFocusMs(atNow)),
+		[getActiveMs, getChunkFocusMs]
+	)
+
+	const getVisitFocusMs = useCallback(
+		(atNow = getTimeDate().getTime()) =>
+			visitCompletedFocusMsRef.current + getChunkFocusMs(atNow),
+		[getChunkFocusMs]
+	)
+
+	const getVisitTotalMs = useCallback(
+		(atNow = getTimeDate().getTime()) =>
+			Math.max(
+				visitCompletedTotalMsRef.current + getChunkTotalMs(atNow),
+				getVisitFocusMs(atNow)
+			),
+		[getChunkTotalMs, getVisitFocusMs]
+	)
+
 	const persistProgress = useCallback(
 		(
 			payload: Pick<
 				WebviewMessageType['payload'],
 				'chapter' | 'progress' | 'scrollTop'
 			>,
-			activeMs: number,
+			focusMs: number,
+			totalMs: number,
 			sessionId: string,
 			startFromReadingScreen = !isRemovingRef.current && isFocusedRef.current
 		) => {
+			const safeFocus = Math.max(0, Math.round(focusMs))
+			const safeTotal = Math.max(safeFocus, Math.round(totalMs))
 			newProgress({
 				startFromReadingScreen,
 				id: sessionId,
@@ -118,7 +176,9 @@ export const useReadingProgress = ({
 				scrollPosition: payload.scrollTop,
 				endDate: getTimeDate() as unknown as string,
 				startDate: sessionStartDateRef.current as unknown as string,
-				readingTimeMs: Math.max(0, Math.round(activeMs))
+				readingTimeMs: safeFocus,
+				focusTimeMs: safeFocus,
+				totalTimeMs: safeTotal
 			})
 		},
 		[newProgress, slug]
@@ -130,6 +190,9 @@ export const useReadingProgress = ({
 			setReadingSessionKey(nextKey)
 			sessionKeyRef.current = nextKey
 			activeMsRef.current = 0
+			chunkFocusMsRef.current = 0
+			focusSegmentStartedAtRef.current =
+				focusStatusRef.current === 'running' && !keepPaused ? atNow : null
 			sessionStartDateRef.current = new Date(atNow)
 			startProgressRef.current = carryStartProgress
 			lastActivityAtRef.current = atNow
@@ -157,22 +220,29 @@ export const useReadingProgress = ({
 				segmentStartedAtRef.current = null
 				isPausedRef.current = true
 			}
+			const chunkFocus = getChunkFocusMs(atNow)
+			const chunkTotal = Math.max(activeMsRef.current, chunkFocus)
 			if (
 				options?.persist &&
 				hasBaselineRef.current &&
 				lastPayloadRef.current &&
-				activeMsRef.current > 0
+				chunkTotal > 0
 			) {
-				const capped = Math.min(activeMsRef.current, SESSION_MAX_MS)
+				const cappedFocus = Math.min(chunkFocus, SESSION_MAX_MS)
+				const cappedTotal = Math.min(
+					Math.max(chunkTotal, cappedFocus),
+					SESSION_MAX_MS
+				)
 				persistProgress(
 					lastPayloadRef.current,
-					capped,
+					cappedFocus,
+					cappedTotal,
 					sessionKeyRef.current,
 					options.startFromReadingScreen
 				)
 			}
 		},
-		[clearIdleTimer, getActiveMs, persistProgress]
+		[clearIdleTimer, getActiveMs, getChunkFocusMs, persistProgress]
 	)
 
 	const scheduleIdlePause = useCallback(() => {
@@ -186,6 +256,11 @@ export const useReadingProgress = ({
 			return
 		}
 		idleTimerRef.current = setTimeout(() => {
+			if (focusStatusRef.current === 'running') {
+				lastActivityAtRef.current = getTimeDate().getTime()
+				scheduleIdlePause()
+				return
+			}
 			const cutoff = lastActivityAtRef.current + IDLE_PAUSE_MS
 			pauseTimer(cutoff, { persist: true })
 		}, IDLE_PAUSE_MS)
@@ -217,6 +292,125 @@ export const useReadingProgress = ({
 		[scheduleIdlePause]
 	)
 
+	const pauseFocus = useCallback(
+		(
+			nextStatus: Exclude<FocusStatus, 'running'> = 'paused',
+			options?: { persist?: boolean; startFromReadingScreen?: boolean }
+		) => {
+			const atNow = getTimeDate().getTime()
+			if (
+				focusStatusRef.current === 'running' &&
+				focusSegmentStartedAtRef.current != null
+			) {
+				chunkFocusMsRef.current += Math.max(
+					0,
+					atNow - focusSegmentStartedAtRef.current
+				)
+				focusSegmentStartedAtRef.current = null
+			}
+			if (focusStatusRef.current !== nextStatus) {
+				focusStatusRef.current = nextStatus
+				setFocusStatus(nextStatus)
+			}
+			setLiveFocusMs(getVisitFocusMs(atNow))
+			setLiveTotalMs(getVisitTotalMs(atNow))
+
+			if (
+				options?.persist &&
+				hasBaselineRef.current &&
+				lastPayloadRef.current &&
+				getChunkTotalMs(atNow) > 0
+			) {
+				const cappedFocus = Math.min(chunkFocusMsRef.current, SESSION_MAX_MS)
+				const cappedTotal = Math.min(
+					Math.max(getChunkTotalMs(atNow), cappedFocus),
+					SESSION_MAX_MS
+				)
+				persistProgress(
+					lastPayloadRef.current,
+					cappedFocus,
+					cappedTotal,
+					sessionKeyRef.current,
+					options.startFromReadingScreen
+				)
+			}
+		},
+		[getChunkTotalMs, getVisitFocusMs, getVisitTotalMs, persistProgress]
+	)
+
+	const startFocus = useCallback(() => {
+		if (
+			readerLoadingRef.current ||
+			!isFocusedRef.current ||
+			isRemovingRef.current ||
+			AppState.currentState !== 'active'
+		) {
+			return false
+		}
+		if (focusStatusRef.current === 'running') {
+			return true
+		}
+		const atNow = getTimeDate().getTime()
+		lastActivityAtRef.current = atNow
+		resumeTimer(atNow)
+		focusSegmentStartedAtRef.current = atNow
+		focusStatusRef.current = 'running'
+		setFocusStatus('running')
+		setLiveFocusMs(getVisitFocusMs(atNow))
+		setLiveTotalMs(getVisitTotalMs(atNow))
+		return true
+	}, [getVisitFocusMs, getVisitTotalMs, resumeTimer])
+
+	const toggleFocus = useCallback(() => {
+		if (focusStatusRef.current === 'running') {
+			pauseFocus('paused', { persist: true })
+			return false
+		}
+		return startFocus()
+	}, [pauseFocus, startFocus])
+
+	const rolloverIfNeeded = useCallback(
+		(
+			payload: Pick<
+				WebviewMessageType['payload'],
+				'chapter' | 'progress' | 'scrollTop'
+			>,
+			atNow: number
+		) => {
+			const chunkFocus = getChunkFocusMs(atNow)
+			const chunkTotal = getChunkTotalMs(atNow)
+			if (chunkFocus < SESSION_MAX_MS && chunkTotal < SESSION_MAX_MS) {
+				return false
+			}
+			const finalFocus = Math.min(SESSION_MAX_MS, Math.round(chunkFocus))
+			const finalTotal = Math.min(
+				SESSION_MAX_MS,
+				Math.max(finalFocus, Math.round(chunkTotal))
+			)
+			persistProgress(payload, finalFocus, finalTotal, sessionKeyRef.current)
+			visitCompletedFocusMsRef.current += finalFocus
+			visitCompletedTotalMsRef.current += finalTotal
+
+			const shouldKeepPaused =
+				(isPausedRef.current && focusStatusRef.current !== 'running') ||
+				readerLoadingRef.current ||
+				!isFocusedRef.current ||
+				AppState.currentState !== 'active'
+			beginNewSession(payload.progress, atNow, shouldKeepPaused)
+			if (!isPausedRef.current) {
+				scheduleIdlePause()
+			}
+			return true
+		},
+		[
+			beginNewSession,
+			getChunkFocusMs,
+			getChunkTotalMs,
+			persistProgress,
+			scheduleIdlePause
+		]
+	)
+
 	const markReadingActivity = useCallback(
 		(atNow = getTimeDate().getTime()) => {
 			if (
@@ -231,6 +425,7 @@ export const useReadingProgress = ({
 			// freeze the old segment at the idle cutoff before starting a new active span.
 			if (
 				!isPausedRef.current &&
+				focusStatusRef.current !== 'running' &&
 				atNow - lastActivityAtRef.current >= IDLE_PAUSE_MS
 			) {
 				pauseTimer(lastActivityAtRef.current + IDLE_PAUSE_MS, { persist: true })
@@ -249,12 +444,75 @@ export const useReadingProgress = ({
 		if (!readerLoading && isScreenFocused && AppState.currentState === 'active') {
 			resumeTimer(getTimeDate().getTime())
 		} else {
+			pauseFocus('paused', {
+				persist: false,
+				startFromReadingScreen: isFocusedRef.current && !isRemovingRef.current
+			})
 			pauseTimer(getTimeDate().getTime(), {
 				persist: true,
 				startFromReadingScreen: isFocusedRef.current && !isRemovingRef.current
 			})
 		}
-	}, [isScreenFocused, pauseTimer, readerLoading, resumeTimer])
+	}, [isScreenFocused, pauseFocus, pauseTimer, readerLoading, resumeTimer])
+
+	useEffect(() => {
+		if (readerLoading || !isScreenFocused) {
+			return
+		}
+		const interval = setInterval(() => {
+			if (
+				readerLoadingRef.current ||
+				!isFocusedRef.current ||
+				isRemovingRef.current ||
+				AppState.currentState !== 'active'
+			) {
+				return
+			}
+			const now = getTimeDate().getTime()
+			if (focusStatusRef.current === 'running') {
+				lastActivityAtRef.current = now
+				if (isPausedRef.current) {
+					resumeTimer(now)
+				}
+			}
+
+			setLiveFocusMs(getVisitFocusMs(now))
+			setLiveTotalMs(getVisitTotalMs(now))
+
+			if (
+				hasBaselineRef.current &&
+				lastPayloadRef.current &&
+				now - lastPeriodicPersistAtRef.current >= PERIODIC_PERSIST_INTERVAL_MS
+			) {
+				lastPeriodicPersistAtRef.current = now
+				const rolled = rolloverIfNeeded(lastPayloadRef.current, now)
+				if (!rolled) {
+					const chunkFocus = getChunkFocusMs(now)
+					const chunkTotal = getChunkTotalMs(now)
+					if (chunkTotal > 0 || chunkFocus > 0) {
+						persistProgress(
+							lastPayloadRef.current,
+							chunkFocus,
+							chunkTotal,
+							sessionKeyRef.current
+						)
+					}
+				}
+			}
+		}, 1000)
+
+		return () => clearInterval(interval)
+	}, [
+		getChunkFocusMs,
+		getChunkTotalMs,
+		getVisitFocusMs,
+		getVisitTotalMs,
+		isScreenFocused,
+		persistProgress,
+		readerLoading,
+		resumeTimer,
+		rolloverIfNeeded
+	])
 
 	useEffect(() => {
 		const onAppState = (nextAppState: AppStateStatus) => {
@@ -264,6 +522,7 @@ export const useReadingProgress = ({
 				return
 			}
 			if (nextAppState === 'background' || nextAppState === 'inactive') {
+				pauseFocus('paused', { persist: false, startFromReadingScreen: true })
 				pauseTimer(now, { persist: true, startFromReadingScreen: true })
 			}
 		}
@@ -272,6 +531,7 @@ export const useReadingProgress = ({
 
 		const beforeLeave = addListener('beforeRemove', () => {
 			isRemovingRef.current = true
+			pauseFocus('paused', { persist: false, startFromReadingScreen: false })
 			pauseTimer(getTimeDate().getTime(), {
 				persist: true,
 				startFromReadingScreen: false
@@ -284,6 +544,7 @@ export const useReadingProgress = ({
 
 		return () => {
 			clearIdleTimer()
+			pauseFocus('paused', { persist: false, startFromReadingScreen: false })
 			pauseTimer(getTimeDate().getTime(), {
 				persist: true,
 				startFromReadingScreen: false
@@ -291,7 +552,14 @@ export const useReadingProgress = ({
 			beforeLeave()
 			appStateListener.remove()
 		}
-	}, [addListener, clearIdleTimer, pauseTimer, resumeTimer, updateStartFromReadingScreen])
+	}, [
+		addListener,
+		clearIdleTimer,
+		pauseFocus,
+		pauseTimer,
+		resumeTimer,
+		updateStartFromReadingScreen
+	])
 
 	const clearProgress = () => {
 		setScrollPosition(0)
@@ -341,6 +609,9 @@ export const useReadingProgress = ({
 			startProgressRef.current = safeProgress
 			lastProgressValueRef.current = safeProgress
 			lastScrollTopRef.current = safeScrollTop
+			milestonesHitRef.current = new Set(
+				READING_MILESTONES.filter(milestone => milestone <= safeProgress)
+			)
 			if (!readerLoadingRef.current && isFocusedRef.current) {
 				lastActivityAtRef.current = now
 				if (isPausedRef.current && AppState.currentState === 'active') {
@@ -360,7 +631,7 @@ export const useReadingProgress = ({
 			Math.abs(safeScrollTop - lastScrollTopRef.current) >
 				SCROLL_ACTIVITY_THRESHOLD_PX
 
-		if (progressChanged || scrollMoved) {
+		if (progressChanged || scrollMoved || focusStatusRef.current === 'running') {
 			lastProgressValueRef.current = safeProgress
 			lastScrollTopRef.current = safeScrollTop
 			markReadingActivity(now)
@@ -371,33 +642,49 @@ export const useReadingProgress = ({
 			pauseTimer(lastActivityAtRef.current + IDLE_PAUSE_MS, { persist: true })
 		}
 
-		const activeMs = getActiveMs(now)
-
-		if (activeMs >= SESSION_MAX_MS) {
-			persistProgress(nextPayload, SESSION_MAX_MS, sessionKeyRef.current)
-			beginNewSession(
-				safeProgress,
-				now,
-				isPausedRef.current ||
-					readerLoadingRef.current ||
-					!isFocusedRef.current ||
-					AppState.currentState !== 'active'
-			)
-			if (!isPausedRef.current) {
-				scheduleIdlePause()
+		if (progressChanged) {
+			for (const milestone of READING_MILESTONES) {
+				if (safeProgress >= milestone && !milestonesHitRef.current.has(milestone)) {
+					milestonesHitRef.current.add(milestone)
+					trackEvent('reading_progress_milestone', {
+						book_slug: slug,
+						milestone_percent: milestone,
+						progress_percent: Number(safeProgress.toFixed(1)),
+						chapter_title: payload.chapter.chapterTitle
+					})
+				}
 			}
+		}
+
+		setLiveFocusMs(getVisitFocusMs(now))
+		setLiveTotalMs(getVisitTotalMs(now))
+
+		if (rolloverIfNeeded(nextPayload, now)) {
+			lastPeriodicPersistAtRef.current = now
 			return
 		}
 
-		if (activeMs > 0 || progressChanged) {
-			persistProgress(nextPayload, activeMs, sessionKeyRef.current)
+		const chunkFocus = getChunkFocusMs(now)
+		const chunkTotal = getChunkTotalMs(now)
+
+		if (chunkFocus > 0 || chunkTotal > 0 || progressChanged) {
+			lastPeriodicPersistAtRef.current = now
+			persistProgress(nextPayload, chunkFocus, chunkTotal, sessionKeyRef.current)
 		}
 	}
 
 	const getLiveSessionMs = useCallback(
-		() => getActiveMs(getTimeDate().getTime()),
-		[getActiveMs]
+		() => getChunkFocusMs(getTimeDate().getTime()),
+		[getChunkFocusMs]
 	)
+
+	const getLiveVisitMs = useCallback(() => {
+		const now = getTimeDate().getTime()
+		return {
+			focusMs: getVisitFocusMs(now),
+			totalMs: getVisitTotalMs(now)
+		}
+	}, [getVisitFocusMs, getVisitTotalMs])
 
 	return {
 		scrollPosition,
@@ -406,6 +693,13 @@ export const useReadingProgress = ({
 		clearProgress,
 		markReadingActivity,
 		sessionId: readingSessionKey,
-		getLiveSessionMs
+		getLiveSessionMs,
+		getLiveVisitMs,
+		focusStatus,
+		startFocus,
+		pauseFocus,
+		toggleFocus,
+		liveFocusMs,
+		liveTotalMs
 	}
 }

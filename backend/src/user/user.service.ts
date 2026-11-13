@@ -9,7 +9,8 @@ import {
 	userToggleSaveFields
 } from './user.fields.js'
 import { statisticReduce } from '../utils/services/statisticReduce.service.js'
-import { HttpStatus, Injectable } from '@nestjs/common'
+import { HttpStatus, Injectable, Optional } from '@nestjs/common'
+import { PosthogService } from '../posthog/posthog.service.js'
 import type { Prisma } from '../generated/prisma/client.js'
 import { createRequire } from 'node:module'
 import dayjs from 'dayjs'
@@ -25,7 +26,10 @@ import { returnUserObject } from './return.user.object.js'
 
 @Injectable()
 export class UserService {
-	constructor(private readonly prisma: PrismaService) {}
+	constructor(
+		private readonly prisma: PrismaService,
+		@Optional() private readonly posthog?: PosthogService
+	) {}
 
 	async getUserById(id: string, selectObject: Prisma.UserSelect = {}) {
 		const user = await this.prisma.user.findUnique({
@@ -115,15 +119,53 @@ export class UserService {
 				})
 			)
 		)
+
+		const totalDurationMs = rows.reduce((sum, row) => sum + row.totalTimeMs, 0)
+		const totalFocusMs = rows.reduce((sum, row) => sum + row.focusTimeMs, 0)
+		const latestEndDate = rows.reduce(
+			(latest, row) =>
+				row.endDate.getTime() > latest.getTime() ? row.endDate : latest,
+			rows[0].endDate
+		)
+		this.posthog?.setPersonProperties(undefined, {
+			last_reading_at: latestEndDate.toISOString()
+		})
+		this.posthog?.capture({
+			event: 'reading_history_synced',
+			properties: {
+				sessions_count: rows.length,
+				books_count: new Set(rows.map(row => row.bookId)).size,
+				total_time_ms: totalDurationMs,
+				focus_time_ms: totalFocusMs,
+				passive_time_ms: Math.max(0, totalDurationMs - totalFocusMs),
+				focus_percentage:
+					totalDurationMs > 0
+						? Math.min(100, Math.round((totalFocusMs / totalDurationMs) * 100))
+						: 0
+			}
+		})
 	}
 
 	async adjustGoal(userId: string, goal: number) {
 		if (goal % 10 !== 0 || goal < 10 || goal > 180)
 			throw serverError(HttpStatus.BAD_REQUEST, globalErrors.somethingWrong)
-		await this.prisma.user.update({
+		const updatedUser = await this.prisma.user.update({
 			where: { id: userId },
 			data: {
 				goalMinutes: goal
+			},
+			select: {
+				email: true
+			}
+		})
+		this.posthog?.setPersonProperties(updatedUser.email, {
+			goal_minutes: goal
+		})
+		this.posthog?.capture({
+			distinctId: updatedUser.email,
+			event: 'daily_goal_updated_server',
+			properties: {
+				goal_minutes: goal
 			}
 		})
 	}
@@ -230,6 +272,17 @@ export class UserService {
 			where: { id: user.id },
 			data: userStartReadingBookFields(slug)
 		})
+
+		this.posthog?.setPersonProperties(user.email, {
+			has_read_book: true
+		})
+		this.posthog?.capture({
+			distinctId: user.email,
+			event: 'book_started_server',
+			properties: {
+				book_slug: slug
+			}
+		})
 	}
 	async removeFromLibrary(userId: string, slug: string) {
 		const book = await this.checkBookExist(slug, userId)
@@ -240,6 +293,13 @@ export class UserService {
 				this.prisma.impression.deleteMany({ where: { bookId: book.id } }),
 				this.prisma.book.delete({ where: { id: book.id } })
 			])
+			this.posthog?.capture({
+				event: 'book_removed_from_library_server',
+				properties: {
+					book_slug: slug,
+					deleted_uploaded_book: true
+				}
+			})
 			return
 		}
 		const user = await this.getUserById(userId, {
@@ -251,6 +311,15 @@ export class UserService {
 		await this.prisma.user.update({
 			where: { id: user.id },
 			data: userRemoveFromLibraryFields(slug)
+		})
+
+		this.posthog?.capture({
+			distinctId: user.email,
+			event: 'book_removed_from_library_server',
+			properties: {
+				book_slug: slug,
+				deleted_uploaded_book: false
+			}
 		})
 	}
 
@@ -266,6 +335,18 @@ export class UserService {
 			where: { id: user.id },
 			data: userFinishReadingBookFields(slug)
 		})
+
+		this.posthog?.setPersonProperties(user.email, {
+			has_read_book: true,
+			has_finished_book: true
+		})
+		this.posthog?.capture({
+			distinctId: user.email,
+			event: 'book_finished_server',
+			properties: {
+				book_slug: slug
+			}
+		})
 	}
 
 	async toggleSave(userId: string, slug: string) {
@@ -274,6 +355,7 @@ export class UserService {
 			where: { id: userId },
 			select: {
 				id: true,
+				email: true,
 				savedBooks: slugSelect
 			}
 		})
@@ -289,7 +371,17 @@ export class UserService {
 			})
 		})
 
-		return !isSavedExist
+		const saved = !isSavedExist
+		this.posthog?.capture({
+			distinctId: user.email,
+			event: 'book_saved_toggled_server',
+			properties: {
+				book_slug: slug,
+				saved
+			}
+		})
+
+		return saved
 	}
 
 	private async checkBookExist(slug: string, userId: string) {

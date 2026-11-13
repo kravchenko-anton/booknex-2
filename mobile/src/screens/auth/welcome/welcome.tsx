@@ -7,8 +7,9 @@ import { appName } from '@/shared/utils'
 import { Apple, Google } from '@/shared/icons/react-native'
 import { Login as LoginIllustration } from '@/shared/illustrations/react-native'
 import { env } from '@/env-config'
+import { addAnalyticsBreadcrumb, trackEvent } from '@/utils/posthog'
 import Constants from 'expo-constants'
-import { useLayoutEffect, type FC } from 'react'
+import { useEffect, useLayoutEffect, type FC } from 'react'
 import { Linking, NativeModules, Platform, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 
@@ -38,6 +39,15 @@ const Welcome: FC = () => {
 		}))
 	)
 	const { isLoading: authLoading } = useAuthorize()
+
+	useEffect(() => {
+		addAnalyticsBreadcrumb('Viewed Welcome screen', { platform: Platform.OS })
+		trackEvent('welcome_screen_viewed', {
+			platform: Platform.OS,
+			google_available: isGoogleNativeAvailable(),
+			apple_visible: isAppleSignInVisible()
+		})
+	}, [])
 
 	const configureGoogleSignin = async () => {
 		const googleModule = await import(
@@ -72,7 +82,17 @@ const Welcome: FC = () => {
 	}, [])
 
 	const signIn = async () => {
+		trackEvent('auth_method_selected', {
+			provider: 'google',
+			platform: Platform.OS
+		})
+
 		if (!isGoogleNativeAvailable()) {
+			trackEvent('auth_failed', {
+				provider: 'google',
+				stage: 'availability_check',
+				error_code: 'GOOGLE_NATIVE_UNAVAILABLE'
+			})
 			return errorToast(
 				'Google Sign-In needs the Booknex development build — Expo Go cannot load it',
 				{
@@ -113,10 +133,19 @@ const Welcome: FC = () => {
 
 			const result = await GoogleSignin.signIn()
 			if (isCancelledResponse(result)) {
+				trackEvent('auth_cancelled', {
+					provider: 'google',
+					stage: 'native_prompt'
+				})
 				return
 			}
 
 			if (!isSuccessResponse(result)) {
+				trackEvent('auth_failed', {
+					provider: 'google',
+					stage: 'native_sdk',
+					error_code: 'GOOGLE_NON_SUCCESS_RESPONSE'
+				})
 				return errorToast(
 					new Error('Google Sign-In did not return a success response'),
 					{
@@ -137,6 +166,11 @@ const Welcome: FC = () => {
 			}
 
 			if (!idToken) {
+				trackEvent('auth_failed', {
+					provider: 'google',
+					stage: 'native_sdk',
+					error_code: 'GOOGLE_MISSING_ID_TOKEN'
+				})
 				return errorToast(
 					new Error(
 						'Google Sign-In succeeded but no ID token was returned. Check OAuth webClientId configuration.'
@@ -164,8 +198,18 @@ const Welcome: FC = () => {
 					: undefined
 
 			if (signInCancelledCode && code === signInCancelledCode) {
+				trackEvent('auth_cancelled', {
+					provider: 'google',
+					stage: 'native_prompt'
+				})
 				return
 			}
+
+			trackEvent('auth_failed', {
+				provider: 'google',
+				stage: 'native_sdk',
+				...(code ? { error_code: code } : {})
+			})
 
 			if (inProgressCode && code === inProgressCode) {
 				return errorToast('Google Sign-In is already in progress', {
@@ -204,6 +248,11 @@ const Welcome: FC = () => {
 	}
 
 	const signInWithApple = async () => {
+		trackEvent('auth_method_selected', {
+			provider: 'apple',
+			platform: Platform.OS
+		})
+
 		try {
 			const { trackUserAction } = await import('@/utils/error-tracking')
 			trackUserAction('Continue with Apple')
@@ -216,6 +265,11 @@ const Welcome: FC = () => {
 				]
 			})
 			if (!credential.identityToken) {
+				trackEvent('auth_failed', {
+					provider: 'apple',
+					stage: 'native_sdk',
+					error_code: 'APPLE_MISSING_IDENTITY_TOKEN'
+				})
 				return errorToast(
 					new Error('Apple Sign-In did not return an identity token'),
 					{
@@ -233,7 +287,18 @@ const Welcome: FC = () => {
 				error && typeof error === 'object' && 'code' in error
 					? String((error as { code?: string }).code)
 					: ''
-			if (code === 'ERR_REQUEST_CANCELED') return
+			if (code === 'ERR_REQUEST_CANCELED') {
+				trackEvent('auth_cancelled', {
+					provider: 'apple',
+					stage: 'native_prompt'
+				})
+				return
+			}
+			trackEvent('auth_failed', {
+				provider: 'apple',
+				stage: 'native_sdk',
+				...(code ? { error_code: code } : {})
+			})
 			errorToast(error, {
 				scope: 'auth:apple-signin',
 				action: 'Continue with Apple',

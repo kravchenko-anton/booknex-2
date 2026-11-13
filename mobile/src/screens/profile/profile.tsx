@@ -1,6 +1,11 @@
 import { useTypedNavigation } from '@/hooks'
 import { GoalSelectModal } from '@/screens/profile/goal-select'
 import { useStatisticsWithSync } from '@/screens/profile/useStatisticsWithSync'
+import { formatCompactFocusTime } from '@/screens/reader/functions/focus-store'
+import {
+	getEffectiveFocusStats,
+	useReadingProgressStore
+} from '@/screens/reader/functions/useReadingProgress/progress-store'
 import { AnimatedPress, Button, Loader, ScrollLayout, Title } from '@/ui'
 import * as Header from '@/ui/header/header'
 import { FireworksCelebration } from '@/ui/fireworks/fireworks-celebration'
@@ -15,7 +20,11 @@ import type { BottomSheetModal } from '@gorhom/bottom-sheet'
 import { useIsFocused } from '@react-navigation/native'
 import { Color } from '@/shared/colors'
 import { fromMsToMinutes } from '@/shared/utils/numberConvertor'
-import { Settings as SettingsIcon, Star } from '@/shared/icons/react-native'
+import {
+	Settings as SettingsIcon,
+	Star,
+	Target
+} from '@/shared/icons/react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { RefreshControl, View } from 'react-native'
 import Animated, {
@@ -99,6 +108,21 @@ const Profile = () => {
 	const streakLabel =
 		streakCount === 1 ? '1 day' : `${streakCount} days`
 
+	const unsyncedHistory = useReadingProgressStore(state => state.history)
+	const focusStatsCache = useReadingProgressStore(
+		state => state.focusStatsCache
+	)
+	const focusStats = getEffectiveFocusStats(
+		statistic,
+		focusStatsCache,
+		unsyncedHistory
+	)
+	const focusPeriods = [
+		{ key: 'today', label: 'Today', data: focusStats.today },
+		{ key: 'week', label: 'This week', data: focusStats.week },
+		{ key: 'allTime', label: 'All time', data: focusStats.allTime }
+	] as const
+
 	return (
 		<>
 			<Header.Head>
@@ -139,7 +163,7 @@ const Profile = () => {
 								weight='bold'
 								color={Color.gray}
 								size='sm'>
-								Read at least {goalMinutes} minutes a day to keep your progress
+								Focus at least {goalMinutes} minutes a day to keep your progress
 							</Title>
 						</View>
 						<Animated.View style={[ringAnimatedStyle, { alignSelf: 'center', marginBottom: -32 }]}>
@@ -168,7 +192,7 @@ const Profile = () => {
 											)}
 										</Title>
 										<Title center weight='bold' color={Color.gray} size='sm'>
-											of {goalMinutes} minutes goal
+											of {goalMinutes} focus minutes
 										</Title>
 									</View>
 								)}
@@ -280,6 +304,87 @@ const Profile = () => {
 								Adjust goal
 							</Button>
 						</View>
+					</View>
+
+					<View className='bg-foreground border-bordered mb-6 mt-3 rounded-lg border-[1px] p-3'>
+						<View className='mb-2.5 flex-row items-center justify-between'>
+							<View className='flex-row items-center gap-2'>
+								<Target width={18} height={18} color={Color.success} />
+								<View>
+									<Title weight='bold' color={Color.white} size='md'>
+										Focus ratio
+									</Title>
+									<Title weight='medium' color={Color.gray} size='ssm'>
+										Focused reading vs total time in reader
+									</Title>
+								</View>
+							</View>
+							<View
+								className='rounded-full border px-2.5 py-1'
+								style={{
+									backgroundColor: 'rgba(76, 175, 80, 0.14)',
+									borderColor: 'rgba(76, 175, 80, 0.4)'
+								}}>
+								<Title weight='bold' size='ssm' color={Color.success}>
+									{focusStats.today.totalTimeMs > 0
+										? `${focusStats.today.focusPercentage}% today`
+										: 'No data yet'}
+								</Title>
+							</View>
+						</View>
+
+						<View className='bg-bordered mb-3 h-2 w-full overflow-hidden rounded-full'>
+							<View
+								className='bg-success h-full rounded-full'
+								style={{
+									width: `${Math.min(100, Math.max(0, focusStats.today.focusPercentage))}%`
+								}}
+							/>
+						</View>
+
+						<View className='flex-row gap-2'>
+							{focusPeriods.map(period => (
+								<View
+									key={period.key}
+									className='border-bordered flex-1 rounded-md border p-2.5'>
+									<Title weight='bold' color={Color.gray} size='ssm'>
+										{period.label}
+									</Title>
+									<Title
+										weight='bold'
+										color={
+											period.data.focusPercentage >= 70
+												? Color.success
+												: Color.white
+										}
+										size='xl'
+										className='mt-0.5'>
+										{period.data.totalTimeMs > 0
+											? `${period.data.focusPercentage}%`
+											: '0%'}
+									</Title>
+									<Title
+										weight='medium'
+										color={Color.gray}
+										size='ssm'
+										numberOfLines={1}
+										className='mt-0.5'>
+										{formatCompactFocusTime(period.data.focusTimeMs)} /{' '}
+										{formatCompactFocusTime(period.data.totalTimeMs)}
+									</Title>
+								</View>
+							))}
+						</View>
+
+						<Title
+							weight='medium'
+							color={Color.gray}
+							size='ssm'
+							numberOfLines={2}
+							className='mt-2.5'>
+							Only Focus Mode time counts toward books, goals, and streaks. Total
+							time stays tracked for your focus percentage.
+						</Title>
 					</View>
 				</ScrollLayout>
 			) : (
