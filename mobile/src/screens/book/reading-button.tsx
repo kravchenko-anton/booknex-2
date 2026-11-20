@@ -67,7 +67,7 @@ const ReadingButton: FC<BookReadingButtonProperties> = ({
 			icon={Book}
 			isLoading={startReadingLoading}
 			className='flex-1'
-			variant='primary'
+			variant='muted'
 			size='md'
 			onPress={startReadingBook}>
 			{startReadingLoading ? 'Loading...' : 'Start Reading'}

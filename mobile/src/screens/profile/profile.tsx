@@ -20,11 +20,7 @@ import type { BottomSheetModal } from '@gorhom/bottom-sheet'
 import { useIsFocused } from '@react-navigation/native'
 import { Color } from '@/shared/colors'
 import { fromMsToMinutes } from '@/shared/utils/numberConvertor'
-import {
-	Settings as SettingsIcon,
-	Star,
-	Target
-} from '@/shared/icons/react-native'
+import { Settings as SettingsIcon, Star } from '@/shared/icons/react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { RefreshControl, View } from 'react-native'
 import Animated, {
@@ -306,85 +302,59 @@ const Profile = () => {
 						</View>
 					</View>
 
-					<View className='bg-foreground border-bordered mb-6 mt-3 rounded-lg border-[1px] p-3'>
-						<View className='mb-2.5 flex-row items-center justify-between'>
-							<View className='flex-row items-center gap-2'>
-								<Target width={18} height={18} color={Color.success} />
-								<View>
-									<Title weight='bold' color={Color.white} size='md'>
-										Focus ratio
-									</Title>
-									<Title weight='medium' color={Color.gray} size='ssm'>
-										Focused reading vs total time in reader
-									</Title>
-								</View>
-							</View>
-							<View
-								className='rounded-full border px-2.5 py-1'
-								style={{
-									backgroundColor: 'rgba(76, 175, 80, 0.14)',
-									borderColor: 'rgba(76, 175, 80, 0.4)'
-								}}>
-								<Title weight='bold' size='ssm' color={Color.success}>
-									{focusStats.today.totalTimeMs > 0
-										? `${focusStats.today.focusPercentage}% today`
-										: 'No data yet'}
-								</Title>
-							</View>
-						</View>
-
-						<View className='bg-bordered mb-3 h-2 w-full overflow-hidden rounded-full'>
-							<View
-								className='bg-success h-full rounded-full'
-								style={{
-									width: `${Math.min(100, Math.max(0, focusStats.today.focusPercentage))}%`
-								}}
-							/>
-						</View>
-
-						<View className='flex-row gap-2'>
-							{focusPeriods.map(period => (
-								<View
-									key={period.key}
-									className='border-bordered flex-1 rounded-md border p-2.5'>
-									<Title weight='bold' color={Color.gray} size='ssm'>
-										{period.label}
-									</Title>
-									<Title
-										weight='bold'
-										color={
-											period.data.focusPercentage >= 70
-												? Color.success
-												: Color.white
-										}
-										size='xl'
-										className='mt-0.5'>
-										{period.data.totalTimeMs > 0
-											? `${period.data.focusPercentage}%`
-											: '0%'}
-									</Title>
-									<Title
-										weight='medium'
-										color={Color.gray}
-										size='ssm'
-										numberOfLines={1}
-										className='mt-0.5'>
-										{formatCompactFocusTime(period.data.focusTimeMs)} /{' '}
-										{formatCompactFocusTime(period.data.totalTimeMs)}
-									</Title>
-								</View>
-							))}
-						</View>
-
+					<View className='mb-8 mt-6'>
+						<Title center weight='bold' color={Color.white} size='lg'>
+							Focus
+						</Title>
 						<Title
+							center
 							weight='medium'
 							color={Color.gray}
-							size='ssm'
-							numberOfLines={2}
-							className='mt-2.5'>
-							Only Focus Mode time counts toward books, goals, and streaks. Total
-							time stays tracked for your focus percentage.
+							size='sm'
+							numberOfLines={3}
+							className='mx-4 mt-1'>
+							Of the time a book was open, how much you spent in Focus Mode. Only that counts toward your goal.
 						</Title>
+						<View className='mt-4 flex-row'>
+							{focusPeriods.map(period => {
+								const hasData = period.data.totalTimeMs > 0
+								const percentage = Math.min(
+									100,
+									Math.max(0, period.data.focusPercentage)
+								)
+								return (
+									<View key={period.key} className='flex-1 items-center px-1'>
+										<Title
+											center
+											weight='bold'
+											color={Color.white}
+											size='xxl'
+											style={{ fontVariant: ['tabular-nums'] }}>
+											{hasData ? `${percentage}%` : '—'}
+										</Title>
+										<Title
+											center
+											weight='medium'
+											color={Color.gray}
+											size='ssm'
+											className='mt-0.5'>
+											{period.label}
+										</Title>
+										<Title
+											center
+											weight='medium'
+											color={Color.gray}
+											size='ssm'
+											numberOfLines={2}
+											className='mt-1'>
+											{hasData
+												? `${formatCompactFocusTime(period.data.focusTimeMs)} of ${formatCompactFocusTime(period.data.totalTimeMs)}`
+												: 'No reading'}
+										</Title>
+									</View>
+								)
+							})}
+						</View>
 					</View>
 				</ScrollLayout>
 			) : (

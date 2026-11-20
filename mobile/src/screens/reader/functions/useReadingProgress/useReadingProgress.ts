@@ -245,59 +245,16 @@ export const useReadingProgress = ({
 		[clearIdleTimer, getActiveMs, getChunkFocusMs, persistProgress]
 	)
 
-	const scheduleIdlePause = useCallback(() => {
-		clearIdleTimer()
-		if (
-			isPausedRef.current ||
-			readerLoadingRef.current ||
-			!isFocusedRef.current ||
-			AppState.currentState !== 'active'
-		) {
-			return
-		}
-		idleTimerRef.current = setTimeout(() => {
-			if (focusStatusRef.current === 'running') {
-				lastActivityAtRef.current = getTimeDate().getTime()
-				scheduleIdlePause()
-				return
-			}
-			const cutoff = lastActivityAtRef.current + IDLE_PAUSE_MS
-			pauseTimer(cutoff, { persist: true })
-		}, IDLE_PAUSE_MS)
-	}, [clearIdleTimer, pauseTimer])
-
-	const resumeTimer = useCallback(
-		(atNow = getTimeDate().getTime()) => {
-			if (
-				readerLoadingRef.current ||
-				!isFocusedRef.current ||
-				isRemovingRef.current ||
-				AppState.currentState !== 'active'
-			) {
-				return
-			}
-			if (!hasStartedSessionRef.current) {
-				hasStartedSessionRef.current = true
-				sessionStartDateRef.current = new Date(atNow)
-			}
-			if (!isPausedRef.current) {
-				scheduleIdlePause()
-				return
-			}
-			segmentStartedAtRef.current = atNow
-			lastActivityAtRef.current = atNow
-			isPausedRef.current = false
-			scheduleIdlePause()
-		},
-		[scheduleIdlePause]
-	)
-
 	const pauseFocus = useCallback(
 		(
 			nextStatus: Exclude<FocusStatus, 'running'> = 'paused',
-			options?: { persist?: boolean; startFromReadingScreen?: boolean }
+			options?: {
+				persist?: boolean
+				startFromReadingScreen?: boolean
+				at?: number
+			}
 		) => {
-			const atNow = getTimeDate().getTime()
+			const atNow = options?.at ?? getTimeDate().getTime()
 			if (
 				focusStatusRef.current === 'running' &&
 				focusSegmentStartedAtRef.current != null
@@ -336,6 +293,53 @@ export const useReadingProgress = ({
 			}
 		},
 		[getChunkTotalMs, getVisitFocusMs, getVisitTotalMs, persistProgress]
+	)
+
+	const scheduleIdlePause = useCallback(() => {
+		clearIdleTimer()
+		if (
+			readerLoadingRef.current ||
+			!isFocusedRef.current ||
+			AppState.currentState !== 'active' ||
+			(isPausedRef.current && focusStatusRef.current !== 'running')
+		) {
+			return
+		}
+		idleTimerRef.current = setTimeout(() => {
+			const stoppedAt = lastActivityAtRef.current
+			if (focusStatusRef.current === 'running') {
+				pauseFocus('paused', { persist: true, at: stoppedAt })
+				pauseTimer(stoppedAt, { persist: true })
+				return
+			}
+			pauseTimer(stoppedAt + IDLE_PAUSE_MS, { persist: true })
+		}, IDLE_PAUSE_MS)
+	}, [clearIdleTimer, pauseFocus, pauseTimer])
+
+	const resumeTimer = useCallback(
+		(atNow = getTimeDate().getTime()) => {
+			if (
+				readerLoadingRef.current ||
+				!isFocusedRef.current ||
+				isRemovingRef.current ||
+				AppState.currentState !== 'active'
+			) {
+				return
+			}
+			if (!hasStartedSessionRef.current) {
+				hasStartedSessionRef.current = true
+				sessionStartDateRef.current = new Date(atNow)
+			}
+			if (!isPausedRef.current) {
+				scheduleIdlePause()
+				return
+			}
+			segmentStartedAtRef.current = atNow
+			lastActivityAtRef.current = atNow
+			isPausedRef.current = false
+			scheduleIdlePause()
+		},
+		[scheduleIdlePause]
 	)
 
 	const startFocus = useCallback(() => {
@@ -422,13 +426,19 @@ export const useReadingProgress = ({
 				return
 			}
 			// If JS timers were suspended past the idle limit without AppState firing,
-			// freeze the old segment at the idle cutoff before starting a new active span.
+			// freeze the old segment before starting a new active span.
+			// Focus stops at the last movement, so the idle gap is not counted.
 			if (
 				!isPausedRef.current &&
-				focusStatusRef.current !== 'running' &&
 				atNow - lastActivityAtRef.current >= IDLE_PAUSE_MS
 			) {
-				pauseTimer(lastActivityAtRef.current + IDLE_PAUSE_MS, { persist: true })
+				const stoppedAt = lastActivityAtRef.current
+				if (focusStatusRef.current === 'running') {
+					pauseFocus('paused', { persist: true, at: stoppedAt })
+					pauseTimer(stoppedAt, { persist: true })
+				} else {
+					pauseTimer(stoppedAt + IDLE_PAUSE_MS, { persist: true })
+				}
 			}
 			lastActivityAtRef.current = atNow
 			if (isPausedRef.current) {
@@ -437,7 +447,7 @@ export const useReadingProgress = ({
 				scheduleIdlePause()
 			}
 		},
-		[pauseTimer, resumeTimer, scheduleIdlePause]
+		[pauseFocus, pauseTimer, resumeTimer, scheduleIdlePause]
 	)
 
 	useEffect(() => {
@@ -469,11 +479,13 @@ export const useReadingProgress = ({
 				return
 			}
 			const now = getTimeDate().getTime()
-			if (focusStatusRef.current === 'running') {
-				lastActivityAtRef.current = now
-				if (isPausedRef.current) {
-					resumeTimer(now)
-				}
+			if (
+				focusStatusRef.current === 'running' &&
+				now - lastActivityAtRef.current >= IDLE_PAUSE_MS
+			) {
+				const stoppedAt = lastActivityAtRef.current
+				pauseFocus('paused', { persist: true, at: stoppedAt })
+				pauseTimer(stoppedAt, { persist: true })
 			}
 
 			setLiveFocusMs(getVisitFocusMs(now))
@@ -508,9 +520,10 @@ export const useReadingProgress = ({
 		getVisitFocusMs,
 		getVisitTotalMs,
 		isScreenFocused,
+		pauseFocus,
+		pauseTimer,
 		persistProgress,
 		readerLoading,
-		resumeTimer,
 		rolloverIfNeeded
 	])
 
@@ -631,7 +644,7 @@ export const useReadingProgress = ({
 			Math.abs(safeScrollTop - lastScrollTopRef.current) >
 				SCROLL_ACTIVITY_THRESHOLD_PX
 
-		if (progressChanged || scrollMoved || focusStatusRef.current === 'running') {
+		if (progressChanged || scrollMoved) {
 			lastProgressValueRef.current = safeProgress
 			lastScrollTopRef.current = safeScrollTop
 			markReadingActivity(now)
@@ -639,7 +652,13 @@ export const useReadingProgress = ({
 			!isPausedRef.current &&
 			now - lastActivityAtRef.current >= IDLE_PAUSE_MS
 		) {
-			pauseTimer(lastActivityAtRef.current + IDLE_PAUSE_MS, { persist: true })
+			const stoppedAt = lastActivityAtRef.current
+			if (focusStatusRef.current === 'running') {
+				pauseFocus('paused', { persist: true, at: stoppedAt })
+				pauseTimer(stoppedAt, { persist: true })
+			} else {
+				pauseTimer(stoppedAt + IDLE_PAUSE_MS, { persist: true })
+			}
 		}
 
 		if (progressChanged) {
@@ -667,7 +686,7 @@ export const useReadingProgress = ({
 		const chunkFocus = getChunkFocusMs(now)
 		const chunkTotal = getChunkTotalMs(now)
 
-		if (chunkFocus > 0 || chunkTotal > 0 || progressChanged) {
+		if (scrollMoved || progressChanged || chunkFocus > 0 || chunkTotal > 0) {
 			lastPeriodicPersistAtRef.current = now
 			persistProgress(nextPayload, chunkFocus, chunkTotal, sessionKeyRef.current)
 		}

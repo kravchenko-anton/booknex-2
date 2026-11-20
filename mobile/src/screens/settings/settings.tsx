@@ -127,16 +127,9 @@ const Settings = () => {
 					<List.Item
 						title='Community chat'
 						onPress={() =>
-							openExternalUrl('https://t.me/boknex', 'Open Community chat')
-						}
-					/>
-					<List.Item
-						title='Donate'
-						description='Support the development of the app'
-						onPress={() =>
 							openExternalUrl(
-								'https://boosty.to/booknex-app/donate',
-								'Open Donate page'
+								'https://t.me/+0ekwhJxTtcg2NmEy',
+								'Open Community chat'
 							)
 						}
 					/>

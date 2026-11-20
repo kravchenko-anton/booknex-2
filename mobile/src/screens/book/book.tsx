@@ -3,7 +3,6 @@ import { useTypedNavigation, useTypedRoute } from '@/hooks'
 import ReadingButton from '@/screens/book/reading-button'
 import SaveButton from '@/screens/book/save-button'
 import {
-	AnimatedIcon,
 	AnimatedPress,
 	BookCard,
 	Description,
@@ -14,6 +13,7 @@ import {
 	Title
 } from '@/ui'
 import BannerList from '@/ui/book-lists/banner-list'
+import * as Header from '@/ui/header/header'
 import { SvgButton } from '@/ui/svg-button/svg-button'
 import { authorName } from '@/utils/author-name'
 import { openExternalUrl } from '@/utils/linking'
@@ -23,7 +23,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Color } from '@/shared/colors'
 import { minutesToTime } from '@/shared/helpers/time-converter'
 import { QueryKeys } from '@/shared/utils/query-keys'
-import { ArrowLeft, Share } from '@/shared/icons/react-native'
+import { Share } from '@/shared/icons/react-native'
 import { useEffect, useRef, type FC } from 'react'
 import { View } from 'react-native'
 
@@ -40,7 +40,7 @@ const Book: FC = () => {
 		select: data => data.data
 	})
 
-	const { navigate, goBack } = useTypedNavigation()
+	const { navigate } = useTypedNavigation()
 	const trackedBookSlugRef = useRef<string | null>(null)
 	const resolvedSlug = book?.slug || params.slug
 	const resolvedAuthor = book ? authorName(book.author) : undefined
@@ -63,32 +63,26 @@ const Book: FC = () => {
 	if (!book) return <Loader />
 	const slug = resolvedSlug
 	return (
-		<ScrollLayout>
-			<View className='z-50 items-center justify-between overflow-hidden rounded-b-none rounded-t-2xl px-2 pb-4 pt-2'>
-				<View className='mt-1 w-full flex-row items-start justify-between'>
-					<AnimatedIcon
-						variant='foreground'
-						icon={ArrowLeft}
-						size='sm'
-						onPress={() => goBack()}
-					/>
-					<AnimatedIcon
-						variant='foreground'
-						icon={Share}
-						size='sm'
-						onPress={() => {
-							trackEvent('book_shared', {
-								book_slug: slug,
-								book_title: book.title
-							})
-							void shareBook(book.title)
-						}}
-					/>
-				</View>
+		<>
+			<Header.Head>
+				<Header.BackButton className='px-3' />
+				<Header.Icon
+					icon={Share}
+					className='px-3'
+					onPress={() => {
+						trackEvent('book_shared', {
+							book_slug: slug,
+							book_title: book.title
+						})
+						void shareBook(book.title)
+					}}
+				/>
+			</Header.Head>
+			<ScrollLayout edges={['left', 'right']}>
+			<View className='items-center px-2 pb-2 pt-4'>
 				<Image
 					url={book.picture}
 					height={220}
-					className='mx-auto -mt-5'
 					width={150}
 					style={{
 						borderRadius: 8,
@@ -116,7 +110,7 @@ const Book: FC = () => {
 				</Title>
 			</View>
 
-			<View className='flex-row justify-between px-1 pt-4'>
+			<View className='flex-row items-center gap-2 px-2 pt-4'>
 				<ReadingButton
 					slug={slug}
 					bookTitle={book.title}
@@ -164,7 +158,7 @@ const Book: FC = () => {
 						openExternalUrl(BOOK_SOURCE.url, `Open ${BOOK_SOURCE.label}`)
 					}
 					className='mt-1 self-start'>
-					<Title size='md' color={Color.primary} weight='semiBold'>
+					<Title size='md' color={Color.white} weight='semiBold'>
 						{BOOK_SOURCE.label}
 					</Title>
 				</AnimatedPress>
@@ -184,6 +178,7 @@ const Book: FC = () => {
 				)}
 			/>
 		</ScrollLayout>
+		</>
 	)
 }
 

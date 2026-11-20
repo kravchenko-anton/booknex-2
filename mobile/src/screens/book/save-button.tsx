@@ -3,9 +3,12 @@ import { trackMetric } from '@/utils/metrics'
 import { trackEvent } from '@/utils/posthog'
 import { errorToast } from '@/utils/toast'
 import api from '@/api'
-import { AnimatedIcon } from '@/ui'
+import { AnimatedPress, Title } from '@/ui'
 import { AnimatedView } from '@/ui/animated-components'
+import { settings } from '@/ui/button/settings'
+import { cn } from '@/utils'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Color } from '@/shared/colors'
 import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
 import { Bookmarked } from '@/shared/icons/react-native'
 import type { FC } from 'react'
@@ -88,17 +91,31 @@ const SaveButton: FC<SaveButtonProperties> = ({ slug, bookTitle }) => {
 
 	return (
 		<AnimatedView style={popStyle}>
-			<AnimatedIcon
-				variant='muted'
-				icon={Bookmarked}
-				fatness={2}
+			<AnimatedPress
 				haptic={false}
+				pressScale={0.965}
+				pressTranslateY={1.5}
 				disabled={toggleSaveLoading}
-				size='md'
-				className='ml-3'
-				fill={!!isSaved}
 				onPress={handlePress}
-			/>
+				className={cn(
+					'flex-row items-center justify-center gap-2 rounded-lg',
+					settings.padding.md,
+					settings.colors.muted,
+					toggleSaveLoading && 'opacity-70'
+				)}>
+				<Bookmarked
+					width={settings.iconSize.md}
+					height={settings.iconSize.md}
+					stroke={Color.white}
+					fill={isSaved ? Color.white : 'none'}
+				/>
+				<Title
+					weight='semiBold'
+					color={Color.white}
+					size={settings.titleSize.md}>
+					{isSaved ? 'Saved' : 'Save'}
+				</Title>
+			</AnimatedPress>
 		</AnimatedView>
 	)
 }

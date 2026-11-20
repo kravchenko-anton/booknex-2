@@ -53,7 +53,7 @@ const sections: LegalSection[] = [
 					},
 					{
 						title: '4. Read in Focus Mode and Track Goals',
-						text: 'Toggle Focus Mode inside the reader for distraction-free calibrated auto-scrolling (adjustable from 0.5x to 3.0x around a 215 words-per-minute baseline), set daily goals (10 to 180 minutes), and track streaks alongside your Today, Weekly, and All-Time Focus Ratio. Only active Focus Mode reading time counts toward book progress, daily goals, and reading streaks, while total time in a book stays tracked to compute your focus percentage.'
+						text: 'Toggle Focus Mode inside the reader for distraction-free calibrated auto-scrolling (adjustable from 0.5x to 3.0x around a 215 words-per-minute baseline), set daily goals (10 to 180 minutes), and track streaks alongside your Today, Weekly, and All-Time Focus Ratio. Your place in a book is saved from any reading. Daily goals and streaks count only Focus Mode time, while total time in a book stays tracked to compute your focus percentage.'
 					},
 					{
 						title: '5. Highlight, Translate, and Reflect',
@@ -149,11 +149,11 @@ const sections: LegalSection[] = [
 	},
 	{
 		id: 'pricing-availability',
-		title: 'Free Access, Optional Donations, and Service Changes',
+		title: 'Free Access and Service Changes',
 		blocks: [
 			{
 				type: 'paragraph',
-				text: `${appName} currently provides its core reading, Focus Mode, open-source catalog, and personal EPUB upload features free of charge. External links in Settings to the community Telegram group (https://t.me/boknex) or voluntary Boosty donation page (https://boosty.to/booknex-app/donate) are completely optional and do not create a subscription obligation.`
+				text: `${appName} currently provides its core reading, Focus Mode, open-source catalog, and personal EPUB upload features free of charge. The community Telegram group linked from Settings (https://t.me/+0ekwhJxTtcg2NmEy) is completely optional and does not create a subscription obligation.`
 			},
 			{
 				type: 'paragraph',

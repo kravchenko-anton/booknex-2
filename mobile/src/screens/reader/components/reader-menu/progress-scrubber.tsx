@@ -1,7 +1,7 @@
-import type { ReaderThemeTokens } from '@/screens/reader/components/reader-menu/theme-contrast'
+import { Title } from '@/ui'
 import { haptics } from '@/utils/haptics'
 import { type FC, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
 	runOnJS,
@@ -12,7 +12,11 @@ import Animated, {
 
 interface ProgressScrubberProperties {
 	progressPercent: number
-	theme: ReaderThemeTokens
+	trackColor: string
+	fillColor: string
+	thumbBorderColor: string
+	tooltipColor: string
+	tooltipTextColor: string
 	onSeekCommit: (ratio: number) => void
 }
 
@@ -22,7 +26,11 @@ const TOOLTIP_WIDTH = 54
 
 export const ProgressScrubber: FC<ProgressScrubberProperties> = ({
 	progressPercent,
-	theme,
+	trackColor,
+	fillColor,
+	thumbBorderColor,
+	tooltipColor,
+	tooltipTextColor,
 	onSeekCommit
 }) => {
 	const clampedPropRatio = Math.min(1, Math.max(0, (progressPercent || 0) / 100))
@@ -173,24 +181,17 @@ export const ProgressScrubber: FC<ProgressScrubberProperties> = ({
 							borderRadius: 8,
 							alignItems: 'center',
 							justifyContent: 'center',
-							backgroundColor: theme.tooltipBg,
-							shadowColor: '#000',
-							shadowOffset: { width: 0, height: 2 },
-							shadowOpacity: 0.2,
-							shadowRadius: 4,
-							elevation: 4
+							backgroundColor: tooltipColor
 						},
 						tooltipLiftAnimatedStyle
 					]}>
-					<Text
-						style={{
-							color: theme.tooltipFg,
-							fontSize: 11.5,
-							fontWeight: '700',
-							fontVariant: ['tabular-nums']
-						}}>
+					<Title
+						weight='bold'
+						size='ssm'
+						color={tooltipTextColor}
+						style={{ fontVariant: ['tabular-nums'] }}>
 						{previewPercent.toFixed(1)}%
-					</Text>
+					</Title>
 				</Animated.View>
 			</Animated.View>
 
@@ -208,7 +209,7 @@ export const ProgressScrubber: FC<ProgressScrubberProperties> = ({
 						style={{
 							height: TRACK_HEIGHT,
 							borderRadius: TRACK_HEIGHT / 2,
-							backgroundColor: theme.trackBg,
+							backgroundColor: trackColor,
 							overflow: 'hidden'
 						}}>
 						<Animated.View
@@ -216,7 +217,7 @@ export const ProgressScrubber: FC<ProgressScrubberProperties> = ({
 								{
 									height: TRACK_HEIGHT,
 									borderRadius: TRACK_HEIGHT / 2,
-									backgroundColor: theme.accentBg
+									backgroundColor: fillColor
 								},
 								fillAnimatedStyle
 							]}
@@ -238,14 +239,9 @@ export const ProgressScrubber: FC<ProgressScrubberProperties> = ({
 								{
 									flex: 1,
 									borderRadius: THUMB_SIZE / 2,
-									backgroundColor: theme.accentBg,
-									borderWidth: 2.5,
-									borderColor: theme.surfaceBg,
-									shadowColor: '#000',
-									shadowOffset: { width: 0, height: 2 },
-									shadowOpacity: 0.22,
-									shadowRadius: 4,
-									elevation: 3
+									backgroundColor: fillColor,
+									borderWidth: 2,
+									borderColor: thumbBorderColor
 								},
 								thumbScaleAnimatedStyle
 							]}
