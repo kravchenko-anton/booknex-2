@@ -25,7 +25,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { ReadingHistory } from '@/shared/api-client'
 import { Color } from '@/shared/colors'
 import { MutationKeys, QueryKeys } from '@/shared/utils/query-keys'
-import * as SplashScreen from 'expo-splash-screen'
+import { AnimatedSplash } from '@/navigation/animated-splash'
 import { type FC, useCallback, useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 import {
@@ -62,6 +62,8 @@ const Navigation: FC = () => {
 		}))
 	)
 	const [hydrated, setHydrated] = useState(useAuthStore.persist.hasHydrated())
+	const [navReady, setNavReady] = useState(false)
+	const [splashDone, setSplashDone] = useState(false)
 	const [bootSessionVerified, setBootSessionVerified] = useState(
 		() =>
 			useAuthStore.persist.hasHydrated() && !useAuthStore.getState().user
@@ -209,14 +211,7 @@ const Navigation: FC = () => {
 								}
 							)
 						}
-						void SplashScreen.hideAsync().catch(async error => {
-							const { reportError } = await import('@/utils/error-tracking')
-							reportError(error, {
-								scope: 'navigation:splash',
-								action: 'Hide splash screen',
-								level: 'warning'
-							})
-						})
+						setNavReady(true)
 					}}>
 					<Stack.Navigator
 						id='root'
@@ -311,6 +306,12 @@ const Navigation: FC = () => {
 						]}
 					</Stack.Navigator>
 				</NavigationContainer>
+				{!splashDone && (
+					<AnimatedSplash
+						play={navReady}
+						onFinish={() => setSplashDone(true)}
+					/>
+				)}
 			</View>
 		</SafeAreaProvider>
 	)

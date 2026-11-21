@@ -1,7 +1,7 @@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Color } from '@/shared/colors'
 import { appName, mailLink } from '@/shared/utils'
-import { LogoMark, MoreHorizontal } from '@/shared/icons/react'
+import { MoreHorizontal } from '@/shared/icons/react'
 import Link from 'next/link'
 
 export const navigationLinks = [
@@ -13,7 +13,7 @@ export const navigationLinks = [
 export const Header = () => (
 	<div className='flex h-12 items-center justify-between px-2 md:h-14 md:px-8'>
 		<Link href={'/'} className='flex items-center gap-2'>
-			<LogoMark width={32} height={32} aria-hidden />
+			<img src='/logo.png' width={32} height={32} alt='' />
 			<h1 className='cursor-pointer text-2xl font-bold'>{appName}</h1>
 		</Link>
 		<ul className='hidden items-center gap-4 md:flex'>

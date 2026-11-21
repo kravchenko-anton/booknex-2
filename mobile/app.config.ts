@@ -26,7 +26,7 @@ const config: ExpoConfig = {
 	scheme: 'booknex',
 	version: '1.0.0',
 	orientation: 'portrait',
-	icon: './assets/icon.png',
+	icon: './assets/icon-dark.png',
 	userInterfaceStyle: 'dark',
 	runtimeVersion: {
 		policy: 'appVersion'
@@ -35,6 +35,11 @@ const config: ExpoConfig = {
 		url: 'https://u.expo.dev/aa363a49-823b-4b2e-828f-8204d270294c'
 	},
 	ios: {
+		icon: {
+			light: './assets/icon-dark.png',
+			dark: './assets/icon-dark.png',
+			tinted: './assets/icon-tinted.png'
+		},
 		supportsTablet: true,
 		bundleIdentifier: 'com.booknex.app',
 		usesAppleSignIn: true
@@ -42,7 +47,7 @@ const config: ExpoConfig = {
 	android: {
 		package: 'com.booknex.app',
 		adaptiveIcon: {
-			backgroundColor: '#1F2123',
+			backgroundColor: '#111113',
 			foregroundImage: './assets/android-icon-foreground.png',
 			backgroundImage: './assets/android-icon-background.png',
 			monochromeImage: './assets/android-icon-monochrome.png'

@@ -7,9 +7,9 @@ import type { IconProperties } from '@/ui/icon/types'
 import { cn } from '@/utils'
 import { Color } from '@/shared/colors'
 import { appName } from '@/shared/utils'
-import { ArrowLeft, LogoMark } from '@/shared/icons/react-native'
+import { ArrowLeft } from '@/shared/icons/react-native'
 import type { FC, PropsWithChildren } from 'react'
-import { View } from 'react-native'
+import { Image, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Title } from '../../ui'
 
@@ -67,7 +67,10 @@ export const Logo: FC<Omit<TextDefaultProperties, 'onPress'>> = ({
 	...properties
 }) => (
 	<View className={cn('flex-row items-center py-2', className)}>
-		<LogoMark width={32} height={32} />
+		<Image
+			source={require('../../../assets/logo-mark.png')}
+			style={{ width: 32, height: 32 }}
+		/>
 		<Title
 			size={'xxl'}
 			weight='bold'

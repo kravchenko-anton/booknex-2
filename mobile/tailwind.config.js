@@ -2,8 +2,6 @@
 const colors = require('tailwindcss/colors')
 const plugin = require('tailwindcss/plugin')
 
-// NativeWind turns `gap` into rowGap/columnGap. This React Native build
-// only lays those out when the `gap` shorthand is set.
 const nativeGap = plugin(({ matchUtilities, theme }) => {
 	matchUtilities(
 		{
