@@ -1,4 +1,4 @@
-/** Map Standard Ebooks subject tags onto Booknex genre names from setupGenres. */
+/** Map Standard Ebooks subject tags onto Booknext genre names from setupGenres. */
 
 const SUBJECT_TO_GENRE: Array<{ match: RegExp; genre: string }> = [
 	{ match: /young.?adult|children|juvenile|fairy.?tale/i, genre: 'Young Adult' },

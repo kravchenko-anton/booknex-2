@@ -21,7 +21,7 @@ const googleSignInPlugin: ExpoConfig['plugins'] = googleIosUrlScheme
 	: ['@react-native-google-signin/google-signin']
 
 const config: ExpoConfig = {
-	name: 'Booknex',
+	name: 'Booknext',
 	slug: 'booknex',
 	scheme: 'booknex',
 	version: '1.0.0',
@@ -40,9 +40,12 @@ const config: ExpoConfig = {
 			dark: './assets/icon-dark.png',
 			tinted: './assets/icon-tinted.png'
 		},
-		supportsTablet: true,
+		supportsTablet: false,
 		bundleIdentifier: 'com.booknex.app',
-		usesAppleSignIn: true
+		usesAppleSignIn: true,
+		infoPlist: {
+			ITSAppUsesNonExemptEncryption: false
+		}
 	},
 	android: {
 		package: 'com.booknex.app',

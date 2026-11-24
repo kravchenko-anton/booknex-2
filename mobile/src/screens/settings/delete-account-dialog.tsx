@@ -88,7 +88,7 @@ const DeleteAccountAlert = ({ navigation }: RouteProperties) => {
 						className='mb-2 mt-1.5 px-2'
 						weight='light'
 						numberOfLines={6}>
-						This permanently deletes your Booknex profile, reading history,
+						This permanently deletes your Booknext profile, reading history,
 						goals, highlights, impressions, and private uploaded EPUB files, and
 						revokes Sign in with Apple access. This action cannot be undone.
 					</Title>

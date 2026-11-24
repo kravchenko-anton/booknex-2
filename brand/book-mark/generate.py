@@ -114,7 +114,7 @@ def main():
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>Booknex — inverted books</title>
+<title>Booknext — inverted books</title>
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
@@ -130,7 +130,7 @@ def main():
 </style>
 </head>
 <body>
-  <h1>Booknex — inverted books</h1>
+  <h1>Booknext — inverted books</h1>
   {"".join(sections)}
 </body>
 </html>

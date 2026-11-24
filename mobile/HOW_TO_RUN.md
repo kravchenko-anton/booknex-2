@@ -4,7 +4,7 @@
 
 | Ошибка | Смысл | Фикс |
 |---|---|---|
-| `RNGoogleSignin could not be found` | В установленном приложении **нет native-модуля** Google (или открыт Expo Go) | Открыть **Booknex** (dev build), не Expo Go. Если всё равно ошибка → **новый EAS build** с `GOOGLE_IOS_URL_SCHEME` |
+| `RNGoogleSignin could not be found` | В установленном приложении **нет native-модуля** Google (или открыт Expo Go) | Открыть **Booknext** (dev build), не Expo Go. Если всё равно ошибка → **новый EAS build** с `GOOGLE_IOS_URL_SCHEME` |
 | `GOOGLE_WEB_CLIENT_ID Required` | В JS не попали ключи | `EXPO_PUBLIC_*` в `.env.local` + перезапуск Metro |
 
 ---
@@ -13,9 +13,9 @@
 
 ### 1. Убедись, что открыт правильный app
 
-- На iPhone должен быть ярлык **Booknex** (development build с EAS).
+- На iPhone должен быть ярлык **Booknext** (development build с EAS).
 - **Не** открывай **Expo Go**.
-- Если Booknex ещё не установлен — скачай install-ссылку с [expo.dev](https://expo.dev) (проект booknex → Builds).
+- Если Booknext ещё не установлен — скачай install-ссылку с [expo.dev](https://expo.dev) (проект booknex → Builds).
 
 ### 2. Перезапусти Metro с правильным режимом
 
@@ -26,7 +26,7 @@ cd D:\projects\booknex-2\mobile
 npx expo start --dev-client --clear --tunnel
 ```
 
-На телефоне в Booknex подключись к этому серверу (QR / URL).
+На телефоне в Booknext подключись к этому серверу (QR / URL).
 
 После правки `.env.local` Metro **обязательно** с `--clear`.
 
@@ -111,7 +111,7 @@ Email-логин при этом может работать уже на тек�
 
 ## Ожидаемый результат
 
-1. Booknex открывается без ZodError.
+1. Booknext открывается без ZodError.
 2. Email login работает.
 3. Google login открывает sheet Google (только после билда с native module + url scheme).
 4. Apple login на iOS (после билда с Apple capability).

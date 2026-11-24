@@ -20,7 +20,7 @@ const sections: LegalSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				text: `These Terms of Service ("Terms") form a binding agreement between you and independent developer Anton Kravchenko ("Booknex", "Developer", "we", "us") governing your access to and use of the ${appName} mobile application (com.booknex.app) and website (https://booknext.anton-kravchenko.com).`
+				text: `These Terms of Service ("Terms") form a binding agreement between you and independent developer Anton Kravchenko ("Booknext", "Developer", "we", "us") governing your access to and use of the ${appName} mobile application (com.booknex.app) and website (https://booknext.anton-kravchenko.com).`
 			},
 			{
 				type: 'paragraph',
@@ -106,15 +106,15 @@ const sections: LegalSection[] = [
 				items: [
 					{
 						title: 'Private Storage',
-						text: 'Uploaded EPUBs are parsed into readable chapters, cached locally on your device, and stored privately under your account (isPublic: false). Your uploaded books are never added to the public catalog or exposed to other Booknex users.'
+						text: 'Uploaded EPUBs are parsed into readable chapters, cached locally on your device, and stored privately under your account (isPublic: false). Your uploaded books are never added to the public catalog or exposed to other Booknext users.'
 					},
 					{
 						title: 'Your Copyright Responsibility',
-						text: 'You represent and warrant that you own the copyright or hold valid legal authorization or license for every EPUB document you upload to Booknex. Booknex acts solely as a private technical reader/storage host for your chosen files and reserves the right to remove any file upon valid copyright or legal notice.'
+						text: 'You represent and warrant that you own the copyright or hold valid legal authorization or license for every EPUB document you upload to Booknext. Booknext acts solely as a private technical reader/storage host for your chosen files and reserves the right to remove any file upon valid copyright or legal notice.'
 					},
 					{
 						title: 'Personal Backups',
-						text: 'Keep original copies of your personal EPUB documents on your own device or external storage; Booknex is not a guaranteed archival backup service.'
+						text: 'Keep original copies of your personal EPUB documents on your own device or external storage; Booknext is not a guaranteed archival backup service.'
 					}
 				]
 			}
@@ -126,7 +126,7 @@ const sections: LegalSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				text: 'You agree not to misuse Booknex or interfere with other users or infrastructure. Specifically, you must not:'
+				text: 'You agree not to misuse Booknext or interfere with other users or infrastructure. Specifically, you must not:'
 			},
 			{
 				type: 'list',
@@ -141,7 +141,7 @@ const sections: LegalSection[] = [
 						text: 'Post unlawful, harassing, defamatory, or infringing text inside book impressions or abuse translation endpoints via automated scraping.'
 					},
 					{
-						text: 'Reverse-engineer, decompile, or redistribute Booknex proprietary application code or branding except as permitted by law or open-source licenses.'
+						text: 'Reverse-engineer, decompile, or redistribute Booknext proprietary application code or branding except as permitted by law or open-source licenses.'
 					}
 				]
 			}
@@ -171,7 +171,7 @@ const sections: LegalSection[] = [
 			},
 			{
 				type: 'paragraph',
-				text: 'You retain all rights you hold in your personal EPUB uploads, highlights, reactions, and book impressions. You grant Booknex only a limited, non-exclusive license to process, store, transmit, and display those materials solely as necessary to provide the service to you.'
+				text: 'You retain all rights you hold in your personal EPUB uploads, highlights, reactions, and book impressions. You grant Booknext only a limited, non-exclusive license to process, store, transmit, and display those materials solely as necessary to provide the service to you.'
 			}
 		]
 	},
@@ -189,32 +189,32 @@ const sections: LegalSection[] = [
 					{
 						label: '1. Acknowledgement',
 						detail:
-							'These Terms are concluded solely between you and Anton Kravchenko / Booknex ("Developer"), and not with Apple Inc. ("Apple"). Developer, not Apple, is solely responsible for the licensed Booknex application and its content.'
+							'These Terms are concluded solely between you and Anton Kravchenko / Booknext ("Developer"), and not with Apple Inc. ("Apple"). Developer, not Apple, is solely responsible for the licensed Booknext application and its content.'
 					},
 					{
 						label: '2. Scope of License',
 						detail:
-							'Developer grants you a non-transferable, non-exclusive, revocable license to use Booknex on any Apple-branded products that you own or control, as permitted by the Usage Rules set forth in the Apple Media Services Terms and Conditions, except that Booknex may be accessed and used by other accounts associated with you via Family Sharing or volume purchasing where applicable.'
+							'Developer grants you a non-transferable, non-exclusive, revocable license to use Booknext on any Apple-branded products that you own or control, as permitted by the Usage Rules set forth in the Apple Media Services Terms and Conditions, except that Booknext may be accessed and used by other accounts associated with you via Family Sharing or volume purchasing where applicable.'
 					},
 					{
 						label: '3. Maintenance and Support',
 						detail:
-							'Developer is solely responsible for providing any maintenance and support services with respect to Booknex as specified in these Terms or as required under applicable law. You and Developer acknowledge that Apple has no obligation whatsoever to furnish any maintenance and support services with respect to Booknex.'
+							'Developer is solely responsible for providing any maintenance and support services with respect to Booknext as specified in these Terms or as required under applicable law. You and Developer acknowledge that Apple has no obligation whatsoever to furnish any maintenance and support services with respect to Booknext.'
 					},
 					{
 						label: '4. Warranty',
 						detail:
-							'Booknex is provided on an "as is" and "as available" basis. Developer is solely responsible for any product warranties, whether express or implied by law, to the extent not effectively disclaimed. In the event of any failure of Booknex to conform to any applicable warranty, you may notify Apple, and Apple will refund the purchase price for the application to you (if any; Booknex is distributed free of charge). To the maximum extent permitted by applicable law, Apple will have no other warranty obligation whatsoever with respect to Booknex, and any other claims, losses, liabilities, damages, costs, or expenses attributable to any failure to conform to any warranty will be Developer’s sole responsibility.'
+							'Booknext is provided on an "as is" and "as available" basis. Developer is solely responsible for any product warranties, whether express or implied by law, to the extent not effectively disclaimed. In the event of any failure of Booknext to conform to any applicable warranty, you may notify Apple, and Apple will refund the purchase price for the application to you (if any; Booknext is distributed free of charge). To the maximum extent permitted by applicable law, Apple will have no other warranty obligation whatsoever with respect to Booknext, and any other claims, losses, liabilities, damages, costs, or expenses attributable to any failure to conform to any warranty will be Developer’s sole responsibility.'
 					},
 					{
 						label: '5. Product Claims',
 						detail:
-							'Developer, not Apple, is responsible for addressing any claims by you or any third party relating to Booknex or your possession and/or use of Booknex, including but not limited to: (i) product liability claims; (ii) any claim that Booknex fails to conform to any applicable legal or regulatory requirement; and (iii) claims arising under consumer protection, privacy, or similar legislation.'
+							'Developer, not Apple, is responsible for addressing any claims by you or any third party relating to Booknext or your possession and/or use of Booknext, including but not limited to: (i) product liability claims; (ii) any claim that Booknext fails to conform to any applicable legal or regulatory requirement; and (iii) claims arising under consumer protection, privacy, or similar legislation.'
 					},
 					{
 						label: '6. Intellectual Property Claims',
 						detail:
-							'In the event of any third-party claim that Booknex or your possession and use of Booknex infringes that third party’s intellectual property rights, Developer, not Apple, will be solely responsible for the investigation, defense, settlement, and discharge of any such intellectual property infringement claim.'
+							'In the event of any third-party claim that Booknext or your possession and use of Booknext infringes that third party’s intellectual property rights, Developer, not Apple, will be solely responsible for the investigation, defense, settlement, and discharge of any such intellectual property infringement claim.'
 					},
 					{
 						label: '7. Legal Compliance',
@@ -223,12 +223,12 @@ const sections: LegalSection[] = [
 					},
 					{
 						label: '8. Developer Name and Contact',
-						detail: `Questions, complaints, support requests, or claims regarding Booknex should be directed to Anton Kravchenko (Booknex) at ${CONTACT_EMAIL}.`
+						detail: `Questions, complaints, support requests, or claims regarding Booknext should be directed to Anton Kravchenko (Booknext) at ${CONTACT_EMAIL}.`
 					},
 					{
 						label: '9. Third-Party Terms and Third-Party Beneficiary',
 						detail:
-							'You must comply with applicable third-party terms of agreement when using Booknex (including your wireless data service terms, Apple Media Services Terms, Google Terms, and Standard Ebooks CC0 attributions). You and Developer acknowledge and agree that Apple and Apple’s subsidiaries are third-party beneficiaries of these Terms, and upon your acceptance of these Terms, Apple will have the right (and will be deemed to have accepted the right) to enforce these Terms against you as a third-party beneficiary thereof.'
+							'You must comply with applicable third-party terms of agreement when using Booknext (including your wireless data service terms, Apple Media Services Terms, Google Terms, and Standard Ebooks CC0 attributions). You and Developer acknowledge and agree that Apple and Apple’s subsidiaries are third-party beneficiaries of these Terms, and upon your acceptance of these Terms, Apple will have the right (and will be deemed to have accepted the right) to enforce these Terms against you as a third-party beneficiary thereof.'
 					}
 				]
 			}
@@ -244,7 +244,7 @@ const sections: LegalSection[] = [
 			},
 			{
 				type: 'paragraph',
-				text: 'To the fullest extent permitted by applicable law, Anton Kravchenko / Booknex shall not be liable for indirect, incidental, special, consequential, or punitive damages, or loss of data or personal uploaded files arising out of or relating to your use of Booknex. Nothing in these Terms excludes liability that cannot legally be excluded under applicable mandatory consumer law.'
+				text: 'To the fullest extent permitted by applicable law, Anton Kravchenko / Booknext shall not be liable for indirect, incidental, special, consequential, or punitive damages, or loss of data or personal uploaded files arising out of or relating to your use of Booknext. Nothing in these Terms excludes liability that cannot legally be excluded under applicable mandatory consumer law.'
 			}
 		]
 	},
@@ -258,7 +258,7 @@ const sections: LegalSection[] = [
 			},
 			{
 				type: 'paragraph',
-				text: 'We may update these Terms periodically and publish the revised version at https://booknext.anton-kravchenko.com/terms-of-service with a new Effective Date. Continued use of Booknex after revised Terms take effect constitutes acceptance of the updated Terms.'
+				text: 'We may update these Terms periodically and publish the revised version at https://booknext.anton-kravchenko.com/terms-of-service with a new Effective Date. Continued use of Booknext after revised Terms take effect constitutes acceptance of the updated Terms.'
 			},
 			{
 				type: 'paragraph',
@@ -273,7 +273,7 @@ const Page = () => (
 	<LegalDocument
 		eyebrow='Terms of Service'
 		title='App usage rules and Apple Store terms'
-		summary='How Booknex works, open-source Standard Ebooks EPUB licensing, personal document uploads, and canonical Apple App Store End-User License Agreement terms.'
+		summary='How Booknext works, open-source Standard Ebooks EPUB licensing, personal document uploads, and canonical Apple App Store End-User License Agreement terms.'
 		effectiveDate={EFFECTIVE_DATE}
 		lastUpdated={EFFECTIVE_DATE}
 		highlights={[

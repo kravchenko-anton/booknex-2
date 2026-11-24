@@ -1,0 +1,36 @@
+# EAS reads this instead of .gitignore. Keep secrets and unused apps out of the upload.
+
+# secrets and signing material
+**/.env
+**/.env.*
+!**/.env.example
+*.p8
+*.p12
+*.key
+*.jks
+*.pem
+*.mobileprovision
+.sentryclirc
+
+# not used by the mobile build
+/backend/
+/web/
+/brand/
+/screens/
+/.cursor/
+
+# skill packs are symlinks; Windows cannot recreate them in the archive
+mobile/.claude/
+mobile/.agents/
+mobile/.grok/
+
+# generated locally, EAS prebuilds these
+mobile/ios/
+mobile/android/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+**/*.tsbuildinfo
+
+.DS_Store
+Thumbs.db

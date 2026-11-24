@@ -4,6 +4,7 @@ import Link from 'next/link'
 
 export const footerNavigationLinks = [
 	{ name: 'About us', href: '/about-us' },
+	{ name: 'App Store', href: '/appstore' },
 	{ name: 'Contact', href: mailLink },
 	{
 		name: 'Privacy policy',

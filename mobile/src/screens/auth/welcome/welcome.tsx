@@ -94,7 +94,7 @@ const Welcome: FC = () => {
 				error_code: 'GOOGLE_NATIVE_UNAVAILABLE'
 			})
 			return errorToast(
-				'Google Sign-In needs the Booknex development build — Expo Go cannot load it',
+				'Google Sign-In needs the Booknext development build — Expo Go cannot load it',
 				{
 					scope: 'auth:google-signin',
 					action: 'Continue with Google',

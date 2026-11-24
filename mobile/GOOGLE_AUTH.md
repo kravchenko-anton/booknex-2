@@ -1,4 +1,4 @@
-# Как получить новые ключи Google для регистрации (Booknex)
+# Как получить новые ключи Google для регистрации (Booknext)
 
 Пошагово: создаёшь OAuth-клиенты в Google Cloud → копируешь ID в `.env` → для iOS ещё URL scheme → пересобираешь development build.
 
@@ -9,10 +9,10 @@
 ## 0. Один раз: проект и Consent Screen
 
 1. Открой [Google Cloud Console](https://console.cloud.google.com/).
-2. Сверху выбери проект (или **New Project** → имя `Booknex`).
+2. Сверху выбери проект (или **New Project** → имя `Booknext`).
 3. Меню ☰ → **APIs & Services** → **OAuth consent screen**.
 4. User type: **External** → Create.
-5. App name: `Booknex`, User support email: свой email → Save.
+5. App name: `Booknext`, User support email: свой email → Save.
 6. Scopes: можно оставить default (email, profile, openid) → Save.
 7. **Test users** → **Add users** → добавь свой Gmail (пока app в Testing, войти могут только они).
 8. Publishing status пока оставь **Testing**.
@@ -27,7 +27,7 @@
 
 1. [Credentials](https://console.cloud.google.com/apis/credentials) → **+ Create credentials** → **OAuth client ID**.
 2. Application type: **Web application**.
-3. Name: `Booknex Web`.
+3. Name: `Booknext Web`.
 4. **Authorized JavaScript origins** (для сайта):
    - `http://localhost:3000`
    - твой прод-домен, например `https://booknext.anton-kravchenko.com`
@@ -55,7 +55,7 @@
 
 1. Credentials → **+ Create credentials** → **OAuth client ID**.
 2. Application type: **iOS**.
-3. Name: `Booknex iOS`.
+3. Name: `Booknext iOS`.
 4. Bundle ID: **`com.booknex.app`** (строго как в `app.config.ts`).
 5. **Create**.
 6. Открой созданный клиент и скопируй два поля:
@@ -105,7 +105,7 @@ npx eas-cli@latest build --platform ios --profile development
    npx eas-cli@latest credentials -p android
    ```
 2. Credentials → **OAuth client ID** → type **Android**.
-3. Name: `Booknex Android`.
+3. Name: `Booknext Android`.
 4. Package name: **`com.booknex.app`**.
 5. SHA-1 fingerprint: вставь из шага 1.
 6. Create.
@@ -131,7 +131,7 @@ Client ID Android в код класть не нужно — Google сверяе
 
 | Что видишь | Что не так |
 |---|---|
-| `RNGoogleSignin could not be found` | Запуск в Expo Go — нужен Booknex development build |
+| `RNGoogleSignin could not be found` | Запуск в Expo Go — нужен Booknext development build |
 | Google sheet не открывается на iPhone | Нет / кривой `GOOGLE_IOS_URL_SCHEME` или билд без него |
 | `Invalid google token` на API | Backend `GOOGLE_CLIENT_ID` ≠ Web Client ID из mobile |
 | Access blocked / app not verified | Аккаунт не в Test users на Consent Screen |

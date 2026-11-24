@@ -1,4 +1,4 @@
-# Sign in with Apple (Booknex mobile)
+# Sign in with Apple (Booknext mobile)
 
 Native Apple Sign-In on iOS → `identityToken` → `POST /auth/apple-sign` on NestJS (same pattern as Google).
 

@@ -1,6 +1,6 @@
 import { getFileUrl } from '../api-config.js'
 
-export const appName = 'Booknex'
+export const appName = 'Booknext'
 export const mailLink = 'mailto:antkra3@st.amu.edu.pl'
 export const socialLinks = {
 	telegram: 'https://t.me/AntonKravcenco',

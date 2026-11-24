@@ -15,7 +15,7 @@ const TARGET_COUNT = 100
 const LIST_FETCH_LIMIT = 130
 const CONCURRENCY = 1
 const USER_AGENT =
-	'BooknexImporter/1.0 (+https://booknex-2-production.up.railway.app; catalog seed)'
+	'BooknextImporter/1.0 (+https://booknex-2-production.up.railway.app; catalog seed)'
 
 type SeListEntry = {
 	path: string

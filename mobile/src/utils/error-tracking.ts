@@ -418,7 +418,7 @@ const printDevError = (record: TrackedErrorRecord) => {
 	const lines: string[] = [
 		'',
 		'════════════════════════════════════════════════════════════',
-		`${icon} [Booknex ${headerLabel}] ${record.id} | ${record.scope}`,
+		`${icon} [Booknext ${headerLabel}] ${record.id} | ${record.scope}`,
 		`├─ When:    ${record.timestampLocal} (${record.timestampIso})`,
 		`├─ Where:   ${whereParts.join(' | ')}`
 	]

@@ -20,7 +20,7 @@ const sections: LegalSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				text: `${appName} is a minimalist reading and focus application operated by independent developer Anton Kravchenko ("Booknex", "we", "us"). This Privacy Policy explains what personal data we collect and process when you use the ${appName} mobile application (iOS and Android bundle ID com.booknex.app) and website (https://booknext.anton-kravchenko.com).`
+				text: `${appName} is a minimalist reading and focus application operated by independent developer Anton Kravchenko ("Booknext", "we", "us"). This Privacy Policy explains what personal data we collect and process when you use the ${appName} mobile application (iOS and Android bundle ID com.booknex.app) and website (https://booknext.anton-kravchenko.com).`
 			},
 			{
 				type: 'paragraph',
@@ -112,21 +112,21 @@ const sections: LegalSection[] = [
 						label: 'Sentry (@sentry/react-native, @sentry/nextjs, @sentry/node)',
 						meta: 'Crash & Performance Diagnostics',
 						detail:
-							'Receives unhandled exceptions, stack traces, performance traces, device/OS metadata, sanitized API error details, and your signed-in account email and role (cleared on sign-out). On the Booknex web site, Sentry Session Replay operates with all text masked and all media blocked (maskAllText and blockAllMedia enabled). Sensitive keys such as tokens, secrets, passwords, cookies, and JWTs are redacted prior to transmission.',
+							'Receives unhandled exceptions, stack traces, performance traces, device/OS metadata, sanitized API error details, and your signed-in account email and role (cleared on sign-out). On the Booknext web site, Sentry Session Replay operates with all text masked and all media blocked (maskAllText and blockAllMedia enabled). Sensitive keys such as tokens, secrets, passwords, cookies, and JWTs are redacted prior to transmission.',
 						href: 'https://sentry.io'
 					},
 					{
 						label: 'Apple Inc. (Sign in with Apple)',
 						meta: 'iOS Authentication',
 						detail:
-							'Verifies your Apple identity token when you choose Sign in with Apple and provides your chosen email (or Apple relay email) and optional name to create or access your Booknex account.',
+							'Verifies your Apple identity token when you choose Sign in with Apple and provides your chosen email (or Apple relay email) and optional name to create or access your Booknext account.',
 						href: 'https://www.apple.com/legal/privacy/'
 					},
 					{
 						label: 'Google LLC (Google Sign-In)',
 						meta: 'OAuth Authentication',
 						detail:
-							'Verifies your Google identity token when you choose Google Sign-In and shares your basic account email and display name with Booknex solely for sign-in.',
+							'Verifies your Google identity token when you choose Google Sign-In and shares your basic account email and display name with Booknext solely for sign-in.',
 						href: 'https://policies.google.com/privacy'
 					},
 					{
@@ -139,7 +139,7 @@ const sections: LegalSection[] = [
 						label: 'Railway, Backblaze B2, and Expo Updates',
 						meta: 'Hosting, Storage & OTA Updates',
 						detail:
-							'Host the Booknex backend API and PostgreSQL database (Railway), store book covers, formatted public EPUB chapters, and private user-uploaded EPUB resources (Backblaze B2 / S3-compatible storage), and deliver over-the-air JavaScript and asset updates (Expo EAS Updates).'
+							'Host the Booknext backend API and PostgreSQL database (Railway), store book covers, formatted public EPUB chapters, and private user-uploaded EPUB resources (Backblaze B2 / S3-compatible storage), and deliver over-the-air JavaScript and asset updates (Expo EAS Updates).'
 					}
 				]
 			}
@@ -160,7 +160,7 @@ const sections: LegalSection[] = [
 			{
 				type: 'note',
 				title: 'App Tracking Transparency (ATT) Boundary',
-				text: 'Because Booknex does not engage in cross-app or cross-site tracking as defined by Apple App Store Review Guidelines, it does not present an ATT ad-tracking prompt. If tracking functionality is ever introduced in a future version, we will update this Policy and ask for explicit system permission beforehand.'
+				text: 'Because Booknext does not engage in cross-app or cross-site tracking as defined by Apple App Store Review Guidelines, it does not present an ATT ad-tracking prompt. If tracking functionality is ever introduced in a future version, we will update this Policy and ask for explicit system permission beforehand.'
 			}
 		]
 	},
@@ -193,11 +193,11 @@ const sections: LegalSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				text: 'All network communication between the Booknex app, web application, and backend services uses encrypted HTTPS/TLS connections. Private uploaded EPUB books are scoped to your owner identifier and rejected for unauthorized access.'
+				text: 'All network communication between the Booknext app, web application, and backend services uses encrypted HTTPS/TLS connections. Private uploaded EPUB books are scoped to your owner identifier and rejected for unauthorized access.'
 			},
 			{
 				type: 'paragraph',
-				text: 'Before diagnostic or analytics payloads leave your device, Booknex sanitizes known credential patterns and sensitive fields (including authorization headers, bearer JWT tokens, passwords, secrets, cookies, API keys, and social ID tokens). While we implement reasonable technical safeguards, no internet transmission or storage system can be guaranteed 100% secure.'
+				text: 'Before diagnostic or analytics payloads leave your device, Booknext sanitizes known credential patterns and sensitive fields (including authorization headers, bearer JWT tokens, passwords, secrets, cookies, API keys, and social ID tokens). While we implement reasonable technical safeguards, no internet transmission or storage system can be guaranteed 100% secure.'
 			}
 		]
 	},
@@ -207,14 +207,14 @@ const sections: LegalSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				text: 'We retain your account profile, reading history, Focus statistics, highlights/reactions, book impressions, and private uploaded EPUBs while your account remains active or as necessary to operate Booknex.'
+				text: 'We retain your account profile, reading history, Focus statistics, highlights/reactions, book impressions, and private uploaded EPUBs while your account remains active or as necessary to operate Booknext.'
 			},
 			{
 				type: 'list',
 				items: [
 					{
 						title: 'Analytics & Tracking Opt-Out (Stop Tracking)',
-						text: 'You can disable all product analytics and user-linked diagnostics at any time via Settings → Analytics & Tracking inside the mobile app (or by sending standard HTTP privacy signals such as X-Tracking-Enabled: false, DNT: 1, or Sec-GPC: 1). Turning off Analytics & Tracking immediately opts out PostHog on your device, clears your active PostHog and Sentry user identity, and stops the Booknex backend from recording PostHog events, person properties, or Sentry diagnostics for your account.'
+						text: 'You can disable all product analytics and user-linked diagnostics at any time via Settings → Analytics & Tracking inside the mobile app (or by sending standard HTTP privacy signals such as X-Tracking-Enabled: false, DNT: 1, or Sec-GPC: 1). Turning off Analytics & Tracking immediately opts out PostHog on your device, clears your active PostHog and Sentry user identity, and stops the Booknext backend from recording PostHog events, person properties, or Sentry diagnostics for your account.'
 					},
 					{
 						title: 'Signing Out and Uninstalling',
@@ -222,7 +222,7 @@ const sections: LegalSection[] = [
 					},
 					{
 						title: 'Permanent Account Deletion (In-App & Email)',
-						text: `You can permanently delete your Booknex account at any time directly inside the app via Settings → Delete account (in compliance with Apple App Store Review Guideline 5.1.1(v)) or by emailing ${CONTACT_EMAIL}. In-app account deletion immediately revokes your Sign in with Apple token via Apple's REST API (where applicable) and permanently deletes your profile, reading history, Focus logs, highlights, impressions, and private uploaded EPUB files from our database and storage.`
+						text: `You can permanently delete your Booknext account at any time directly inside the app via Settings → Delete account (in compliance with Apple App Store Review Guideline 5.1.1(v)) or by emailing ${CONTACT_EMAIL}. In-app account deletion immediately revokes your Sign in with Apple token via Apple's REST API (where applicable) and permanently deletes your profile, reading history, Focus logs, highlights, impressions, and private uploaded EPUB files from our database and storage.`
 					}
 				]
 			}
@@ -248,7 +248,7 @@ const sections: LegalSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				text: `${appName} is not intended for children under 13 years of age (or the higher minimum digital consent age required in your country, such as 16 where applicable without parental authorization). We do not knowingly collect personal information from children below the applicable age threshold. If you believe a child has provided personal data to Booknex, please email ${CONTACT_EMAIL} so we can delete the account and records.`
+				text: `${appName} is not intended for children under 13 years of age (or the higher minimum digital consent age required in your country, such as 16 where applicable without parental authorization). We do not knowingly collect personal information from children below the applicable age threshold. If you believe a child has provided personal data to Booknext, please email ${CONTACT_EMAIL} so we can delete the account and records.`
 			}
 		]
 	},
@@ -272,7 +272,7 @@ const sections: LegalSection[] = [
 const Page = () => (
 	<LegalDocument
 		eyebrow='Privacy Policy'
-		title='How Booknex handles your data'
+		title='How Booknext handles your data'
 		summary='Clear disclosure of account authentication, Focus Mode reading metrics, private EPUB uploads, and third-party libraries including PostHog and Sentry.'
 		effectiveDate={EFFECTIVE_DATE}
 		lastUpdated={EFFECTIVE_DATE}

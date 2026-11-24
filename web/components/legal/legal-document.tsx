@@ -321,7 +321,7 @@ export function LegalDocument({
 						Questions or legal requests?
 					</p>
 					<p className='text-xs sm:text-sm text-gray font-normal'>
-						Contact Booknex support directly and we will respond as soon as
+						Contact Booknext support directly and we will respond as soon as
 						possible.
 					</p>
 				</div>

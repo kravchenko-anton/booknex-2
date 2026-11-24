@@ -1,6 +1,6 @@
-# Booknex web
+# Booknext web
 
-Marketing landing page for Booknex (Next.js).
+Marketing landing page for Booknext (Next.js).
 
 ## Routes
 

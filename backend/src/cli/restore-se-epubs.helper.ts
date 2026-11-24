@@ -8,7 +8,7 @@ import { uploadToStorage } from './se-storage.js'
 
 const SE_ORIGIN = 'https://standardebooks.org'
 const DEFAULT_USER_AGENT =
-	'BooknexRestorer/1.0 (+https://booknex-2-production.up.railway.app; epub catalog restore)'
+	'BooknextRestorer/1.0 (+https://booknex-2-production.up.railway.app; epub catalog restore)'
 
 export interface RestoreCatalogBook {
 	id: string
