@@ -1,6 +1,5 @@
-import { Button } from '@/components/ui'
 import { appStoreUrl } from '@/shared/app-store'
-import { appName, getTimeDate, installAppLink, mailLink } from '@/shared/utils'
+import { appName, getTimeDate, mailLink } from '@/shared/utils'
 import Link from 'next/link'
 
 export const footerNavigationLinks = [
@@ -29,11 +28,13 @@ export const Footer = () => (
 					</Link>
 				))}
 			</div>
-			<Link href={installAppLink}>
-				<Button variant='foreground' className=' mt-4' size={'sm'}>
-					Download now
-				</Button>
-			</Link>
+			<a href={appStoreUrl} className='mt-4 block w-fit'>
+				<img
+					src='/app-store-badge.svg'
+					alt='Download on the App Store'
+					className='h-10 w-auto'
+				/>
+			</a>
 			<p className='mt-4'>
 				© {getTimeDate().getFullYear()}, {appName}
 			</p>

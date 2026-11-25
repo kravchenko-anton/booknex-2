@@ -1,9 +1,8 @@
 import { ScreensDemoSection } from '@/app/(landing)/screens-demo-section'
 import { ShowcaseSection } from '@/app/(landing)/showcase-section'
-import { Button } from '@/components/ui'
 import { getPicksOfTheWeek } from '@/lib/catalog'
-import { appName, installAppLink } from '@/shared/utils'
-import Link from 'next/link'
+import { appStoreUrl } from '@/shared/app-store'
+import { appName } from '@/shared/utils'
 
 export const revalidate = 3600
 
@@ -22,11 +21,13 @@ const Index = async () => {
 						{appName} is a free, focused mobile reading app with public-domain
 						classics and your own EPUB files.
 					</p>
-					<Link href={installAppLink}>
-						<Button variant='primary' className='mx-auto mt-4' size={'md'}>
-							Download now
-						</Button>
-					</Link>
+					<a href={appStoreUrl} className='mx-auto mt-4 block w-fit'>
+						<img
+							src='/app-store-badge.svg'
+							alt='Download on the App Store'
+							className='h-11 w-auto'
+						/>
+					</a>
 				</div>
 			</div>
 
