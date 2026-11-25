@@ -1,10 +1,11 @@
 import { Button } from '@/components/ui'
+import { appStoreUrl } from '@/shared/app-store'
 import { appName, getTimeDate, installAppLink, mailLink } from '@/shared/utils'
 import Link from 'next/link'
 
 export const footerNavigationLinks = [
 	{ name: 'About us', href: '/about-us' },
-	{ name: 'App Store', href: '/appstore' },
+	{ name: 'App Store', href: appStoreUrl },
 	{ name: 'Contact', href: mailLink },
 	{
 		name: 'Privacy policy',
