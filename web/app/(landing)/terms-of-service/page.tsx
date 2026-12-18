@@ -9,8 +9,11 @@ const CONTACT_EMAIL = 'antkra3@st.amu.edu.pl'
 const EFFECTIVE_DATE = 'November 13, 2026'
 
 export const metadata: Metadata = {
-	title: `Terms of Service — ${appName}`,
-	description: `Terms of Service, Apple App Store EULA terms, open-source Standard Ebooks EPUB licensing, personal EPUB uploads, and how to use ${appName}.`
+	title: 'Terms of Service',
+	description: `Terms of Service, Apple App Store EULA terms, open-source Standard Ebooks EPUB licensing, personal EPUB uploads, and how to use ${appName}.`,
+	alternates: {
+		canonical: '/terms-of-service'
+	}
 }
 
 const sections: LegalSection[] = [

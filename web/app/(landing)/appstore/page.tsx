@@ -3,10 +3,10 @@ import { appStoreUrl } from '@/shared/app-store'
 import { appName } from '@/shared/utils'
 
 export const metadata: Metadata = {
-	title: `${appName} on the App Store`,
-	description: `${appName} is published on the Apple App Store.`,
+	title: 'Apple App Store',
+	description: `Download ${appName} on the Apple App Store — free offline-first mobile epub reader with Focus Mode by Anton Kravchenko.`,
 	alternates: {
-		canonical: 'https://booknext.anton-kravchenko.com/appstore'
+		canonical: '/appstore'
 	},
 	robots: {
 		index: true,

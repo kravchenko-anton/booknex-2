@@ -1,0 +1,27 @@
+# Booknext
+
+> Booknext is a free, offline-first mobile epub reader and Focus Mode app published on the Apple App Store, built by Software Engineer Anton Kravchenko.
+
+## Official Links
+- Official Website: https://booknext.anton-kravchenko.com/
+- Apple App Store: https://apps.apple.com/us/app/booknext-book-reader-more/id6837672126
+- About & Creator: https://booknext.anton-kravchenko.com/about-us
+- Source Code (Full-Stack Monorepo): https://github.com/kravchenko-anton/booknex-2
+- Privacy Policy: https://booknext.anton-kravchenko.com/privacy-policy
+- Terms of Service: https://booknext.anton-kravchenko.com/terms-of-service
+
+## Key Features
+- 100% offline-first epub reading with local parsing and versioned device cache.
+- Free open-source, public-domain classics sourced from Standard Ebooks (CC0 1.0).
+- Private personal `.epub` file uploads (up to 50 MB per file).
+- 8 customizable visual themes (Dark, Light, Sepia, Tokyo night, Kanagawa, Nord, Gruvbox, Dracula's Castle) and 5 fonts (Fira Sans, Open Sans, Poppins, PT Serif, Roboto).
+- Focus Mode with calibrated distraction-free auto-scrolling, daily reading goals, streaks, and reading statistics.
+- Zero ads and no cross-app ad tracking.
+
+## Creator
+- Name: Anton Kravchenko (Антон Кравченко)
+- Role: Software Engineer & Computer Science student at Adam Mickiewicz University (Poznań, Poland)
+- Personal Website: https://anton-kravchenko.com
+- GitHub: https://github.com/kravchenko-anton
+- LinkedIn: https://www.linkedin.com/in/anton-kravchenko-/
+- Contact: antkra3@st.amu.edu.pl

@@ -1,56 +1,87 @@
-import { Button } from '@/components/ui'
-import { appName, mailLink, socialLinks } from '@/shared/utils'
+import {
+	appName,
+	authorName,
+	mailLink,
+	socialLinks
+} from '@/shared/utils'
+import type { Metadata } from 'next'
 import Image from 'next/image'
-import Link from 'next/link'
-import DeveloperLogo from '../../../public/dev-logo.png'
+
+const linkButtonClassName =
+	'bg-foreground border-bordered inline-flex items-center justify-center rounded border px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-muted'
+
+export const metadata: Metadata = {
+	title: `About ${appName} & ${authorName}`,
+	description: `Learn about ${appName}, an offline-first mobile epub reader on the Apple App Store built solo by ${authorName} (Software Engineer & Computer Science student at Adam Mickiewicz University in Poznań).`,
+	alternates: {
+		canonical: '/about-us'
+	}
+}
 
 const Page = () => (
-	<div className='px-2 pt-8 md:mx-auto md:w-[40%] md:px-0'>
-		<h1 className='text-2xl font-light md:text-3xl'>About {appName}</h1>
+	<div className='mx-auto max-w-2xl px-4 pb-16 pt-8 md:px-0'>
+		<h1 className='text-2xl font-semibold md:text-3xl'>About {appName}</h1>
 
-		<h3 className='mb-2 mt-4 text-lg font-bold md:text-xl'>Our mission</h3>
+		<h2 className='mb-2 mt-6 text-lg font-bold md:text-xl'>Our mission</h2>
 
-		<p className=' text-md font-light md:text-lg'>
-			Our mission is to provide a platform where readers can access a wide range
-			of books from all genres. We want to make reading more accessible and
-			enjoyable for everyone.
+		<p className='text-md font-light md:text-lg'>
+			{appName} is built to make focused, offline-first reading effortless. It
+			combines open-source public-domain epub classics from Standard Ebooks with
+			private personal .epub uploads, customizable themes, and distraction-free
+			Focus Mode.
 		</p>
 
-		<h3 className='md:text- mt-4 text-lg font-bold'>Our Author</h3>
-		<div className='gap-5 py-4 md:flex md:items-center md:justify-between'>
-			<div className='w-full'>
+		<h2 className='mt-8 text-lg font-bold md:text-xl'>Creator</h2>
+		<div className='flex flex-col gap-6 py-4 md:flex-row md:items-center'>
+			<div className='shrink-0'>
 				<Image
-					src={DeveloperLogo}
-					alt={'Anton Kravchenko'}
-					width={250}
-					height={250}
-					objectFit='cover'
-					className={'object-cover'}
+					src='/anton-kravchenko.jpg'
+					alt={`${authorName} — Software Engineer and creator of ${appName}`}
+					width={180}
+					height={180}
+					unoptimized
+					className='border-bordered h-[180px] w-[180px] rounded-full border object-cover'
 				/>
 			</div>
 			<div>
-				<h1 className='mb-2 mt-2 text-2xl'>Anton Kravchenko</h1>
+				<h3 className='mb-2 text-2xl font-semibold'>{authorName}</h3>
 				<p className='text-md font-light'>
-					Lead developer at {appName}. Anton is a software engineer with a
-					passion for creating innovative solutions. He is dedicated to providing
-					the best possible experience for our users.
+					Creator & Software Engineer behind {appName}. Computer Science student
+					at Adam Mickiewicz University in Poznań, Poland, building and shipping
+					full-stack and mobile products end to end.
 				</p>
-				<div className='mt-4 flex gap-2'>
-					<Link href={mailLink}>
-						<Button variant='danger' size='sm'>
-							Mail
-						</Button>
-					</Link>
-					<Link href={socialLinks.telegram}>
-						<Button variant='primary' size='sm'>
-							Telegram
-						</Button>
-					</Link>
-					<Link href={socialLinks.github}>
-						<Button variant='foreground' size='sm'>
-							Github
-						</Button>
-					</Link>
+				<div className='mt-4 flex flex-wrap gap-2'>
+					<a
+						href={socialLinks.website}
+						target='_blank'
+						rel='noopener noreferrer'
+						className={linkButtonClassName}>
+						Website
+					</a>
+					<a
+						href={socialLinks.linkedin}
+						target='_blank'
+						rel='noopener noreferrer'
+						className={linkButtonClassName}>
+						LinkedIn
+					</a>
+					<a
+						href={socialLinks.github}
+						target='_blank'
+						rel='noopener noreferrer'
+						className={linkButtonClassName}>
+						GitHub
+					</a>
+					<a
+						href={socialLinks.telegram}
+						target='_blank'
+						rel='noopener noreferrer'
+						className={linkButtonClassName}>
+						Telegram
+					</a>
+					<a href={mailLink} className={linkButtonClassName}>
+						Email
+					</a>
 				</div>
 			</div>
 		</div>

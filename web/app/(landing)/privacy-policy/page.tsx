@@ -9,8 +9,11 @@ const CONTACT_EMAIL = 'antkra3@st.amu.edu.pl'
 const EFFECTIVE_DATE = 'November 13, 2026'
 
 export const metadata: Metadata = {
-	title: `Privacy Policy — ${appName}`,
-	description: `How ${appName} collects, uses, stores, and shares information across Google Sign-In, Sign in with Apple, PostHog, Sentry, reading focus tracking, and personal EPUB uploads.`
+	title: 'Privacy Policy',
+	description: `How ${appName} collects, uses, stores, and shares information across Google Sign-In, Sign in with Apple, PostHog, Sentry, reading focus tracking, and personal EPUB uploads.`,
+	alternates: {
+		canonical: '/privacy-policy'
+	}
 }
 
 const sections: LegalSection[] = [

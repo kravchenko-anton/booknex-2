@@ -17,14 +17,18 @@ const Index = async () => {
 					<h1 className='mb-4 line-clamp-2 text-2xl md:text-4xl'>
 						The easiest way to enjoy books
 					</h1>
-					<p className='text-sm md:text-xl'>
-						{appName} is a free, focused mobile reading app with public-domain
-						classics and your own EPUB files.
+					<p className='mx-auto max-w-2xl text-sm md:text-xl'>
+						{appName} is a free, offline-first mobile epub reader with
+						public-domain classics and your own .epub files.
 					</p>
-					<a href={appStoreUrl} className='mx-auto mt-4 block w-fit'>
+					<a
+						href={appStoreUrl}
+						target='_blank'
+						rel='noopener noreferrer'
+						className='mx-auto mt-5 block w-fit'>
 						<img
 							src='/app-store-badge.svg'
-							alt='Download on the App Store'
+							alt='Download Booknext on the Apple App Store'
 							className='h-11 w-auto'
 						/>
 					</a>
