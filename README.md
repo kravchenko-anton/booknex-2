@@ -44,4 +44,4 @@ cd mobile && npm install && cp .env.example .env && npx expo start
 ---
 
 **Author:** **Anton Kravchenko** · Software Engineer & Computer Science @ [Adam Mickiewicz University](https://amu.edu.pl/en)  
-[anton-kravchenko.com](https://anton-kravchenko.com) · [antkra3@st.amu.edu.pl](mailto:antkra3@st.amu.edu.pl) · [LinkedIn](https://www.linkedin.com/in/anton-kravchenko-/) · [Telegram (@AntonKravchenko10)](https://t.me/AntonKravchenko10)
+[anton-kravchenko.com](https://anton-kravchenko.com) · [LinkedIn](https://www.linkedin.com/in/anton-kravchenko-/)
